@@ -1,6 +1,6 @@
 <template>
   <el-container class="app-shell">
-    <el-aside v-if="isAuthed" width="180px" class="app-aside">
+    <el-aside v-if="isAuthed" width="var(--il-aside-width)" class="app-aside">
       <router-link to="/" class="menu-logo" aria-label="Go to ImLate admin home">
         <img src="./assets/big-logo.png" alt="ImLate" />
       </router-link>
@@ -19,7 +19,7 @@
           </button>
         </template>
         <div class="help-panel">
-          <h3 style="margin: 0 0 8px">About ImLate</h3>
+          <h3>About ImLate</h3>
           <p class="help-desc">
             Student attendance and visitor registration system. Track who enters and leaves the building with RFID keys,
             manage visitors, and generate reports.
@@ -48,7 +48,12 @@
       </el-popover>
     </el-aside>
     <el-container class="app-content">
-      <el-header v-if="isAuthed" height="36px" class="app-header" :class="{ 'app-header--alarm': fireAlarm.enabled }">
+      <el-header
+        v-if="isAuthed"
+        height="var(--il-header-height)"
+        class="app-header"
+        :class="{ 'app-header--alarm': fireAlarm.enabled }"
+      >
         <div v-if="fireAlarm.enabled" class="alarm-banner">
           <el-icon :size="14"><WarningFilled /></el-icon>
           <span>{{ FIRE_ALARM_BANNER_TEXT }}</span>
@@ -58,7 +63,7 @@
         <el-button size="small" text @click="$router.push('/profile')">{{ auth.userName }}</el-button>
         <el-button size="small" @click="logout">Logout</el-button>
       </el-header>
-      <el-main class="app-main">
+      <el-main class="app-main" :class="{ 'app-main--wash': hasPageWash }">
         <router-view />
       </el-main>
     </el-container>
@@ -79,6 +84,8 @@ const auth = useAuthStore()
 const route = useRoute()
 const fireAlarm = useFireAlarmStore()
 const isAuthed = computed(() => !!auth.token)
+// Grey page wash behind every signed-in screen except the Dashboard, which stays white (D1).
+const hasPageWash = computed(() => isAuthed.value && route.path !== '/')
 const logout = async () => {
   fireAlarm.stopPolling()
   await auth.logout()
@@ -126,16 +133,22 @@ async function fetchBackendVersion() {
   display: flex;
   flex-direction: column;
 }
+/* No padding: each screen brings its own frame (.page, or the Dashboard's own layout). */
 .app-main {
   min-height: 0;
   overflow: auto;
+  padding: 0;
+}
+.app-main--wash {
+  background: var(--il-surface-page);
 }
 .app-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid #eee;
-  background: #fff;
+  gap: var(--il-space-3);
+  padding: 0 var(--il-space-3);
+  border-bottom: 1px solid var(--il-border-hairline);
+  background: var(--el-bg-color);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -149,9 +162,9 @@ async function fetchBackendVersion() {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--el-color-white);
+  font-size: var(--il-fs-help);
+  font-weight: var(--il-fw-semibold);
 }
 /* the bar is only 36px tall, truncate instead of wrapping */
 .alarm-banner span {
@@ -164,24 +177,24 @@ async function fetchBackendVersion() {
 }
 /* the username button is transparent, it needs contrast on the red bar */
 .app-header--alarm :deep(.el-button.is-text) {
-  color: #fff;
+  color: var(--el-color-white);
 }
 .app-header--alarm :deep(.el-button.is-text:hover) {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: var(--el-color-danger-dark-2);
+  color: var(--el-color-white);
 }
 .spacer {
   flex: 1;
 }
 .app-aside {
-  border-right: 1px solid #eee;
+  border-right: 1px solid var(--il-border-hairline);
   display: flex;
   flex-direction: column;
   align-items: stretch;
   height: 100vh;
 }
 .menu-logo {
-  padding: 16px 10px 10px;
+  padding: var(--il-space-4) 10px 10px;
   display: flex;
   justify-content: center;
   text-decoration: none;
@@ -191,46 +204,55 @@ async function fetchBackendVersion() {
   height: auto;
   display: block;
 }
+/* the aside draws the divider; el-menu's own right border would double it */
+.app-aside :deep(.el-menu) {
+  border-right: none;
+}
+/* active item marker from the UI kit sidebar; inset so the item does not change size */
+.app-aside :deep(.el-menu-item.is-active) {
+  box-shadow: inset -2px 0 0 var(--el-color-primary);
+}
 .aside-spacer {
   flex: 1;
 }
 .help-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--il-space-2);
   width: 100%;
-  padding: 12px 20px;
+  padding: var(--il-space-3) var(--il-space-6);
   cursor: pointer;
-  color: #606266;
-  font-size: 14px;
+  color: var(--el-text-color-regular);
+  font-size: var(--el-font-size-base);
   font-family: inherit;
   background: none;
   border: none;
-  border-top: 1px solid #eee;
-  transition: background 0.2s;
+  border-top: 1px solid var(--il-border-hairline);
+  transition: background var(--il-dur-base);
 }
 .help-btn:hover {
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
 }
 .help-panel h3 {
-  font-size: 15px;
-  color: #303133;
+  margin: 0 0 var(--il-space-2);
+  font-size: var(--il-fs-card-header);
+  color: var(--el-text-color-primary);
 }
 .help-desc {
-  font-size: 13px;
-  color: #606266;
-  line-height: 1.5;
-  margin: 0 0 12px;
+  font-size: var(--il-fs-help);
+  color: var(--el-text-color-regular);
+  line-height: var(--il-lh-body);
+  margin: 0 0 var(--il-space-3);
 }
 .help-versions {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 12px;
-  color: #909399;
+  font-size: var(--il-fs-meta);
+  color: var(--el-text-color-secondary);
   margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #ebeef5;
+  padding-bottom: var(--il-space-3);
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 .help-links {
   display: flex;
@@ -242,19 +264,19 @@ async function fetchBackendVersion() {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 14px 8px;
-  border-radius: 8px;
-  border: 1px solid #e4e7ed;
+  padding: 14px var(--il-space-2);
+  border-radius: var(--il-radius-tag);
+  border: 1px solid var(--el-border-color-light);
   text-decoration: none;
-  color: #409eff;
-  font-size: 13px;
-  font-weight: 500;
+  color: var(--el-color-primary);
+  font-size: var(--il-fs-help);
+  font-weight: var(--el-font-weight-primary);
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    border-color var(--il-dur-base),
+    box-shadow var(--il-dur-base);
 }
 .help-link-card:hover {
-  border-color: #409eff;
-  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.15);
+  border-color: var(--el-color-primary);
+  box-shadow: var(--il-shadow-link-hover);
 }
 </style>

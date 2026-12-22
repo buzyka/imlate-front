@@ -1,5 +1,5 @@
 <template>
-  <div class="grid gap">
+  <div class="page grid">
     <!-- VISITORS TABLE -->
     <el-card>
       <template #header><b>Visitors</b></template>
@@ -645,9 +645,7 @@ function reset() {
 
 <style scoped>
 .grid {
-  display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 16px;
+  grid-template-columns: 1fr var(--il-side-panel-width);
 }
 .mb-2 {
   margin-bottom: 12px;

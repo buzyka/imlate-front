@@ -19,6 +19,7 @@
   --il-shadow-link-hover: 0 2px 8px rgba(64, 158, 255, 0.15);
   --il-shadow-sticky-left: 6px 0 8px -6px rgba(15, 23, 42, 0.12);
   --il-shadow-sticky-right: -6px 0 8px -6px rgba(15, 23, 42, 0.12);
+  --il-shadow-inset-pressed: inset 0 2px 5px rgba(0, 0, 0, 0.3);
 
   /* Focus / selection rings */
   --il-ring-input-hover: 0 0 0 1px #c7d2fe;

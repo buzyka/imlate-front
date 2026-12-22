@@ -3,6 +3,20 @@
  * (source of truth: Design System/tokens/); do not add literal colours here.
  */
 
+/* Document base, as in the UI kit: no browser margin, Element Plus system font stack for plain text. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--il-font-sans);
+  font-size: var(--el-font-size-base);
+  color: var(--el-text-color-primary);
+  background: var(--el-bg-color);
+}
+
 /* Page wrapper: every CRUD view's root element (Dashboard and Login excepted). */
 .page {
   padding: var(--il-page-padding);
@@ -12,6 +26,8 @@
   gap: var(--il-grid-gap);
   background: var(--il-surface-page);
   min-height: 100%;
+  /* padding inside the 100% height, otherwise every short page scrolls by 2 × padding */
+  box-sizing: border-box;
   animation: il-fade-up var(--il-dur-enter) var(--il-ease);
 }
 

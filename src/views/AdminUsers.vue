@@ -1,5 +1,5 @@
 <template>
-  <div class="grid gap">
+  <div class="page grid">
     <!-- ADMIN USERS TABLE -->
     <el-card>
       <template #header><b>Admin Users</b></template>
@@ -344,9 +344,7 @@ function resetPasswordForm() {
 
 <style scoped>
 .grid {
-  display: grid;
-  grid-template-columns: 1fr 400px;
-  gap: 16px;
+  grid-template-columns: 1fr var(--il-side-panel-width-lg);
 }
 .mb-2 {
   margin-bottom: 12px;

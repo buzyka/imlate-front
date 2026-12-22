@@ -61,12 +61,12 @@ async function confirmActivate() {
 .fire-alarm-btn--active {
   background: var(--el-color-danger-dark-2);
   border-color: var(--el-color-danger-dark-2);
-  color: #fff;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+  color: var(--el-color-white);
+  box-shadow: var(--il-shadow-inset-pressed);
 }
 .fire-alarm-hint {
-  margin: 0 0 12px;
-  font-size: 13px;
-  color: #606266;
+  margin: 0 0 var(--il-space-3);
+  font-size: var(--il-fs-help);
+  color: var(--el-text-color-regular);
 }
 </style>
