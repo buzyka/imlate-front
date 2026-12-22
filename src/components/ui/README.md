@@ -8,12 +8,12 @@ Components use tokens only (`var(--il-*)` / `var(--el-*)`) and Element Plus prop
 | --- | --- | --- |
 | `PageHeader.vue` | Card header inside `el-card` `#header`: `title`, `subtitle`, `#actions` slot | `components/navigation/PageHeader.*` |
 | `SectionTitle.vue` | Heading above a table card, e.g. "Fire report" | `components/navigation/PageHeader.*` (`SectionTitle`) |
-| `StatusTag.vue` | `status` (`signed_in` / `signed_out` / `not_signed`) as an `el-tag`; `soft` for the 8px tag shape | `components/data/StatusTag.*` |
+| `StatusTag.vue` | `status` (`signed_in` / `signed_out` / `not_signed`) as an `el-tag`; `soft` for the 8px tag shape (`status-tag--soft`) | `components/data/StatusTag.*` |
 | `KpiStat.vue` | Counter card: `label`, `value`, `type` (`''`, `primary`, `success`, `warning`, `info`, `danger`), `hint` | `components/data/KpiStat.*` |
 | `FilterBar.vue` + `FilterItem.vue` | Wrapping row of filters; each item is `--il-filter-item-width` wide | `components/patterns/FilterBar.*` |
 
 Related helpers in `src/features/`:
-- `visit-status.js`: `getStatusType`, `getStatusText`, `STATUS_ORDER`, the fixed status mapping.
+- `visit-status.js`: `getStatusType`, `getStatusText`, `getStatusOrder`, the fixed status mapping (unknown values fall back to not signed).
 - `confirm.js`: `confirmDelete(message, { title })`, the delete confirmation. Resolves to `true` or `false`.
 
 Differences from the React references:

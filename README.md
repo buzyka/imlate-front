@@ -155,6 +155,8 @@ src/
 ├── services/api.js      # Axios API client
 ├── assets/styles/       # global.css and tokens/ (design tokens)
 ├── components/          # Shared components
+│   └── ui/              # Design-system building blocks (see its README)
+├── features/            # Framework-free logic with unit tests
 └── views/               # Page components
     ├── Login.vue
     ├── Dashboard.vue

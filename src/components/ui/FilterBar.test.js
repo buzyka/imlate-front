@@ -12,7 +12,7 @@ test('renders filter items inside the bar', () => {
   })
 
   assert.ok(wrapper.classes().includes('filter-bar'))
-  const items = wrapper.findAll('.filter-item')
+  const items = wrapper.findAll('.filter-bar-item')
   assert.deepEqual(
     items.map((item) => item.text()),
     ['Filter 1', 'Filter 2'],

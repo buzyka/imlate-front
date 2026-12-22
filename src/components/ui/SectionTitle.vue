@@ -1,5 +1,5 @@
 <template>
-  <h2 class="section-title"><slot /></h2>
+  <h2 class="section-heading"><slot /></h2>
 </template>
 
 <script setup>
@@ -8,7 +8,8 @@
 </script>
 
 <style scoped>
-.section-title {
+/* own name: the global .section-title (old markup) would otherwise also apply */
+.section-heading {
   margin: 6px 0;
   font-size: var(--il-fs-section);
   font-weight: var(--il-fw-semibold);
