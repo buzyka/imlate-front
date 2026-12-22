@@ -15,6 +15,14 @@ test('global.css has no literal colours: everything comes from tokens', () => {
   assert.doesNotMatch(css, /\brgba?\(/)
 })
 
+test('the document has no browser margin and uses the Element Plus font stack', () => {
+  assert.match(rule('html,\nbody'), /margin: 0/)
+  const body = css.match(/\}\s*body \{[^}]*/)[0] // the body-only rule, not `html, body`
+  assert.match(body, /font-family: var\(--il-font-sans\)/)
+  assert.match(body, /font-size: var\(--el-font-size-base\)/)
+  assert.match(body, /color: var\(--el-text-color-primary\)/)
+})
+
 test('.page is the shared page wrapper on the grey wash with the enter animation', () => {
   const page = rule('.page')
   assert.match(page, /padding: var\(--il-page-padding\)/)
@@ -23,6 +31,7 @@ test('.page is the shared page wrapper on the grey wash with the enter animation
   assert.match(page, /align-content: start/)
   assert.match(page, /gap: var\(--il-grid-gap\)/)
   assert.match(page, /min-height: 100%/)
+  assert.match(page, /box-sizing: border-box/)
   assert.match(page, /background: var\(--il-surface-page\)/)
   assert.match(page, /animation: il-fade-up var\(--il-dur-enter\)/)
 })
