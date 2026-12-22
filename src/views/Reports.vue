@@ -148,6 +148,7 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { buildReportsRequestBody, getReportsDateRange } from '../features/reports-query.js'
 import { formatFormGroup, getFormGroupFilterOptions } from '../features/form-groups.js'
+import { STATUS_ORDER, getStatusText, getStatusType } from '../features/visit-status.js'
 import api from '../services/api.js'
 import { loadFormGroups } from '../services/form-groups.js'
 
@@ -303,25 +304,7 @@ const latestVisits = computed(() => {
   return Object.values(latestByUser)
 })
 
-const getStatusType = (status) => {
-  if (status === 'signed_in') return 'success'
-  if (status === 'signed_out') return 'warning'
-  return 'info'
-}
-
-const getStatusText = (status) => {
-  if (status === 'signed_in') return 'Signed in'
-  if (status === 'signed_out') return 'Signed out'
-  return 'Not signed'
-}
-
 // ===== SORTED BY STATUS =====
-const STATUS_ORDER = {
-  signed_in: 1,
-  signed_out: 2,
-  not_signed: 3,
-}
-
 const sortByStatus = (a, b) => {
   return STATUS_ORDER[a.sign_status] - STATUS_ORDER[b.sign_status]
 }
