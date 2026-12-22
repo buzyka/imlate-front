@@ -140,9 +140,9 @@ Then open http://127.0.0.1:8765/ui_kits/admin/index.html (login `admin`, any pas
 
 The app loads the design tokens as CSS custom properties from `src/assets/styles/tokens/` (imported in `src/main.js` after Element Plus and before `global.css`).
 
-- **Source of truth:** `Design System/tokens/`. Change a token there first, then copy it to `src/assets/styles/tokens/`.
+- **Source of truth:** `Design System/tokens/`. Change a token there first, then copy it to `src/assets/styles/tokens/` without the `--el-*` lines. A test fails if the two drift apart.
 - **`--il-*`** are ImLate's own tokens (brand colours, surfaces, radii, shadows, spacing, layout widths, motion). Use them instead of literals: `background: var(--il-surface-page)`.
-- **`--el-*`** belong to Element Plus. The app does not redeclare them, so Element Plus remains their only source. Reference them with `var(--el-…)` where needed.
+- **`--el-*`** belong to Element Plus. The app does not redeclare them, so Element Plus remains their only source. Reference them with `var(--el-…)` where needed. Two values in `Design System/tokens/` therefore differ from what the app renders: the app keeps Element Plus's `--el-bg-color-overlay` (`#fff`, not translucent) and its full `--el-font-family` stack (with the CJK fallbacks).
 
 ## Project Structure
 
@@ -153,6 +153,7 @@ src/
 ├── router/index.js      # Vue Router configuration
 ├── stores/auth.js       # Authentication store (Pinia)
 ├── services/api.js      # Axios API client
+├── assets/styles/       # global.css and tokens/ (design tokens)
 ├── components/          # Shared components
 └── views/               # Page components
     ├── Login.vue

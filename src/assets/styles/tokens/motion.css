@@ -1,8 +1,8 @@
 /*
  * Design tokens: motion.css
- * Source of truth: Design System/tokens/motion.css. Change tokens there first, then copy here.
+ * Source of truth: Design System/tokens/motion.css. Change tokens there first, then copy here (minus any --el-*).
  * --el-* declarations are left out on purpose: Element Plus defines them itself, so it stays
- * the only source for its own variables. Only ImLate --il-* tokens (and aliases) live here.
+ * the only source for its own variables. Only ImLate --il-* tokens, aliases and keyframes live here.
  */
 :root {
   --il-dur-fast: 0.18s; /* @kind other */

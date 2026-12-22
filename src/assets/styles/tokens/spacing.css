@@ -1,8 +1,8 @@
 /*
  * Design tokens: spacing.css
- * Source of truth: Design System/tokens/spacing.css. Change tokens there first, then copy here.
+ * Source of truth: Design System/tokens/spacing.css. Change tokens there first, then copy here (minus any --el-*).
  * --el-* declarations are left out on purpose: Element Plus defines them itself, so it stays
- * the only source for its own variables. Only ImLate --il-* tokens (and aliases) live here.
+ * the only source for its own variables. Only ImLate --il-* tokens, aliases and keyframes live here.
  */
 :root {
   /* 4px base; the admin uses 4/8/12/16/18/20/24/28/32/48 */
