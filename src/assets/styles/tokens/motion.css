@@ -1,0 +1,28 @@
+/*
+ * Design tokens: motion.css
+ * Source of truth: Design System/tokens/motion.css. Change tokens there first, then copy here (minus any --el-*).
+ * --el-* declarations are left out on purpose: Element Plus defines them itself, so it stays
+ * the only source for its own variables. Only ImLate --il-* tokens, aliases and keyframes live here.
+ */
+:root {
+  --il-dur-fast: 0.18s; /* @kind other */
+  --il-dur-base: 0.2s; /* @kind other */
+  --il-dur-slow: 0.25s; /* @kind other */
+  --il-dur-enter: 0.35s; /* @kind other */
+  --il-ease: ease; /* @kind other */
+  --il-ease-el: cubic-bezier(0.645, 0.045, 0.355, 1); /* @kind other */
+  --il-transition-card: all 0.25s ease; /* @kind other */
+  --il-lift-card: translateY(-2px); /* @kind other */
+  --il-lift-feature: translateY(-3px); /* @kind other */
+  --il-lift-nudge: translateY(-1px); /* @kind other */
+}
+@keyframes il-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

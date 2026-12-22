@@ -8,7 +8,7 @@
 --el-font-size-base:14px;--el-font-size-small:13px;--el-font-size-extra-small:12px;
 
 /* Admin type scale in use */
---il-fs-hero:clamp(2.2rem,4vw,3.5rem); /* @kind font */--il-fs-h2:22px;--il-fs-section:18px;--il-fs-card-title:17px;
+--il-fs-hero:clamp(2.2rem,4vw,3.5rem); /* @kind font */--il-fs-kpi:28px;--il-fs-h2:22px;--il-fs-section:18px;--il-fs-card-title:17px;
 --il-fs-card-header:15px;--il-fs-body:14px;--il-fs-help:13px;--il-fs-meta:12px;
 --il-fs-eyebrow:.86rem; /* @kind font */
 

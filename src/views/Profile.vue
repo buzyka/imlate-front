@@ -1,5 +1,5 @@
 <template>
-  <div class="profile-container">
+  <div class="page profile-container">
     <!-- PROFILE DETAILS -->
     <el-card>
       <template #header><b>My Profile</b></template>
@@ -159,9 +159,7 @@ function resetPasswordForm() {
 
 <style scoped>
 .profile-container {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  max-width: 560px;
+  /* .page is border-box: the form stays --il-form-max wide inside the page padding */
+  max-width: calc(var(--il-form-max) + 2 * var(--il-page-padding));
 }
 </style>

@@ -1,0 +1,98 @@
+# Authentication
+
+Route `/admin/login`. Session tokens live in `localStorage` (`access_token`, `refresh_token`, `user`).
+
+### AUTH-01 Sign in with valid credentials (smoke)
+Data: read-only
+Pre: logged out, on `/admin/login`
+1. Check that the Username field has focus and the Login button is disabled.
+2. Type the username, then the password.
+3. Click Login.
+
+Expected:
+- Login turns enabled once both fields have text, and shows a spinner while it waits.
+- The app opens the Dashboard (`/admin/`) with the sidebar and topbar.
+- The topbar shows the user's name and surname (or the username if those are empty).
+
+### AUTH-02 Enter submits the form
+Data: read-only
+Pre: logged out
+1. Fill in both fields and press Enter in the Password field.
+
+Expected:
+- Same as AUTH-01.
+
+### AUTH-03 Wrong password shows an error (smoke)
+Data: read-only
+Pre: logged out
+1. Enter a valid username and a wrong password, then click Login.
+
+Expected:
+- An error message: `Incorrect username or password. Please try again.`
+- You stay on the login page and the fields keep their values.
+
+### AUTH-04 Empty fields cannot be submitted
+Data: read-only
+Pre: logged out
+1. Leave one or both fields empty and press Enter.
+2. Type in a field and then clear it.
+
+Expected:
+- Login stays disabled and no request is sent.
+- A cleared field shows `Username required` or `Password required`.
+
+### AUTH-05 Deep link redirects through login
+Data: read-only
+Pre: logged out
+1. Open `/admin/reports` directly.
+2. Sign in.
+
+Expected:
+- Step 1 lands on `/admin/login?redirect=/reports`.
+- After signing in, the app opens Reports, not the Dashboard.
+
+### AUTH-06 Sign out (smoke)
+Data: read-only
+Pre: signed in
+1. Click Logout in the topbar.
+
+Expected:
+- The browser opens `/admin/login`.
+- The three `localStorage` keys are gone.
+- The Back button does not show a signed-in screen; protected routes redirect to login.
+
+### AUTH-07 Signed-in user is kept away from the login page
+Data: read-only
+Pre: signed in
+1. Open `/admin/login`.
+
+Expected:
+- The app redirects to the Dashboard.
+
+### AUTH-08 Session survives a reload
+Data: read-only
+Pre: signed in, on any screen
+1. Reload the page.
+
+Expected:
+- The same screen opens, still signed in.
+
+### AUTH-09 Sign-out in another tab
+Data: read-only
+Pre: signed in, the app open in two tabs
+1. Log out in tab A.
+2. Switch to tab B and click a menu item.
+
+Expected:
+- Tab B ends up on the login page and does not show data.
+
+### AUTH-10 Server unreachable
+Data: read-only
+Pre: signed in
+1. In DevTools → Network, set the throttling to Offline.
+2. Open Visitors.
+3. Go back online.
+
+Expected:
+- A warning: `Connection problem. Retrying…`. A single message, not one per request.
+- After reconnecting, the screen loads without a reload.
