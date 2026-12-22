@@ -10,7 +10,8 @@ Pre: signed in
 Expected:
 - **Heading:** the eyebrow `IMLATE ADMINISTRATION`, the title `Registration system.`, and a welcome line with the user's name.
 - **Buttons:** `Getting Started` (orange) and `Documentation` (outline).
-- **Cards:** three feature cards, `Getting Started`, `Admin Panel` and `Tracking point`.
+- **Cards:** three feature cards, `Getting Started`, `Admin Panel` and `Tracking point`, each with an orange line icon (document, gear, chart board), no emoji.
+- **Look:** matches the UI kit Dashboard (`ui_kits/admin/index.html#/`): regular-weight navy title, orange 2px rule under the hero, no vertical scrollbar at 1440×900.
 - **Links:** each button and card opens the matching imlate.buzyka.com page in a new tab.
 
 ### DASH-02 Hover states
@@ -29,7 +30,5 @@ Pre: on the Dashboard
 
 Expected:
 - **900px:** the hero stacks; the logo goes below the text.
-- **768px and below:** the text keeps a 20px gap from the sidebar.
-- **Known issues** (task 07), report them only if they get worse:
-  - at 1440×900 the page scrolls by about 32px;
-  - at 700px the hero buttons overflow by about 22px.
+- **768px and below:** the text keeps a 20px gap from the sidebar; the two buttons stack and fill the width.
+- **700px:** no horizontal scrollbar.
