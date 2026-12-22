@@ -19,6 +19,10 @@
   --il-text-mute: #94a3b8;
   --il-text-dialog: #1f2937;
   --il-text-dialog-soft: #6b7280;
+  --il-text-table-head: #475569;
+  --il-text-strong: #111827;
+  --il-text-label: #374151;
+  --il-text-required: #dc2626;
 
   /* ── Borders ────────────────────────── */
   --il-border-hairline: #eee;

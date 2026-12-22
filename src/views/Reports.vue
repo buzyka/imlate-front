@@ -1,5 +1,5 @@
 <template>
-  <div class="reports-page">
+  <div class="page">
     <!-- FILTER CARD  )-->
     <el-card class="card">
       <template #header>
@@ -340,16 +340,6 @@ const notSigned = computed(() => sortedVisits.value.filter((u) => u.sign_status 
 </script>
 
 <style scoped>
-.reports-page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-  background: #f6f8fc;
-  min-height: 100%;
-  animation: fadeUp 0.35s ease;
-}
-
 .reports-pagination {
   display: flex;
   justify-content: flex-end;

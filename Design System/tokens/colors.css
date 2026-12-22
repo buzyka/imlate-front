@@ -19,6 +19,7 @@
 --el-text-color-primary:#303133;--el-text-color-regular:#606266;--el-text-color-secondary:#909399;
 --el-text-color-placeholder:#a8abb2;--el-text-color-disabled:#c0c4cc;
 --il-text-slate:#0f172a;--il-text-body:#2c3e50;--il-text-mute:#94a3b8;--il-text-dialog:#1f2937;--il-text-dialog-soft:#6b7280;
+--il-text-table-head:#475569;--il-text-strong:#111827;--il-text-label:#374151;--il-text-required:#dc2626;
 
 /* ── Borders ────────────────────────── */
 --el-border-color-darker:#cdd0d6;--el-border-color-dark:#d4d7de;--el-border-color:#dcdfe6;
