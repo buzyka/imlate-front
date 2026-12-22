@@ -566,7 +566,7 @@ function clearFileSelection() {
 /* DELETE VISITOR */
 async function deleteVisitor(row) {
   try {
-    await ElMessageBox.confirm(`Delete visitor "${row.name} ${row.surname}"?`, 'Confirm', {
+    await ElMessageBox.confirm(`Delete visitor "${row.name} ${row.surname}"?`, 'Confirm Delete', {
       type: 'warning',
       confirmButtonText: 'Delete',
       cancelButtonText: 'Cancel',

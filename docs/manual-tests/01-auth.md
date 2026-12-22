@@ -39,7 +39,7 @@ Pre: logged out
 
 Expected:
 - Login stays disabled and no request is sent.
-- A cleared field shows `Username required` or `Password required`.
+- A cleared field shows `Username is required` or `Password is required`.
 
 ### AUTH-05 Deep link redirects through login
 Data: read-only
@@ -96,3 +96,14 @@ Pre: signed in
 Expected:
 - A warning: `Connection problem. Retrying...`. A single message, not one per request.
 - After reconnecting, the screen loads without a reload.
+
+### AUTH-11 Login fails without a server message
+Data: read-only
+Pre: signed out, on the login page
+1. In DevTools → Network, set the throttling to Offline (or block the login request URL).
+2. Enter any username and password and click Login.
+3. Go back online.
+
+Expected:
+- An error message `Failed to log in`. Never the raw `Network Error` or `Request failed with status code ...`.
+- The form stays filled and the Login button is enabled again.
