@@ -1,0 +1,22 @@
+# Shared UI components
+
+Small Vue components for the parts of the design system that carry ImLate-specific rules.
+Everything else is Element Plus used directly (`el-button`, `el-input`, `el-select`, `el-tag`, `el-dialog`, …).
+Components use tokens only (`var(--il-*)` / `var(--el-*)`) and Element Plus prop names (`type`, `size`).
+
+| Component | Use | Design system source |
+| --- | --- | --- |
+| `PageHeader.vue` | Card header inside `el-card` `#header`: `title`, `subtitle`, `#actions` slot | `components/navigation/PageHeader.*` |
+| `SectionTitle.vue` | Heading above a table card, e.g. "Fire report" | `components/navigation/PageHeader.*` (`SectionTitle`) |
+| `StatusTag.vue` | `status` (`signed_in` / `signed_out` / `not_signed`) as an `el-tag`; `soft` for the 8px tag shape | `components/data/StatusTag.*` |
+| `KpiStat.vue` | Counter card: `label`, `value`, `type` (`''`, `primary`, `success`, `warning`, `info`, `danger`), `hint` | `components/data/KpiStat.*` |
+| `FilterBar.vue` + `FilterItem.vue` | Wrapping row of filters; each item is `--il-filter-item-width` wide | `components/patterns/FilterBar.*` |
+
+Related helpers in `src/features/`:
+- `visit-status.js`: `getStatusType`, `getStatusText`, `STATUS_ORDER`, the fixed status mapping.
+- `confirm.js`: `confirmDelete(message, { title })`, the delete confirmation. Resolves to `true` or `false`.
+
+Differences from the React references:
+- `PageHeader` is sized as a card header (`--il-fs-card-header`, `--il-text-slate`, subtitle `--il-fs-meta`), like the app's existing headers, not as the reference's 22px page title.
+- `KpiStat` takes `type` instead of `intent`. The default colour is `--el-text-color-primary`, not brand navy (navy belongs to the Dashboard).
+- `confirmDelete` uses `ElMessageBox.confirm` with a `danger` Delete button instead of a custom `ConfirmDialog`.

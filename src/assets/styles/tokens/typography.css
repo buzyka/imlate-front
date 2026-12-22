@@ -11,6 +11,7 @@
 
   /* Admin type scale in use */
   --il-fs-hero: clamp(2.2rem, 4vw, 3.5rem); /* @kind font */
+  --il-fs-kpi: 28px;
   --il-fs-h2: 22px;
   --il-fs-section: 18px;
   --il-fs-card-title: 17px;
