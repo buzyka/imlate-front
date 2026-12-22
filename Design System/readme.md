@@ -4,7 +4,7 @@ ImLate is a student attendance and visitor registration system for schools. The 
 
 There are two surfaces in the product family, and this design system covers the first in depth:
 
-1. **ImLate Administration** — the authenticated admin panel (`/admin/`). Vue 3 + Element Plus 2.8.4 + Pinia + Vue Router, built with Vite. Seven views: Login, Dashboard, Visitors, Admin Users, Reports, Settings, Profile. This is the surface the tokens, components and UI kit are derived from.
+1. **ImLate Administration** — the authenticated admin panel (`/admin/`). Vue 3.5 + Element Plus 2.14 + Pinia + Vue Router, built with Vite 8 on Node 24. Seven views: Login, Dashboard, Visitors, Admin Users, Reports, Settings, Profile. This is the surface the tokens, components and UI kit are derived from.
 2. **Tracking point** — the public, unauthenticated screen at the door, driven by an RFID reader. Its source is not in the repository provided; it is only visible indirectly, through the Settings → Theme slots the admin uses to configure it (favicon, logo background, welcome animation, goodbye animation, and the durations those animations stay on screen). **No screens were built for it** — there was no source to recreate.
 
 There is also a documentation site at `https://imlate.buzyka.com/` (linked from the dashboard and the Help panel). It was not provided as a source and is not represented here.
@@ -31,22 +31,25 @@ ImLate Administration is an **Element Plus application with a light custom skin*
 **Person.** Second person is used sparingly and only in guidance: *"Use this when the visitor has arrived and needs a manual check-in."* Instructions to the admin describe the effect, not the click: *"Add a short note so other administrators understand why this visit was recorded manually."* The only first-person voice in the whole product is the brand name and the *"My Profile"* card heading.
 
 **Casing.**
-- **Title Case** for navigation and buttons: `Visitors`, `Admin Users`, `Change Password`, `Save timings` (note: `timings` stays lower — the app is inconsistent here), `Sign In Visitor`, `Getting Started`.
+- **Title Case** for navigation and buttons: `Visitors`, `Admin Users`, `Change Password`, `Save timings` (note: `timings` stays lower — the app is inconsistent here), `Sign In Visitor`, `Getting Started`, `Fire Alarm`, `Activate Fire Alarm`.
+- **Title Case** for dialog titles: `Track Visit`, `Confirm Reset`, `Select Fire Alarm Duration`.
 - **Title Case** for card headers and table columns: `Quick Stats`, `Edit Visitor`, `RFID Count`, `Last activity`.
 - **Sentence case** for descriptions, help text, placeholders and option labels: `Manage tracking page branding and animation timings.`, `All visitors`, `Signed in`, `Search by name or surname`.
 - **UPPERCASE** only for the two tracked micro-labels: the dashboard eyebrow `IMLATE ADMINISTRATION` and dialog section labels `ACTION` / `REASON`.
 
 **Message copy is formulaic** — match it exactly:
-- Success: past tense, two or three words. `Visitor updated`, `Visitor created`, `Visitor deleted`, `RFID added`, `RFID removed`, `Image uploaded`, `Asset uploaded`, `Asset reset`, `Animation timings saved`, `Password updated successfully`.
-- Failure: `Failed to ` + verb phrase. `Failed to load visitors`, `Failed to save visitor`, `Failed to upload asset`, `Failed to track visit`.
+- Success: past tense, two or three words. `Visitor updated`, `Visitor created`, `Visitor deleted`, `RFID added`, `RFID removed`, `Image uploaded`, `Asset uploaded`, `Asset reset`, `Animation timings saved`, `Password updated successfully`, `Fire alarm activated`, `Fire alarm deactivated`.
+- Failure: `Failed to ` + verb phrase. `Failed to load visitors`, `Failed to save visitor`, `Failed to upload asset`, `Failed to track visit`, `Failed to log in`, `Failed to activate fire alarm`.
 - Auth failure is the one long-form error: `Incorrect username or password. Please try again.`
-- Validation: bare requirement, no please. `Name is required`, `Username required`, `At least 8 characters`, `Must contain an uppercase letter`, `Passwords do not match`.
+- Validation: bare requirement, no please. `Name is required`, `Username is required`, `Password confirmation is required`, `At least 8 characters`, `Must contain an uppercase letter`, `Passwords do not match`.
 - Confirmations quote the record and ask a question: `Delete visitor "Ada Lovelace"?`, `Delete user "j.doe"? This cannot be undone.`
-- Empty state: `No data found`. Loading: `Loading...`. Unknown version: `unavailable`.
+- Empty state: `No data found`. Loading: `Loading...`. Unknown version: `unavailable`. Lost connection: `Connection problem. Retrying...`.
+- Banners state a condition, sentence case, no period: `Fire alarm is active`.
+- Filter hints say what to do: `Clear the grade filter to filter by form group`, `Clear the form group filter to filter by grade`.
 
 **Placeholders are examples, not instructions.** `admin`, `••••••••`, `Example: Visitor arrived at reception and forgot to scan.`
 
-**Vocabulary is fixed.** A person tracked by the system is a **visitor** (never "user" — `Users` in the codebase means administrators, and the UI correctly labels them `Admin Users`). Visitors are either **students** (with a **grade**) or teachers. Their card is an **RFID** or **RFID key**. Entering is **signed in**, leaving is **signed out**, never seen today is **not signed**. The all-visitors status list is the **Fire report**. Admin accounts have the role **admin** or **terminal**.
+**Vocabulary is fixed.** A person tracked by the system is a **visitor** (never "user" — `Users` in the codebase means administrators, and the UI correctly labels them `Admin Users`). Visitors are either **students** (with a **grade**) or teachers. A visitor can belong to a **form group** (`7 A`, free text up to 32 characters); teachers can have one too. A form group already implies a grade, so grade and form group are never filtered together: while one is set, the other is disabled and a hint says which filter to clear. Their card is an **RFID** or **RFID key**. Entering is **signed in**, leaving is **signed out**, never seen today is **not signed**. The all-visitors status list is the **Fire report**. The building-wide alarm mode is the **fire alarm**: it is *activated* for a duration and *deactivated*, never "turned on". Admin accounts have the role **admin** or **terminal**.
 
 **Punctuation.** Descriptions end with a period; labels, buttons and tags never do. No exclamation marks anywhere. No em dashes in product copy.
 
@@ -64,17 +67,22 @@ Three layers, kept strictly separate.
 
 - **Brand** — navy `#1b2a4a` (with `#253a63` for hover) and orange `#f5a623` (with `#e8961e` for hover). Both lifted from the logo. Navy is the dashboard heading colour; orange is the dashboard's 2px section rule and its primary CTA fill. Neither colour appears in the CRUD screens at all.
 - **Interaction** — Element Plus blue `#409eff` with its nine-step light/dark ramp. Primary buttons, links, active nav, active tabs, focused pagination, selected table row, multi-select check marks.
-- **Semantic** — `#67c23a` success, `#e6a23c` warning, `#f56c6c` danger, `#909399` info, each with a `light-9` tint used as a background. The mapping is not decorative and must not be re-assigned: success = signed in / yes / active / custom asset, warning = signed out / password-change affordance, danger = delete / sign-out action, info = no / default / terminal role / not signed.
+- **Semantic** — `#67c23a` success, `#e6a23c` warning, `#f56c6c` danger, `#909399` info, each with a `light-9` tint used as a background. The mapping is not decorative and must not be re-assigned: success = signed in / yes / active / custom asset, warning = signed out / password-change affordance, danger = delete / sign-out action / the active fire alarm, info = no / default / terminal role / not signed.
 
 Neutrals come from Element Plus: text `#303133` → `#606266` → `#909399` → `#a8abb2` → `#c0c4cc`; borders `#cdd0d6` → `#dcdfe6` → `#ebeef5`. On top of these the app adds slate accents — `#0f172a` for card headers and section titles, `#94a3b8` for card subtitles, `#475569` for table headers.
 
 **Backgrounds.** Flat colour only. Content pages sit on `#f6f8fc`; cards are pure white. The dashboard is the exception: white, full-bleed, no wash. There is one gradient in the entire product — `linear-gradient(135deg,#f7f9fc,#eef3f9)` behind theme-asset previews in Settings. No hero images, no textures, no patterns, no photography, no illustration beyond the logo. Report rows carry a whole-row wash instead of a status column decoration: mint `#ecfdf5`, amber `#fffbeb`, slate `#f8fafc`.
 
+**The fire alarm.** The one place `danger` marks a state instead of a destructive action. It is building-wide, so it lives in the topbar on every screen, to the left of the username:
+- Off: a small plain `danger` button, `Fire Alarm`. Clicking it opens `Select Fire Alarm Duration` (420px dialog, one-line help `Choose how long the alarm mode should stay active.`, a duration select of 1, 2, 3 or 5 hours, and `Cancel` / `Activate Fire Alarm` with the danger button disabled until a duration is picked). It needs no `ConfirmDialog`: the duration dialog is the confirmation.
+- On: the button turns solid `--el-color-danger-dark-2`, pressed in with `--il-shadow-inset-pressed`; clicking it deactivates at once. The whole topbar turns `--el-color-danger` with a `--el-color-danger-dark-2` bottom border, the username text button turns white, and the left of the bar carries the banner: `warning-filled` icon (14px) and `Fire alarm is active` in white 13px semibold, truncated with an ellipsis rather than wrapped.
+- Feedback: `Fire alarm activated`, `Fire alarm deactivated`, `Failed to activate fire alarm`, `Failed to deactivate fire alarm`.
+
 ### Type
 
-**No webfonts ship.** The app renders in the Element Plus system stack — `"Helvetica Neue", Helvetica, Arial, sans-serif`. That is the correct ImLate typography; do not add a webfont, and do not substitute Inter. (The upstream Element Plus stack also lists CJK families; they are dropped here because the product is English-only.) Monospace is only for RFID key values and token names in documentation.
+**No webfonts ship.** The app renders in the Element Plus system stack — `"Helvetica Neue", Helvetica, Arial, sans-serif`. That is the correct ImLate typography; do not add a webfont, and do not substitute Inter. (`tokens/typography.css` lists the stack without the CJK families, for reference only. The app does not set `--el-font-family`, so it renders Element Plus's full stack, which puts CJK families before Arial; for English copy the result is the same.) Monospace is only for RFID key values and token names in documentation.
 
-Sizes are the Element Plus steps: 20 / 18 / 16 / 14 / 13 / 12. Body, labels and table cells are all 14px; help text 13px; meta and tags 12px. Weights used: 400, 500 (buttons, tabs, links), 600 (card headers, table headers, section titles), 700 (dialog names, eyebrows, active pager). Line heights: 1.05 hero, 1.2 tight headings, 1.4 help, 1.5 body, 1.7 the dashboard paragraph. Letter-spacing appears twice only: `.08em` on the dashboard eyebrow, `.04em` on dialog section labels. The dashboard hero is the only fluid type in the system: `clamp(2.2rem, 4vw, 3.5rem)`, capped at `10ch` so it breaks after two words.
+Sizes are the Element Plus steps: 20 / 18 / 16 / 14 / 13 / 12, plus 28px for the `KpiStat` value (`--il-fs-kpi`). Body, labels and table cells are all 14px; help text 13px; meta and tags 12px. Weights used: 400, 500 (buttons, tabs, links), 600 (card headers, table headers, section titles), 700 (dialog names, eyebrows, active pager). Line heights: 1.05 hero, 1.2 tight headings, 1.4 help, 1.5 body, 1.7 the dashboard paragraph. Letter-spacing appears twice only: `.08em` on the dashboard eyebrow, `.04em` on dialog section labels. The dashboard hero is the only fluid type in the system: `clamp(2.2rem, 4vw, 3.5rem)`, capped at `10ch` so it breaks after two words.
 
 ### Spacing and layout
 
@@ -90,7 +98,7 @@ The frame never moves: full-height flex row, fixed sidebar, sticky 36px topbar, 
 
 ### Elevation, borders, radii
 
-Shadows are slate-tinted, never black: cards `0 6px 18px rgba(15,23,42,.06)` rising to `0 10px 26px rgba(15,23,42,.1)` on hover; feature tiles `0 8px 24px rgba(27,42,74,.12)`; overlays use Element Plus `0 0 12px rgba(0,0,0,.12)`. No inner shadows anywhere.
+Shadows are slate-tinted, never black: cards `0 6px 18px rgba(15,23,42,.06)` rising to `0 10px 26px rgba(15,23,42,.1)` on hover; feature tiles `0 8px 24px rgba(27,42,74,.12)`; overlays use Element Plus `0 0 12px rgba(0,0,0,.12)`. One inner shadow: the active Fire Alarm button sits pressed in, `--il-shadow-inset-pressed` (`inset 0 2px 5px rgba(0,0,0,.3)`). It marks a toggled state, not a click, so it is not a press style.
 
 Borders do most of the structural work: `#eee` hairlines on the sidebar and topbar, `#eef2f7` on cards, `#ebeef5` inside tables, `#dcdfe6` on controls, `rgba(27,42,74,.1)` on feature tiles.
 
@@ -110,7 +118,7 @@ Short, functional, no bounce, no spring, no stagger. Everything uses plain `ease
 
 **Hover states** are colour or lift, never opacity. Buttons move to their `light-3` tint (default buttons go to a blue tint with a blue border). Table rows wash to `#f1f5f9`. Cards lift 2px, feature tiles 3px, dialog choice tiles 1px, always with a matching shadow increase. Links get `light-3`. **Press states are not styled** — the app has no `:active` treatment; do not invent one.
 
-**Transparency and blur.** Almost absent. Dialog backdrops are `rgba(0,0,0,.5)`. Element Plus overlays sit on `rgba(255,255,255,.8)` with a light backdrop blur. Feature-tile borders and the navy hover fill use `rgba(27,42,74,.05–.12)`. Nothing else is translucent.
+**Transparency and blur.** Almost absent. Dialog backdrops are `rgba(0,0,0,.5)`. Element Plus overlays (popovers, dropdowns) are opaque white: the app keeps Element Plus's `--el-bg-color-overlay: #fff` and uses no backdrop blur. The `v-loading` mask over tables is Element Plus's `--el-mask-color`, white at 90%. `tokens/colors.css` still lists `rgba(255,255,255,.8)` as a reference value; it is not applied. Feature-tile borders and the navy hover fill use `rgba(27,42,74,.05–.12)`. Nothing else is translucent.
 
 ### Imagery
 
@@ -193,11 +201,11 @@ Notably absent, because the source has no counterpart: breadcrumbs, drawers, too
 Read this before building anything for ImLate.
 
 1. **Compose, don't restyle.** Build screens from the components in `components/`. If a screen needs something that isn't there, compose it from existing primitives inside the UI kit rather than adding a new primitive.
-2. **Never hard-code a value that has a token.** Colours, radii, shadows, durations, widths and font sizes all come from `var(--…)`. Exact literals in the source that have no token (e.g. `#475569` table header text, `#111827` dialog labels) are already captured in `tokens/colors.css`.
+2. **Never hard-code a value that has a token.** Colours, radii, shadows, durations, widths and font sizes all come from `var(--…)`. Literals that used to be hard-coded are tokens now: `--il-text-table-head` (table header text), `--il-text-strong` (dialog titles, choice badges), `--il-text-label` (uppercase dialog labels), `--il-text-required` (the `Required` marker), `--il-fs-kpi`, `--il-shadow-inset-pressed`. Components and the UI kit use them; raw hex lives only in `tokens/`.
 3. **Respect the three colour layers.** Brand navy/orange belongs to the dashboard. Blue is interaction. Semantic colours carry the fixed status mapping. Never use orange for a primary action inside a CRUD screen, and never re-map a semantic colour.
-4. **One primary action per card.** Everything else is a default, plain or text button. Destructive actions are `danger`, and every one of them passes through `ConfirmDialog` first.
+4. **One primary action per card.** Everything else is a default, plain or text button. Destructive actions are `danger`, and every one of them passes through `ConfirmDialog` first. The one non-destructive `danger` control is the Fire Alarm button (see *The fire alarm* under Visual foundations).
 5. **CRUD screens use the two-column pattern.** Table left, edit panel right (380px / 400px), row click loads the form, a Reset button clears it. Do not introduce modal editing or a separate edit route.
-6. **Filters live in their own card above the data**, in a `FilterBar` with 220px controls, resetting to page 1 on apply. Two behaviours are legitimate: the shipped app auto-applies on a 300ms debounce (fine up to ~3 controls), and the Reports workspace uses an explicit draft/applied model with `FilterChip` summaries and an `Apply filters` button (use this from ~4 controls up, or whenever a date range is involved). `Tag` mode hints ("Single grade mode" / "Multi grade mode") describe the draft; chips describe what is applied.
+6. **Filters live in their own card above the data**, in a `FilterBar` with 220px controls, resetting to page 1 on apply. Two behaviours are legitimate: the shipped app auto-applies on a 300ms debounce (fine up to ~3 controls), and the Reports workspace uses an explicit draft/applied model with `FilterChip` summaries and an `Apply filters` button (use this from ~4 controls up, or whenever a date range is involved). `Tag` mode hints ("Single grade mode" / "Multi grade mode") describe the draft; chips describe what is applied. Grade(s) and form group(s) exclude each other: selecting one disables the other and shows the hint `Clear the grade filter to filter by form group` (or the reverse) next to the tags.
 7. **Feedback is a top-centred `Message`.** Every mutation fires one, using the exact copy formulas above. Do not add inline success banners.
 8. **Loading has two modes**: `Skeleton` shaped like the incoming content on first load, and a spinner/overlay with the table still mounted on refetch.
 9. **Layout is fixed.** 180px sidebar, 36px topbar, one scrolling main, `--il-surface-page` behind content, white on the dashboard. Text-only nav items in the exact order Visitors, Admin Users, Reports, Settings.
@@ -217,4 +225,5 @@ Read this before building anything for ImLate.
 
 - **No webfont files exist** — the product uses a system stack. If ImLate adopts a brand typeface, supply the files and this section changes.
 - The **Tracking point** surface has no source in the provided repository, so it has no UI kit. The Settings theme slots are the only evidence of what it shows.
-- Element Plus token values are reproduced at their 2.8.4 stock values. They were not read out of `element-plus/dist/index.css`, which is an npm dependency rather than repository content; if a future version shifts them, re-derive from the installed package.
+- Element Plus token values are reproduced at their stock values. First taken from 2.8.4; checked against the installed 2.14.10 (`element-plus/dist/index.css`) and unchanged, except the two the app never applies (`--el-bg-color-overlay`, `--el-font-family`), which are marked reference only in `tokens/`. The app does not redeclare Element Plus's global `--el-*` tokens; it only sets component-scoped variables on Element Plus selectors (`--el-header-padding` on the header, `--el-input-border-radius` on inputs).
+- **Alarm bar contrast.** White 13px semibold text on `--el-color-danger` (`#f56c6c`) is about 2.9:1, below WCAG AA (4.5:1). The app ships it that way. `--el-color-danger-dark-2` (`#c45656`) only reaches about 4.4:1, still short for 13px text, so the fix needs a darker red token or the banner text at 14px bold on dark-2 with a check. It is open and belongs to the accessibility pass.

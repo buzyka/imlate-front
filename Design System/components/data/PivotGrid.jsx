@@ -65,7 +65,7 @@ export function PivotGrid({
                   padding: '0 10px', height: 46, boxSizing: 'border-box',
                   textAlign: c.align || 'left', verticalAlign: 'middle',
                   background: 'var(--il-surface-table-head)',
-                  color: '#475569', fontWeight: 'var(--il-fw-semibold)',
+                  color: 'var(--il-text-table-head)', fontWeight: 'var(--il-fw-semibold)',
                   borderBottom: '1px solid var(--el-border-color-lighter)',
                   borderRight: i === fixed.length - 1 ? '1px solid var(--el-border-color)' : 'none',
                   boxShadow: i === fixed.length - 1 ? 'var(--il-shadow-sticky-left)' : 'none',
@@ -91,7 +91,7 @@ export function PivotGrid({
                 fontWeight: 'var(--il-fw-regular)'
               }}>
                 <div style={{ fontSize: 11, color: 'var(--el-text-color-secondary)', lineHeight: 1.3 }}>{col.top}</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: col.muted ? 'var(--el-text-color-secondary)' : '#475569', lineHeight: 1.3 }}>{col.label}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: col.muted ? 'var(--el-text-color-secondary)' : 'var(--il-text-table-head)', lineHeight: 1.3 }}>{col.label}</div>
               </th>
             ))}
             {totalColumn && (
@@ -99,7 +99,7 @@ export function PivotGrid({
                 position: 'sticky', right: 0, top: 0, zIndex: 4,
                 width: totalColumn.width || 84, minWidth: totalColumn.width || 84,
                 padding: '0 10px', height: 46, boxSizing: 'border-box', textAlign: 'right',
-                background: 'var(--il-surface-table-head)', color: '#475569',
+                background: 'var(--il-surface-table-head)', color: 'var(--il-text-table-head)',
                 fontWeight: 'var(--il-fw-semibold)',
                 borderBottom: '1px solid var(--el-border-color-lighter)',
                 borderLeft: '1px solid var(--el-border-color)',

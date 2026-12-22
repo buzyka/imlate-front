@@ -5,10 +5,13 @@ function ProfileScreen({ userName, notify }) {
   const [show, setShow] = React.useState(false);
   const [pw, setPw] = React.useState({ password: '', confirm: '' });
   const err = pw.password && pw.password.length < 8 ? 'Password must be at least 8 characters' : '';
-  const cerr = pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
+  const [tried, setTried] = React.useState(false);
+  const cerr = tried && !pw.confirm ? 'Password confirmation is required'
+    : pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
+  const close = () => { setShow(false); setTried(false); setPw({ password: '', confirm: '' }); };
 
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 'var(--il-form-max)', padding: 20, background: 'var(--il-surface-page)', minHeight: '100%', animation: 'il-fade-up var(--il-dur-enter) var(--il-ease)' }}>
+    <div style={{ display: 'grid', gap: 16, maxWidth: 'calc(var(--il-form-max) + 2 * var(--il-page-padding))', padding: 'var(--il-page-padding)', background: 'var(--il-surface-page)', minHeight: '100%', animation: 'il-fade-up var(--il-dur-enter) var(--il-ease)' }}>
       <Card header={<b>My Profile</b>}>
         <FormField label="Username"><Input value={userName} onChange={() => {}} disabled /></FormField>
         <FormField label="Name"><Input value="Alex" onChange={() => {}} disabled /></FormField>
@@ -26,8 +29,8 @@ function ProfileScreen({ userName, notify }) {
               <Input value={pw.confirm} onChange={v => setPw(p => ({ ...p, confirm: v }))} type="password" showPassword placeholder="Confirm new password" iconBase={IB} />
             </FormField>
             <FormActions labelWidth="var(--il-form-label-width-lg)">
-              <Button type="primary" onClick={() => { notify('success', 'Password updated successfully'); setShow(false); setPw({ password: '', confirm: '' }); }}>Save</Button>
-              <Button onClick={() => { setShow(false); setPw({ password: '', confirm: '' }); }}>Cancel</Button>
+              <Button type="primary" onClick={() => { if (!pw.password || !pw.confirm || err || pw.confirm !== pw.password) { setTried(true); return; } notify('success', 'Password updated successfully'); close(); }}>Save</Button>
+              <Button onClick={close}>Cancel</Button>
             </FormActions>
           </>
         )}
