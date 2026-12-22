@@ -1,0 +1,9 @@
+/*
+ * ImLate design tokens. Imported in src/main.js after Element Plus styles and before global.css.
+ * Source of truth: Design System/tokens/.
+ */
+@import './colors.css';
+@import './typography.css';
+@import './spacing.css';
+@import './elevation.css';
+@import './motion.css';
