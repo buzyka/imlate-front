@@ -107,3 +107,14 @@ Pre: signed out, on the login page
 Expected:
 - An error message `Failed to log in`. Never the raw `Network Error` or `Request failed with status code ...`.
 - The form stays filled and the Login button is enabled again.
+
+### AUTH-12 Login matches the UI kit
+Data: read-only
+Pre: logged out, 1440×900, the UI kit open at the same size (`ui_kits/admin/index.html` without a hash shows Login)
+1. Compare the login page with the kit.
+
+Expected:
+- **Card:** 400px wide, centred on a white page, large rounded corners (16px), soft slate shadow, no sidebar or topbar.
+- **Header:** the 64px app icon above `ImLate Control Panel` (22px, semibold).
+- **Fields:** labels above the fields with a red asterisk, placeholders `admin` and `••••••••`, a 1px grey border on each field, the eye icon to show the password once it has text.
+- **Button:** full-width primary `Login`, pale until both fields have text.
