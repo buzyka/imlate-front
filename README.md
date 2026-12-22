@@ -136,6 +136,14 @@ cd "Design System" && python3 -m http.server 8765
 
 Then open http://127.0.0.1:8765/ui_kits/admin/index.html (login `admin`, any password). The redesign backlog is in `issues/`.
 
+### Design tokens
+
+The app loads the design tokens as CSS custom properties from `src/assets/styles/tokens/` (imported in `src/main.js` after Element Plus and before `global.css`).
+
+- **Source of truth:** `Design System/tokens/`. Change a token there first, then copy it to `src/assets/styles/tokens/`.
+- **`--il-*`** are ImLate's own tokens (brand colours, surfaces, radii, shadows, spacing, layout widths, motion). Use them instead of literals: `background: var(--il-surface-page)`.
+- **`--el-*`** belong to Element Plus. The app does not redeclare them, so Element Plus remains their only source. Reference them with `var(--el-…)` where needed.
+
 ## Project Structure
 
 ```
