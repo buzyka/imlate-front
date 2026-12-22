@@ -1,14 +1,12 @@
 <template>
   <div class="page settings-page">
-    <el-card class="settings-card">
+    <el-card class="card" shadow="never">
       <template #header>
-        <div class="settings-header">
-          <div>
-            <h2>Settings</h2>
-            <p>Manage tracking page branding and animation timings.</p>
-          </div>
-          <el-button :loading="loading" @click="fetchTheme">Refresh</el-button>
-        </div>
+        <PageHeader title="Settings" subtitle="Manage tracking page branding and animation timings." size="page">
+          <template #actions>
+            <el-button :loading="loading" @click="fetchTheme">Refresh</el-button>
+          </template>
+        </PageHeader>
       </template>
 
       <el-tabs v-model="activeTab">
@@ -63,7 +61,7 @@
 
           <el-divider />
 
-          <el-card shadow="never">
+          <el-card class="timing-card" shadow="never">
             <template #header>
               <div class="timing-header">
                 <div>
@@ -73,32 +71,31 @@
               </div>
             </template>
 
-            <el-form label-position="top" class="timing-form">
-              <el-form-item label="Welcome animation (seconds)">
-                <el-input-number
-                  v-model="welcomeSeconds"
-                  :min="1.8"
-                  :max="60"
-                  :step="0.1"
-                  :precision="1"
-                  controls-position="right"
-                />
-              </el-form-item>
+            <el-form label-position="top">
+              <div class="timing-fields">
+                <el-form-item label="Welcome animation (seconds)">
+                  <el-input-number
+                    v-model="welcomeSeconds"
+                    :min="1.8"
+                    :max="60"
+                    :step="0.1"
+                    :precision="1"
+                    controls-position="right"
+                  />
+                </el-form-item>
 
-              <el-form-item label="Goodbye animation (seconds)">
-                <el-input-number
-                  v-model="goodbyeSeconds"
-                  :min="1.8"
-                  :max="60"
-                  :step="0.1"
-                  :precision="1"
-                  controls-position="right"
-                />
-              </el-form-item>
-
-              <el-form-item>
-                <el-button type="primary" :loading="savingSettings" @click="saveSettings"> Save timings </el-button>
-              </el-form-item>
+                <el-form-item label="Goodbye animation (seconds)">
+                  <el-input-number
+                    v-model="goodbyeSeconds"
+                    :min="1.8"
+                    :max="60"
+                    :step="0.1"
+                    :precision="1"
+                    controls-position="right"
+                  />
+                </el-form-item>
+              </div>
+              <el-button type="primary" :loading="savingSettings" @click="saveSettings">Save timings</el-button>
             </el-form>
           </el-card>
         </el-tab-pane>
@@ -119,6 +116,7 @@ import {
   saveThemeSettings,
   uploadThemeAsset,
 } from '../services/theme.js'
+import PageHeader from '../components/ui/PageHeader.vue'
 
 const activeTab = ref('theme')
 const loading = ref(false)
@@ -255,80 +253,88 @@ onMounted(fetchTheme)
   gap: var(--il-space-6);
 }
 
-.settings-card :deep(.el-card__header) {
-  padding-bottom: 18px;
-}
-
-.settings-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.settings-header h2,
-.timing-header strong {
+.timing-header strong,
+.asset-card-header strong {
   margin: 0;
+  font-size: var(--el-font-size-base);
+  color: var(--el-text-color-primary);
 }
 
-.settings-header p,
 .timing-header p,
 .asset-card-header p {
-  margin: 6px 0 0;
-  color: #606266;
-  font-size: 13px;
-  line-height: 1.4;
+  margin: 6px 0 0; /* no token: the kit uses this literal too */
+  color: var(--el-text-color-regular);
+  font-size: var(--il-fs-help);
+  line-height: var(--il-lh-snug);
 }
 
 .theme-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
+  gap: var(--il-space-4);
+}
+
+/* Asset slots and the timings card: the kit's Card (16px radius, card border) */
+.asset-card,
+.timing-card {
+  --el-card-border-radius: var(--il-radius-card-lg);
+  --el-card-border-color: var(--il-border-card);
+}
+
+/* Slots get the card shadow on hover only (shadow="hover"), no lift */
+.asset-card {
+  --el-box-shadow-light: var(--il-shadow-card);
 }
 
 .asset-card-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: var(--il-space-3);
 }
 
+/* The one gradient the design system allows */
 .asset-preview-wrap {
-  border: 1px solid #ebeef5;
-  border-radius: 12px;
-  overflow: hidden;
-  background: linear-gradient(135deg, #f7f9fc 0%, #eef3f9 100%);
-  min-height: 180px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  min-height: 180px;
+  margin-bottom: var(--il-space-3);
+  overflow: hidden;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--il-radius-card);
+  background: var(--il-surface-asset);
 }
 
 .asset-preview {
+  display: block;
   width: 100%;
   max-height: 240px;
   object-fit: contain;
-  display: block;
 }
 
 .asset-meta {
   display: grid;
-  gap: 4px;
-  margin-bottom: 12px;
-  color: #909399;
-  font-size: 12px;
+  gap: var(--il-space-1);
+  margin-bottom: var(--il-space-3);
+  color: var(--el-text-color-secondary);
+  font-size: var(--il-fs-meta);
 }
 
 .asset-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--il-space-2);
 }
 
-.timing-form {
+/* Element Plus spaces sibling buttons with a left margin; the row's gap does that here */
+.asset-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
+.timing-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
+  gap: var(--il-space-4);
 }
 
 .hidden-input {
