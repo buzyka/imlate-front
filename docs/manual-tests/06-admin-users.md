@@ -11,10 +11,11 @@ Pre: signed in
 
 Expected:
 - **Table:** a card titled `Admin Users` with the search field `Search by name, surname or username`.
-- **Columns:** Username, Name, Surname, Role, Active, Created, Updated, Actions (red delete button).
+- **Columns:** Username, Name, Surname, Role, Active, Created, Updated (dates as `25/09/2026, 14:19:56`), Actions (a round red delete button). At 1440px the table scrolls sideways inside its card and Actions stays pinned on the right.
 - **Role tag:** blue for `admin`, grey for `terminal`.
 - **Active tag:** green `Yes` or grey `No`.
-- **Right panel:** titled `Create User`, with Role `Admin` and Active on by default.
+- **Right panel:** titled `Create User`, with Role `Admin` and Active on by default. The form labels are right-aligned next to the fields.
+- **Look:** matches the UI kit Admin Users screen (`ui_kits/admin/index.html#/admin-users`): two white cards with 16px rounded corners and a soft shadow, the table in a rounded frame with a light slate header.
 - **If loading fails:** an error message `Failed to load users`.
 
 ### ADM-02 Search
@@ -77,6 +78,7 @@ Pre: a user selected, `Change Password` clicked
 
 Expected:
 - **Title:** `Change Password for <username>`.
+- **Buttons:** `Save Password` and `Cancel` keep a 12px gap, also when they wrap onto two lines.
 - **Step 2 messages:** `At least 8 characters`, `Must contain an uppercase letter`, `Must contain a lowercase letter` and `Must contain a digit`.
 - **Step 3:** `Passwords do not match`.
 - **Step 4:** `Password confirmation is required`.
@@ -108,7 +110,7 @@ Pre: on Admin Users
 2. Click Cancel.
 
 Expected:
-- **Confirm dialog:** titled `Confirm Delete`, reading `Delete user "<username>"? This cannot be undone.`, with Delete and Cancel.
+- **Confirm dialog:** titled `Confirm Delete`, reading `Delete user "<username>"? This cannot be undone.`, with a red Delete button and Cancel.
 - **After Cancel:** nothing is deleted.
 
 ### ADM-11 Delete a user
