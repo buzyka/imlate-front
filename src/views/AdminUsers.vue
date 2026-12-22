@@ -1,53 +1,78 @@
 <template>
-  <div class="page grid">
+  <div class="page admin-users-grid">
     <!-- ADMIN USERS TABLE -->
-    <el-card>
-      <template #header><b>Admin Users</b></template>
+    <el-card class="card" shadow="never">
+      <template #header>
+        <div class="card-header"><b>Admin Users</b></div>
+      </template>
 
-      <el-input v-model="q" placeholder="Search by name, surname or username" clearable class="mb-2" />
+      <el-input v-model="q" placeholder="Search by name, surname or username" clearable class="search" />
 
-      <el-table :data="filtered" border highlight-current-row @current-change="selectRow">
-        <el-table-column prop="username" label="Username" width="140" />
-        <el-table-column prop="name" label="Name" width="140" />
-        <el-table-column prop="surname" label="Surname" width="140" />
-        <el-table-column prop="role" label="Role" width="100">
+      <el-table
+        class="modern-table"
+        :data="filtered"
+        border
+        highlight-current-row
+        empty-text="No data found"
+        @current-change="selectRow"
+      >
+        <el-table-column prop="username" label="Username" min-width="130" />
+        <el-table-column prop="name" label="Name" min-width="110" />
+        <el-table-column prop="surname" label="Surname" min-width="120" />
+        <el-table-column prop="role" label="Role" width="92">
           <template #default="scope">
-            <el-tag :type="scope.row.role === 'admin' ? '' : 'info'" size="small">
+            <el-tag :type="scope.row.role === 'admin' ? 'primary' : 'info'" size="small">
               {{ scope.row.role }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="Active" width="80">
+        <el-table-column label="Active" width="78">
           <template #default="scope">
             <el-tag v-if="scope.row.is_active" type="success" size="small">Yes</el-tag>
             <el-tag v-else type="info" size="small">No</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="Created" width="160">
+        <el-table-column label="Created" width="150">
           <template #default="scope">
             {{ formatDate(scope.row.created_at) }}
           </template>
         </el-table-column>
-        <el-table-column label="Updated" width="160">
+        <el-table-column label="Updated" width="150">
           <template #default="scope">
             {{ formatDate(scope.row.updated_at) }}
           </template>
         </el-table-column>
-        <el-table-column label="Actions" width="100">
+        <!-- stays in view when the table scrolls sideways -->
+        <el-table-column label="Actions" width="82" align="center" fixed="right">
           <template #default="scope">
-            <el-button size="small" type="danger" :icon="Delete" @click.stop="confirmDelete(scope.row)" />
+            <el-button
+              size="small"
+              type="danger"
+              :icon="Delete"
+              circle
+              :aria-label="`Delete ${scope.row.username}`"
+              @click.stop="deleteUser(scope.row)"
+            />
           </template>
         </el-table-column>
       </el-table>
     </el-card>
 
     <!-- CREATE / EDIT FORM -->
-    <el-card>
-      <template #header
-        ><b>{{ form.id ? 'Edit User' : 'Create User' }}</b></template
-      >
+    <el-card class="card" shadow="never">
+      <template #header>
+        <div class="card-header">
+          <b>{{ form.id ? 'Edit User' : 'Create User' }}</b>
+        </div>
+      </template>
 
-      <el-form ref="formRef" :model="form" :rules="formRules" label-position="left" label-width="120px">
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="formRules"
+        label-position="right"
+        label-width="var(--il-form-label-width)"
+      >
         <el-form-item label="Username" prop="username">
           <el-input v-model="form.username" :disabled="!!form.id" />
         </el-form-item>
@@ -65,7 +90,7 @@
         </el-form-item>
 
         <el-form-item label="Role" prop="role">
-          <el-select v-model="form.role" style="width: 100%">
+          <el-select v-model="form.role">
             <el-option label="Admin" value="admin" />
             <el-option label="Terminal" value="terminal" />
           </el-select>
@@ -75,7 +100,7 @@
           <el-switch v-model="form.is_active" />
         </el-form-item>
 
-        <el-form-item>
+        <el-form-item class="form-actions">
           <el-button type="primary" :loading="saving" @click="save">
             {{ form.id ? 'Update' : 'Create' }}
           </el-button>
@@ -92,13 +117,13 @@
         </el-button>
 
         <template v-if="showPasswordForm">
-          <h4 style="margin-bottom: 12px">Change Password for {{ form.username }}</h4>
+          <h4 class="password-title">Change Password for {{ form.username }}</h4>
           <el-form
             ref="passwordFormRef"
             :model="passwordForm"
             :rules="passwordRules"
-            label-position="left"
-            label-width="160px"
+            label-position="right"
+            label-width="var(--il-form-label-width-lg)"
           >
             <el-form-item label="New Password" prop="password">
               <el-input
@@ -118,7 +143,7 @@
               />
             </el-form-item>
 
-            <el-form-item>
+            <el-form-item class="form-actions">
               <el-button type="primary" :loading="savingPassword" @click="savePassword"> Save Password </el-button>
               <el-button @click="cancelPasswordChange">Cancel</el-button>
             </el-form-item>
@@ -132,8 +157,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { Delete } from '@element-plus/icons-vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import api from '../services/api.js'
+import { confirmDelete } from '../features/confirm.js'
 
 /* STATE */
 const users = ref([])
@@ -186,7 +212,7 @@ async function refresh() {
 /* FORMAT DATE */
 function formatDate(str) {
   if (!str) return ''
-  return new Date(str).toLocaleString()
+  return new Date(str).toLocaleString('en-GB') // 25/09/2026, 14:19:56, as in the UI kit
 }
 
 /* ROW SELECT → EDIT */
@@ -256,16 +282,9 @@ function reset() {
 }
 
 /* DELETE */
-async function confirmDelete(row) {
-  try {
-    await ElMessageBox.confirm(`Delete user "${row.username}"? This cannot be undone.`, 'Confirm Delete', {
-      confirmButtonText: 'Delete',
-      cancelButtonText: 'Cancel',
-      type: 'warning',
-    })
-  } catch {
+async function deleteUser(row) {
+  if (!(await confirmDelete(`Delete user "${row.username}"? This cannot be undone.`, { title: 'Confirm Delete' })))
     return
-  }
 
   try {
     await api.delete(`/users/${row.id}`)
@@ -343,14 +362,20 @@ function resetPasswordForm() {
 </script>
 
 <style scoped>
-.grid {
-  grid-template-columns: 1fr var(--il-side-panel-width-lg);
+.admin-users-grid {
+  grid-template-columns: minmax(0, 1fr) var(--il-side-panel-width-lg);
 }
-.mb-2 {
-  margin-bottom: 12px;
+.search {
+  margin-bottom: var(--il-space-3);
+}
+.password-title {
+  margin: 0 0 var(--il-space-3);
+  font-size: var(--il-fs-body);
+  font-weight: var(--il-fw-semibold);
+  color: var(--el-text-color-primary);
 }
 @media (max-width: 900px) {
-  .grid {
+  .admin-users-grid {
     grid-template-columns: 1fr;
   }
 }
