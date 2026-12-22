@@ -5,13 +5,46 @@ import { readFileSync } from 'node:fs'
 const TOKEN_FILES = ['colors', 'typography', 'spacing', 'elevation', 'motion']
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const tokens = Object.fromEntries(TOKEN_FILES.map((name) => [name, read(`./${name}.css`)]))
-const allTokens = Object.values(tokens).join('\n')
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
+
+// Formatting-insensitive form of a value: Prettier adds spaces and leading zeros and swaps quotes.
+const normalize = (value) =>
+  value
+    .replace(/\s+/g, '')
+    .replace(/"/g, "'")
+    .replace(/(^|[^\d.])0\.(\d)/g, '$1.$2')
+    .replace(/;}/g, '}')
+
+const declarations = (css) => {
+  const result = {}
+  for (const [, name, value] of stripComments(css).matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) {
+    result[name] = normalize(value)
+  }
+  return result
+}
+
+const keyframes = (css) => {
+  const result = {}
+  for (const [, name, body] of stripComments(css).matchAll(
+    /@keyframes\s+([\w-]+)\s*(\{(?:[^{}]*\{[^{}]*\})*[^{}]*\})/g,
+  )) {
+    result[name] = normalize(body)
+  }
+  return result
+}
+
+const withoutElementPlus = (decls) =>
+  Object.fromEntries(Object.entries(decls).filter(([name]) => !name.startsWith('--el-')))
+
+const app = Object.fromEntries(TOKEN_FILES.map((name) => [name, read(`./${name}.css`)]))
+const source = Object.fromEntries(
+  TOKEN_FILES.map((name) => [name, read(`../../../../Design System/tokens/${name}.css`)]),
+)
 
 test('index.css imports every token file', () => {
   const index = read('./index.css')
   for (const name of TOKEN_FILES) {
-    assert.match(index, new RegExp(`@import '\\./${name}\\.css';`))
+    assert.ok(index.includes(`@import './${name}.css';`), `${name}.css is imported`)
   }
 })
 
@@ -28,20 +61,22 @@ test('main.js loads tokens after Element Plus and before global.css', () => {
 
 test('token files do not redeclare Element Plus variables', () => {
   // Element Plus is the single source for --el-*; tokens may only reference them via var().
-  assert.doesNotMatch(allTokens, /^\s*--el-[\w-]+\s*:/m)
+  for (const [name, css] of Object.entries(app)) {
+    assert.doesNotMatch(stripComments(css), /(^|[;{\s])--el-[\w-]+\s*:/, `${name}.css`)
+  }
 })
 
-test('key ImLate tokens keep their design-system values', () => {
-  const expected = {
-    '--il-surface-page': '#f6f8fc',
-    '--il-navy': '#1b2a4a',
-    '--il-orange': '#f5a623',
-    '--il-radius-card': '12px',
-    '--il-shadow-card': '0 6px 18px rgba(15, 23, 42, 0.06)',
-    '--il-aside-width': '180px',
-    '--il-dur-slow': '0.25s',
+test('tokens match Design System/tokens/ (the source of truth), minus --el-*', () => {
+  for (const name of TOKEN_FILES) {
+    assert.deepEqual(
+      declarations(app[name]),
+      withoutElementPlus(declarations(source[name])),
+      `${name}.css declarations`,
+    )
+    assert.deepEqual(keyframes(app[name]), keyframes(source[name]), `${name}.css keyframes`)
   }
-  for (const [name, value] of Object.entries(expected)) {
-    assert.match(allTokens, new RegExp(`${name}:\\s*${value.replace(/[().]/g, '\\$&')};`), name)
-  }
+})
+
+test('--il-surface-page is the design-system page background', () => {
+  assert.equal(declarations(app.colors)['--il-surface-page'], '#f6f8fc')
 })
