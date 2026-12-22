@@ -1,11 +1,11 @@
 window.IL_DATA = {
   visitors: [
-    { id: 101, name: 'Ada', surname: 'Lovelace', is_student: true, grade: 9, keys: ['A3F91B02','7C21D4E8'], image: '', updated_at: '2026-09-02T08:41:00Z', sign_status: 'signed_in', imported_from_isams: false },
-    { id: 102, name: 'Grace', surname: 'Hopper', is_student: false, grade: null, keys: ['91FE2C77'], image: '', updated_at: '2026-09-02T07:58:00Z', sign_status: 'signed_out', imported_from_isams: false },
-    { id: 103, name: 'Alan', surname: 'Turing', is_student: true, grade: 11, keys: [], image: '', updated_at: '2026-09-01T16:02:00Z', sign_status: 'not_signed', imported_from_isams: true },
-    { id: 104, name: 'Katherine', surname: 'Johnson', is_student: true, grade: 7, keys: ['B0D5A311'], image: '', updated_at: '2026-09-02T08:12:00Z', sign_status: 'signed_in', imported_from_isams: false },
-    { id: 105, name: 'Tim', surname: 'Berners-Lee', is_student: false, grade: null, keys: ['44C8E90A','2B77F103'], image: '', updated_at: '2026-09-02T06:30:00Z', sign_status: 'signed_out', imported_from_isams: false },
-    { id: 106, name: 'Radia', surname: 'Perlman', is_student: true, grade: 12, keys: ['D91C2E45'], image: '', updated_at: '2026-08-29T14:20:00Z', sign_status: 'not_signed', imported_from_isams: true }
+    { id: 101, name: 'Ada', surname: 'Lovelace', is_student: true, grade: 9, form_group: '9 B', keys: ['A3F91B02','7C21D4E8'], image: '', updated_at: '2026-09-02T08:41:00Z', sign_status: 'signed_in', imported_from_isams: false },
+    { id: 102, name: 'Grace', surname: 'Hopper', is_student: false, grade: null, form_group: '7 A', keys: ['91FE2C77'], image: '', updated_at: '2026-09-02T07:58:00Z', sign_status: 'signed_out', imported_from_isams: false },
+    { id: 103, name: 'Alan', surname: 'Turing', is_student: true, grade: 11, form_group: '11 A', keys: [], image: '', updated_at: '2026-09-01T16:02:00Z', sign_status: 'not_signed', imported_from_isams: true },
+    { id: 104, name: 'Katherine', surname: 'Johnson', is_student: true, grade: 7, form_group: '7 A', keys: ['B0D5A311'], image: '', updated_at: '2026-09-02T08:12:00Z', sign_status: 'signed_in', imported_from_isams: false },
+    { id: 105, name: 'Tim', surname: 'Berners-Lee', is_student: false, grade: null, form_group: null, keys: ['44C8E90A','2B77F103'], image: '', updated_at: '2026-09-02T06:30:00Z', sign_status: 'signed_out', imported_from_isams: false },
+    { id: 106, name: 'Radia', surname: 'Perlman', is_student: true, grade: 12, form_group: '12 C', keys: ['D91C2E45'], image: '', updated_at: '2026-08-29T14:20:00Z', sign_status: 'not_signed', imported_from_isams: true }
   ],
   admins: [
     { id: 1, username: 'admin', name: 'Alex', surname: 'Morgan', role: 'admin', is_active: true, created_at: '2025-11-04T09:00:00Z', updated_at: '2026-08-30T11:24:00Z' },
@@ -14,14 +14,14 @@ window.IL_DATA = {
     { id: 4, username: 'j.doe', name: 'Jordan', surname: 'Doe', role: 'admin', is_active: false, created_at: '2026-03-19T13:10:00Z', updated_at: '2026-06-11T09:05:00Z' }
   ],
   attendance: [
-    { id: 101, name: 'Ada', surname: 'Lovelace', is_student: true, grade: 9, check_in: '08:41', check_out: '15:32', hours: 6.85, entry_status: 'on_time', days_present: 19, days_total: 20 },
-    { id: 104, name: 'Katherine', surname: 'Johnson', is_student: true, grade: 7, check_in: '08:12', check_out: '15:30', hours: 7.3, entry_status: 'on_time', days_present: 20, days_total: 20 },
-    { id: 106, name: 'Radia', surname: 'Perlman', is_student: true, grade: 12, check_in: '09:14', check_out: '15:28', hours: 6.23, entry_status: 'late', days_present: 16, days_total: 20 },
-    { id: 103, name: 'Alan', surname: 'Turing', is_student: true, grade: 11, check_in: '09:02', check_out: '12:40', hours: 3.63, entry_status: 'early_leave', days_present: 14, days_total: 20 },
-    { id: 102, name: 'Grace', surname: 'Hopper', is_student: false, grade: null, check_in: '07:58', check_out: '16:44', hours: 8.77, entry_status: 'on_time', days_present: 20, days_total: 20 },
-    { id: 105, name: 'Tim', surname: 'Berners-Lee', is_student: false, grade: null, check_in: '', check_out: '', hours: 0, entry_status: 'absent', days_present: 11, days_total: 20 },
-    { id: 107, name: 'Barbara', surname: 'Liskov', is_student: false, grade: null, check_in: '08:26', check_out: '17:05', hours: 8.65, entry_status: 'on_time', days_present: 18, days_total: 20 },
-    { id: 108, name: 'Margaret', surname: 'Hamilton', is_student: true, grade: 10, check_in: '09:31', check_out: '15:29', hours: 5.97, entry_status: 'late', days_present: 15, days_total: 20 }
+    { id: 101, name: 'Ada', surname: 'Lovelace', is_student: true, grade: 9, form_group: '9 B', check_in: '08:41', check_out: '15:32', hours: 6.85, entry_status: 'on_time', days_present: 19, days_total: 20 },
+    { id: 104, name: 'Katherine', surname: 'Johnson', is_student: true, grade: 7, form_group: '7 A', check_in: '08:12', check_out: '15:30', hours: 7.3, entry_status: 'on_time', days_present: 20, days_total: 20 },
+    { id: 106, name: 'Radia', surname: 'Perlman', is_student: true, grade: 12, form_group: '12 C', check_in: '09:14', check_out: '15:28', hours: 6.23, entry_status: 'late', days_present: 16, days_total: 20 },
+    { id: 103, name: 'Alan', surname: 'Turing', is_student: true, grade: 11, form_group: '11 A', check_in: '09:02', check_out: '12:40', hours: 3.63, entry_status: 'early_leave', days_present: 14, days_total: 20 },
+    { id: 102, name: 'Grace', surname: 'Hopper', is_student: false, grade: null, form_group: '7 A', check_in: '07:58', check_out: '16:44', hours: 8.77, entry_status: 'on_time', days_present: 20, days_total: 20 },
+    { id: 105, name: 'Tim', surname: 'Berners-Lee', is_student: false, grade: null, form_group: null, check_in: '', check_out: '', hours: 0, entry_status: 'absent', days_present: 11, days_total: 20 },
+    { id: 107, name: 'Barbara', surname: 'Liskov', is_student: false, grade: null, form_group: 'Staff', check_in: '08:26', check_out: '17:05', hours: 8.65, entry_status: 'on_time', days_present: 18, days_total: 20 },
+    { id: 108, name: 'Margaret', surname: 'Hamilton', is_student: true, grade: 10, form_group: '10 B', check_in: '09:31', check_out: '15:29', hours: 5.97, entry_status: 'late', days_present: 15, days_total: 20 }
   ],
   themeSlots: [
     { key: 'favicon', label: 'Favicon', help: 'Browser tab icon used on the tracking page.', accepted: 'PNG', preview: '../../assets/app-icon.png', is_custom: false, updated_at: '' },

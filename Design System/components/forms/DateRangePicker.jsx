@@ -19,7 +19,7 @@ function monthGrid(base) {
   return cells;
 }
 
-export function DateRangePicker({ from, to, onChange, placeholder = 'Start date  —  End date', clearable = true, iconBase, style }) {
+export function DateRangePicker({ from, to, onChange, placeholder = 'Start date  to  End date', clearable = true, iconBase, style }) {
   const [open, setOpen] = React.useState(false);
   const [hover, setHover] = React.useState(false);
   const [left, setLeft] = React.useState(() => new Date((from || new Date()).getFullYear(), (from || new Date()).getMonth(), 1));
@@ -45,7 +45,7 @@ export function DateRangePicker({ from, to, onChange, placeholder = 'Start date 
     setAnchor(null); setPreview(null); setOpen(false);
   };
 
-  const label = from && to ? `${iso(from)}  —  ${iso(to)}` : '';
+  const label = from && to ? `${iso(from)}  to  ${iso(to)}` : '';
 
   const cell = (c) => {
     const inRange = start && end && c.date >= start && c.date <= end;
@@ -141,7 +141,7 @@ export const DATE_PRESETS = {
   month: () => { const t = new Date(); return { from: new Date(t.getFullYear(), t.getMonth(), 1), to: new Date(t.getFullYear(), t.getMonth() + 1, 0) }; }
 };
 
-export const formatRange = ({ from, to }) => (from && to) ? `${iso(from)} — ${iso(to)}` : '';
+export const formatRange = ({ from, to }) => (from && to) ? `${iso(from)} to ${iso(to)}` : '';
 
 /* Exposed on the component so it is reachable through the design-system namespace
    (only capitalised exports land on window.<Namespace>). */

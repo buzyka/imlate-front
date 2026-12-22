@@ -15,7 +15,7 @@ export interface DateRangePickerProps {
 }
 export function DateRangePicker(props: DateRangePickerProps): JSX.Element;
 export namespace DateRangePicker {
-  /** `YYYY-MM-DD — YYYY-MM-DD`. Reach it as `DateRangePicker.format` from the bundle. */
+  /** `YYYY-MM-DD to YYYY-MM-DD`. Reach it as `DateRangePicker.format` from the bundle. */
   function format(range: DateRange): string;
   /** Single date as `YYYY-MM-DD`. */
   function iso(date: Date | null): string;
@@ -23,5 +23,5 @@ export namespace DateRangePicker {
 }
 /** `day` | `week` (Mon–Sun) | `month` → DateRange, relative to today. */
 export const DATE_PRESETS: Record<'day' | 'week' | 'month', () => DateRange>;
-/** `YYYY-MM-DD — YYYY-MM-DD`, matching the backend's reports query format. */
+/** `YYYY-MM-DD to YYYY-MM-DD`, the display form of the range (the backend takes the two dates as separate values). */
 export function formatRange(range: DateRange): string;
