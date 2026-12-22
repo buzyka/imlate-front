@@ -32,6 +32,10 @@ test('no em dashes in product copy (D4)', () => {
   )
 })
 
+test('no ellipsis character in product copy, three dots instead', () => {
+  assert.deepEqual(findAll(/…/), [])
+})
+
 test('no exclamation marks in product copy', () => {
   assert.deepEqual(findAll(/[^\s=!(]!(?=[\s'"`<]|$)/), [])
 })

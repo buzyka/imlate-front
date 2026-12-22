@@ -33,7 +33,7 @@ import { reactive, ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
 import { ElMessage } from 'element-plus'
-import { sanitizeRedirect } from '../features/auth-session.js'
+import { loginErrorMessage, sanitizeRedirect } from '../features/auth-session.js'
 
 const usernameInput = ref()
 
@@ -43,8 +43,8 @@ onMounted(() => {
 
 const form = reactive({ username: '', password: '' })
 const rules = {
-  username: [{ required: true, message: 'Username required', trigger: ['blur', 'change'] }],
-  password: [{ required: true, message: 'Password required', trigger: ['blur', 'change'] }],
+  username: [{ required: true, message: 'Username is required', trigger: ['blur', 'change'] }],
+  password: [{ required: true, message: 'Password is required', trigger: ['blur', 'change'] }],
 }
 const formRef = ref()
 const loading = ref(false)
@@ -80,18 +80,7 @@ const submit = async () => {
       return
     }
     console.error(error)
-    const status = error?.response?.status
-    const backendMessage = typeof error?.response?.data?.message === 'string' ? error.response.data.message : null
-    let message = 'Failed to log in'
-    // Provide a clear message for invalid credentials
-    if (status === 401 || status === 403) {
-      message = 'Incorrect username or password. Please try again.'
-    } else if (backendMessage) {
-      message = backendMessage
-    } else if (typeof error?.message === 'string') {
-      message = error.message
-    }
-    ElMessage.error(message)
+    ElMessage.error(loginErrorMessage(error))
   } finally {
     loading.value = false
   }
