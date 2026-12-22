@@ -33,16 +33,16 @@ ImLate Administration is an **Element Plus application with a light custom skin*
 **Casing.**
 - **Title Case** for navigation and buttons: `Visitors`, `Admin Users`, `Change Password`, `Save timings` (note: `timings` stays lower — the app is inconsistent here), `Sign In Visitor`, `Getting Started`, `Fire Alarm`, `Activate Fire Alarm`.
 - **Title Case** for dialog titles: `Track Visit`, `Confirm Reset`, `Select Fire Alarm Duration`.
-- **Title Case** for card headers and table columns: `Quick Stats`, `Edit Visitor`, `RFID Count`, `Last activity`.
+- **Title Case** for card headers and most table columns: `Reports`, `Edit Visitor`, `Admin Users`, `RFID Count`. A few columns are sentence case in the app (`Last activity`, `Form group`); keep them as they are.
 - **Sentence case** for descriptions, help text, placeholders and option labels: `Manage tracking page branding and animation timings.`, `All visitors`, `Signed in`, `Search by name or surname`.
 - **UPPERCASE** only for the two tracked micro-labels: the dashboard eyebrow `IMLATE ADMINISTRATION` and dialog section labels `ACTION` / `REASON`.
 
 **Message copy is formulaic** — match it exactly:
-- Success: past tense, two or three words. `Visitor updated`, `Visitor created`, `Visitor deleted`, `RFID added`, `RFID removed`, `Image uploaded`, `Asset uploaded`, `Asset reset`, `Animation timings saved`, `Password updated successfully`, `Fire alarm activated`, `Fire alarm deactivated`.
+- Success: past tense, two or three words. `Visitor updated`, `Visitor created`, `Visitor deleted`, `RFID added`, `RFID removed`, `Image uploaded`, `Asset uploaded`, `Asset reset`, `Animation timings saved`, `Password updated successfully`, `Fire alarm activated`, `Fire alarm deactivated`. One longer exception ships in the app and the kit: the manual-track result `Visitor was signed in successfully` / `Visitor was signed out successfully`.
 - Failure: `Failed to ` + verb phrase. `Failed to load visitors`, `Failed to save visitor`, `Failed to upload asset`, `Failed to track visit`, `Failed to log in`, `Failed to activate fire alarm`.
 - Auth failure is the one long-form error: `Incorrect username or password. Please try again.`
 - Validation: bare requirement, no please. `Name is required`, `Username is required`, `Password confirmation is required`, `At least 8 characters`, `Must contain an uppercase letter`, `Passwords do not match`.
-- Confirmations quote the record and ask a question: `Delete visitor "Ada Lovelace"?`, `Delete user "j.doe"? This cannot be undone.`
+- Confirmations quote the record and ask a question, under the title `Confirm Delete` (or `Confirm Reset` for assets): `Delete visitor "Ada Lovelace"?`, `Delete user "j.doe"? This cannot be undone.`
 - Empty state: `No data found`. Loading: `Loading...`. Unknown version: `unavailable`. Lost connection: `Connection problem. Retrying...`.
 - Banners state a condition, sentence case, no period: `Fire alarm is active`.
 - Filter hints say what to do: `Clear the grade filter to filter by form group`, `Clear the form group filter to filter by grade`.

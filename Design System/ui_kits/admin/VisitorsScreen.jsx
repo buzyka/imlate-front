@@ -170,7 +170,7 @@ function VisitorsScreen({ notify }) {
         )}
       </Dialog>
 
-      <ConfirmDialog open={!!confirmRow} title="Confirm" intent="warning" iconBase={IB}
+      <ConfirmDialog open={!!confirmRow} title="Confirm Delete" intent="warning" iconBase={IB}
         message={confirmRow ? 'Delete visitor "' + confirmRow.name + ' ' + confirmRow.surname + '"?' : ''}
         confirmLabel="Delete" onConfirm={doDelete} onCancel={() => setConfirmRow(null)} />
     </div>
