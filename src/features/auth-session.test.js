@@ -9,6 +9,7 @@ import {
   SessionEndedError,
   TransientRefreshError,
   buildLoginRedirect,
+  loginErrorMessage,
   createAuthSession,
   decodeJwtExp,
   sanitizeRedirect,
@@ -420,4 +421,30 @@ test('sanitizeRedirect rejects external and protocol-relative targets', () => {
   assert.equal(sanitizeRedirect('/\\evil.com'), '/')
   assert.equal(sanitizeRedirect('https://evil.com'), '/')
   assert.equal(sanitizeRedirect(undefined), '/')
+})
+
+test('loginErrorMessage: credentials errors get the long-form message', () => {
+  for (const status of [401, 403]) {
+    assert.equal(
+      loginErrorMessage({ response: { status, data: { message: 'bad' } } }),
+      'Incorrect username or password. Please try again.',
+    )
+  }
+})
+
+test('loginErrorMessage: passes a server message through', () => {
+  assert.equal(
+    loginErrorMessage({ response: { status: 500, data: { message: 'Database is down' } } }),
+    'Database is down',
+  )
+})
+
+test('loginErrorMessage: never shows the raw transport text', () => {
+  assert.equal(loginErrorMessage({ message: 'Network Error' }), 'Failed to log in')
+  assert.equal(
+    loginErrorMessage({ message: 'Request failed with status code 500', response: { status: 500 } }),
+    'Failed to log in',
+  )
+  assert.equal(loginErrorMessage({ response: { status: 500, data: { message: '   ' } } }), 'Failed to log in')
+  assert.equal(loginErrorMessage(undefined), 'Failed to log in')
 })

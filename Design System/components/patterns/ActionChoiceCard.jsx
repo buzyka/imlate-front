@@ -17,7 +17,7 @@ export function ActionChoiceCard({ badge, title, intent = 'success', active = fa
         transition: 'border-color var(--il-dur-fast) ease, box-shadow var(--il-dur-fast) ease, transform var(--il-dur-fast) ease',
         ...style
       }}>
-      <strong style={{ fontSize: 'var(--el-font-size-medium)', color: '#111827' }}>{badge}</strong>
+      <strong style={{ fontSize: 'var(--el-font-size-medium)', color: 'var(--il-text-strong)' }}>{badge}</strong>
       <span style={{ fontSize: 'var(--il-fs-help)', color: 'var(--il-text-dialog-soft)' }}>{title}</span>
     </button>
   );

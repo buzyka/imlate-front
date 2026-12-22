@@ -18,7 +18,7 @@ function Demo() {
         items={[{index:'/users',label:'Visitors'},{index:'/admin-users',label:'Admin Users'},{index:'/reports',label:'Reports'},{index:'/settings',label:'Settings'}]}
         footer={<SidebarFooterButton icon={<Icon name="question-filled" size={16} base={IB} />}>Help</SidebarFooterButton>} />
       <div style={{flex:1,display:'flex',flexDirection:'column',minWidth:0}}>
-        <Topbar userName="alex.morgan" />
+        <Topbar userName="alex.morgan" actions={<Button size="small" type="danger" plain>Fire Alarm</Button>} />
         <div style={{flex:1,background:'var(--il-surface-page)',padding:16,minWidth:0}}>
           <PageHeader title="Settings" description="Manage tracking page branding and animation timings."
             actions={<Button size="small">Refresh</Button>} />

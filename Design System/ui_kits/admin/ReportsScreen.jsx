@@ -5,12 +5,21 @@ const {
 } = window.ImLateDesignSystem_9c9b6f;
 const IB = '../../assets/icons';
 const iso = (d) => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
-const formatRange = DateRangePicker.format || (({ from, to }) => (from && to) ? `${iso(from)} — ${iso(to)}` : '');
+const formatRange = DateRangePicker.format || (({ from, to }) => (from && to) ? `${iso(from)} to ${iso(to)}` : '');
 const PRESETS = DATE_PRESETS || DateRangePicker.PRESETS;
 
 const GRADES = Array.from({ length: 12 }, (_, i) => ({ label: 'Grade ' + (i + 1), value: i + 1 }));
 const TYPE_OPTS = [{ label: 'All visitors', value: null }, { label: 'Students', value: true }, { label: 'Teachers', value: false }];
 const STATUS_OPTS = [{ label: 'Signed in', value: 'signed_in' }, { label: 'Signed out', value: 'signed_out' }, { label: 'Not signed', value: 'not_signed' }];
+/* Form groups come from the visitors themselves; staff can have one too. A group with a grade above 0
+   is a student group, so the options follow the visitor type (the filter itself stays enabled). */
+const FORM_GROUP_GRADE = {};
+window.IL_DATA.visitors.concat(window.IL_DATA.attendance).forEach(v => {
+  if (v.form_group) FORM_GROUP_GRADE[v.form_group] = Math.max(FORM_GROUP_GRADE[v.form_group] || 0, v.grade || 0);
+});
+const formGroupOptions = (type) => Object.keys(FORM_GROUP_GRADE)
+  .filter(fg => type === null || (FORM_GROUP_GRADE[fg] > 0) === type)
+  .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 const SIGN_ORDER = { signed_in: 1, signed_out: 2, not_signed: 3 };
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -34,10 +43,10 @@ const LEGEND = [
   { label: 'Weekend / not yet', swatch: 'var(--el-fill-color-lighter)' }
 ];
 
-const EMPTY = { type: null, status: null, grades: [], surname: '', range: PRESETS.week() };
+const EMPTY = { type: null, status: null, grades: [], formGroups: [], surname: '', range: PRESETS.week() };
 const sameFilters = (a, b) =>
   a.type === b.type && a.status === b.status && a.surname.trim() === b.surname.trim() &&
-  a.grades.join(',') === b.grades.join(',') &&
+  a.grades.join(',') === b.grades.join(',') && a.formGroups.join(',') === b.formGroups.join(',') &&
   formatRange(a.range) === formatRange(b.range);
 
 function ReportsScreen({ notify }) {
@@ -57,13 +66,24 @@ function ReportsScreen({ notify }) {
     return () => clearTimeout(t);
   }, [report, applied, page]);
 
-  React.useEffect(() => { if (draft.type !== true && draft.grades.length) setDraft(d => ({ ...d, grades: [] })); }, [draft.type]);
+  React.useEffect(() => {
+    const available = formGroupOptions(draft.type);
+    setDraft(d => ({
+      ...d,
+      grades: d.type === true ? d.grades : [],
+      formGroups: d.formGroups.filter(fg => available.includes(fg))
+    }));
+  }, [draft.type]);
+
+  /* Grade and form group are mutually exclusive: "6 A" already implies grade 6. */
+  const filterHint = draft.formGroups.length ? 'Clear the form group filter to filter by grade'
+    : draft.grades.length ? 'Clear the grade filter to filter by form group' : '';
 
   const set = (patch) => setDraft(d => ({ ...d, ...patch }));
   const apply = () => { setApplied(draft); setPage(1); };
   const resetAll = () => { setDraft(EMPTY); setApplied(EMPTY); setPreset('week'); setQuery(''); setPage(1); };
   const clearOne = (key) => {
-    const next = { ...applied, ...(key === 'grades' ? { grades: [] } : key === 'range' ? { range: EMPTY.range } : { [key]: key === 'surname' ? '' : null }) };
+    const next = { ...applied, ...(key === 'grades' || key === 'formGroups' ? { [key]: [] } : key === 'range' ? { range: EMPTY.range } : { [key]: key === 'surname' ? '' : null }) };
     setApplied(next); setDraft(next); setPage(1);
     if (key === 'range') setPreset('week');
   };
@@ -77,13 +97,15 @@ function ReportsScreen({ notify }) {
   if (applied.type !== null) chips.push({ key: 'type', label: 'Visitor type', value: applied.type ? 'Students' : 'Teachers' });
   if (applied.status) chips.push({ key: 'status', label: 'Status', value: (STATUS_OPTS.find(o => o.value === applied.status) || {}).label });
   if (applied.grades.length) chips.push({ key: 'grades', label: applied.grades.length > 1 ? 'Grades' : 'Grade', value: applied.grades.slice().sort((a, b) => a - b).join(', ') });
+  if (applied.formGroups.length) chips.push({ key: 'formGroups', label: applied.formGroups.length > 1 ? 'Form groups' : 'Form group', value: applied.formGroups.join(', ') });
   if (report === 'fire' && applied.surname.trim()) chips.push({ key: 'surname', label: 'Last name', value: applied.surname.trim() });
   if (report === 'attendance') chips.push({ key: 'range', label: 'Range', value: formatRange(applied.range) });
 
   /* ── row sets ── */
   const base = (list) => list
     .filter(v => applied.type === null || v.is_student === applied.type)
-    .filter(v => applied.grades.length === 0 || applied.grades.includes(v.grade));
+    .filter(v => applied.grades.length === 0 || applied.grades.includes(v.grade))
+    .filter(v => applied.formGroups.length === 0 || applied.formGroups.includes(v.form_group));
 
   const searched = (list) => {
     const q = query.trim().toLowerCase();
@@ -105,6 +127,7 @@ function ReportsScreen({ notify }) {
     { label: '#', width: 56, align: 'center', render: (r, i) => (page - 1) * 20 + i + 1 },
     { label: 'Name', prop: 'name', sortable: true },
     { label: 'Surname', prop: 'surname', sortable: true },
+    { label: 'Form group', prop: 'form_group', width: 130, sortable: true, render: r => r.form_group || '—' },
     { label: 'Last activity', prop: 'visit_date', width: 170, sortable: true },
     { label: 'Student', prop: 'is_student', width: 96, sortable: true, render: r => String(r.is_student) },
     { label: 'Status', width: 130, render: r => <StatusTag status={r.sign_status} soft /> }
@@ -144,7 +167,7 @@ function ReportsScreen({ notify }) {
     if (c.state === 'active') {
       return {
         tint: CELL_TINT.active,
-        title: row.surname + ' — signed in ' + c.checkInLabel + ', still in the building',
+        title: row.surname + ', signed in ' + c.checkInLabel + ', still in the building',
         content: (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--el-color-success-dark-2)', fontWeight: 600 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--el-color-success)' }} />
@@ -156,19 +179,19 @@ function ReportsScreen({ notify }) {
     if (c.state === 'complete' || c.state === 'late') {
       return {
         tint: CELL_TINT[c.state],
-        title: row.surname + ' — ' + c.checkInLabel + ' to ' + c.checkOutLabel + (c.state === 'late' ? ' (late arrival)' : ''),
+        title: row.surname + ', ' + c.checkInLabel + ' to ' + c.checkOutLabel + (c.state === 'late' ? ' (late arrival)' : ''),
         content: <span style={{ fontWeight: c.state === 'late' ? 600 : 400, color: c.state === 'late' ? 'var(--el-color-warning-dark-2)' : 'var(--el-text-color-regular)' }}>{c.hours.toFixed(1)}</span>
       };
     }
     if (c.state === 'weekend' || c.state === 'future') {
       return { tint: CELL_TINT[c.state], content: null };
     }
-    return { tint: 'transparent', title: row.surname + ' — no check-in recorded', content: <span style={{ color: 'var(--el-text-color-disabled)' }}>—</span> };
+    return { tint: 'transparent', title: row.surname + ', no check-in recorded', content: <span style={{ color: 'var(--el-text-color-disabled)' }}>—</span> };
   };
 
   const rowHours = (row) => dayColumns.reduce((a, col) => a + (cellOf(row, col).hours || 0), 0);
   const dayPresent = (col) => attRows.filter(p => ['complete', 'late', 'active'].includes(cellOf(p, col).state)).length;
-  /* A day with nothing recorded yet is not a day of zero attendance — weekends and
+  /* A day with nothing recorded yet is not a day of zero attendance: weekends and
      future dates both report "—" rather than asserting a count. */
   const columnElapsed = (col) => !col.muted && attRows.length > 0 && attRows.some(p => cellOf(p, col).state !== 'future');
   const elapsedColumns = dayColumns.filter(columnElapsed);
@@ -192,7 +215,10 @@ function ReportsScreen({ notify }) {
           <Select value={draft.status} onChange={v => set({ status: v })} clearable placeholder="Status" options={STATUS_OPTS} iconBase={IB} />
         </FilterItem>
         <FilterItem>
-          <Select multiple value={draft.grades} onChange={v => set({ grades: v })} disabled={draft.type !== true} placeholder="Select grade(s)" options={GRADES} iconBase={IB} />
+          <Select multiple value={draft.grades} onChange={v => set({ grades: v })} disabled={draft.type !== true || draft.formGroups.length > 0} placeholder="Select grade(s)" options={GRADES} iconBase={IB} />
+        </FilterItem>
+        <FilterItem>
+          <Select multiple clearable value={draft.formGroups} onChange={v => set({ formGroups: v })} disabled={draft.grades.length > 0} placeholder="All form groups" options={formGroupOptions(draft.type).map(fg => ({ label: fg, value: fg }))} iconBase={IB} />
         </FilterItem>
         {report === 'fire' && (
           <FilterItem>
@@ -201,6 +227,7 @@ function ReportsScreen({ notify }) {
         )}
         {draft.grades.length === 1 && <Tag type="success">Single grade mode</Tag>}
         {draft.grades.length > 1 && <Tag type="warning">Multi grade mode</Tag>}
+        {filterHint && <span style={{ flexBasis: '100%', fontSize: 'var(--il-fs-meta)', color: 'var(--el-text-color-secondary)' }}>{filterHint}</span>}
       </FilterBar>
 
       {report === 'attendance' && (
@@ -219,7 +246,7 @@ function ReportsScreen({ notify }) {
       }}>
         <span style={{ fontSize: 'var(--il-fs-meta)', color: 'var(--il-text-mute)', textTransform: 'uppercase', letterSpacing: 'var(--il-tracking-label)', fontWeight: 'var(--il-fw-semibold)', marginRight: 2 }}>Applied</span>
         {chips.length === 0
-          ? <span style={{ fontSize: 'var(--il-fs-meta)', color: 'var(--el-text-color-placeholder)' }}>No filters — showing all visitors</span>
+          ? <span style={{ fontSize: 'var(--il-fs-meta)', color: 'var(--el-text-color-placeholder)' }}>No filters applied. Showing all visitors.</span>
           : chips.map(c => <FilterChip key={c.key} label={c.label} value={c.value} onRemove={() => clearOne(c.key)} iconBase={IB} />)}
         <div style={{ flex: 1 }} />
         {dirty && <span style={{ fontSize: 'var(--il-fs-meta)', color: 'var(--el-color-warning)' }}>Unapplied changes</span>}
@@ -251,14 +278,14 @@ function ReportsScreen({ notify }) {
 
       <Card bodyStyle={{ padding: 0 }}>
         <TableToolbar query={query} onQueryChange={setQuery} count={rows.length} countLabel={rows.length === 1 ? 'row' : 'rows'}
-          iconBase={IB} onExportCsv={() => notify && notify('success', 'Export started — CSV')} onExportPdf={() => notify && notify('success', 'Export started — PDF')} />
+          iconBase={IB} onExportCsv={() => notify && notify('success', 'Export started: CSV')} onExportPdf={() => notify && notify('success', 'Export started: PDF')} />
         {report === 'attendance' && !loading && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: '10px 12px', borderBottom: '1px solid var(--el-border-color-lighter)' }}>
             <Legend items={LEGEND} />
             <div style={{ flex: 1 }} />
             {elapsedColumns.length < workdays.length && (
               <span style={{ fontSize: 'var(--il-fs-meta)', color: 'var(--el-text-color-secondary)' }}>
-                Totals cover {elapsedColumns.length} of {workdays.length} working days — the rest have not occurred yet
+                Totals cover {elapsedColumns.length} of {workdays.length} working days. The rest have not occurred yet.
               </span>
             )}
             {capped && <span style={{ fontSize: 'var(--il-fs-meta)', color: 'var(--el-color-warning)' }}>Showing the first 45 days of the range</span>}
@@ -266,7 +293,7 @@ function ReportsScreen({ notify }) {
         )}
         <div style={{ padding: 4 }}>
           {loading
-            ? <div style={{ padding: 8 }}><Skeleton rows={6} columns={report === 'fire' ? [50, 120, 120, 160, 90, 120] : [50, 210, 62, 62, 62, 62, 62, 62, 62]} /></div>
+            ? <div style={{ padding: 8 }}><Skeleton rows={6} columns={report === 'fire' ? [50, 120, 120, 110, 160, 90, 120] : [50, 210, 62, 62, 62, 62, 62, 62, 62]} /></div>
             : report === 'attendance'
             ? <PivotGrid
                 rows={attRows} rowKey={r => r.id} columnWidth={62} columns={dayColumns} renderCell={renderCell}

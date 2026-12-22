@@ -32,9 +32,9 @@ export const useFireAlarmStore = defineStore('fireAlarm', {
       try {
         this.applyState(await saveFireAlarm({ enabled: true, defaultDuration: durationSeconds }))
         this.restartPolling()
-        ElMessage.success('Fire Alarm activated')
+        ElMessage.success('Fire alarm activated')
       } catch (err) {
-        ElMessage.error(err.response?.data?.error || 'Failed to activate Fire Alarm')
+        ElMessage.error(err.response?.data?.error || 'Failed to activate fire alarm')
         throw err
       } finally {
         this.loading = false
@@ -45,9 +45,9 @@ export const useFireAlarmStore = defineStore('fireAlarm', {
       try {
         this.applyState(await saveFireAlarm({ enabled: false, defaultDuration: 0 }))
         this.restartPolling()
-        ElMessage.success('Fire Alarm deactivated')
+        ElMessage.success('Fire alarm deactivated')
       } catch (err) {
-        ElMessage.error(err.response?.data?.error || 'Failed to deactivate Fire Alarm')
+        ElMessage.error(err.response?.data?.error || 'Failed to deactivate fire alarm')
       } finally {
         this.loading = false
       }

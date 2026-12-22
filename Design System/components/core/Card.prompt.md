@@ -1,7 +1,7 @@
 Primary surface for admin content. Every view is a stack of Cards with 16px gaps on the `--il-surface-page` background.
 
 ```jsx
-<Card header={<><b>Quick Stats</b><CardSubtitle>Filter and analyze visitor activity</CardSubtitle></>}
+<Card header={<><b>Reports</b><CardSubtitle>Filter and analyze visitor activity.</CardSubtitle></>}
       extra={<Button size="small">Refresh</Button>}>
   …
 </Card>

@@ -30,7 +30,7 @@ export function DataTable({ columns = [], data = [], rowClass, onRowClick, curre
                 style={{
                   width: c.width, textAlign: c.align || 'left',
                   padding: '10px 12px', background: 'var(--il-surface-table-head)',
-                  color: '#475569', fontWeight: 'var(--il-fw-semibold)',
+                  color: 'var(--il-text-table-head)', fontWeight: 'var(--il-fw-semibold)',
                   borderBottom: '1px solid var(--el-border-color-lighter)',
                   borderRight: i < columns.length - 1 ? '1px solid var(--el-border-color-lighter)' : 'none',
                   cursor: c.sortable ? 'pointer' : 'default', userSelect: 'none', whiteSpace: 'nowrap'
