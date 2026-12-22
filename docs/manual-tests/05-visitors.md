@@ -1,0 +1,216 @@
+# Visitors
+
+Route `/users` (menu: Visitors). The table of visitors is on the left and the Create/Edit Visitor panel on the right. Visitors imported from iSAMS are read-only.
+
+Use visitors named `QA ...` for every `writes` case and delete them afterwards.
+
+## List and search
+
+### VIS-01 Visitors list loads (smoke)
+Data: read-only
+Pre: signed in
+1. Open Visitors.
+
+Expected:
+- **Header:** the card is titled `Visitors`, with three search fields: `Search by name or surname`, `Search by name` and `Search by grade`.
+- **Columns:** avatar (or a grey `No image` circle), ID, Name, Surname, RFID Count, Student (`Yes` or `No`), Grade, Form group, Updated, then a blue track button and a red delete button per row.
+- **Right panel:** titled `Create Visitor`.
+- **If loading fails:** an error message `Failed to load visitors`.
+
+### VIS-02 Search narrows the list (smoke)
+Data: read-only
+Pre: on Visitors
+1. In `Search by name or surname`, type part of a name and part of a surname separated by a space (for example `ada love`).
+2. Clear it with the X.
+
+Expected:
+- **Step 1:** only rows whose name, surname, grade and form group together contain every word, in any order, case-insensitive.
+- **Step 2:** clearing restores the full list.
+
+### VIS-03 Name and grade search
+Data: read-only
+Pre: on Visitors
+1. Type a name fragment in `Search by name`.
+2. Type a grade (for example `7`) in `Search by grade`.
+
+Expected:
+- **Name search:** matches the name or the surname.
+- **Grade search:** matches the grade text.
+- **Combined:** all three fields combine (AND).
+
+### VIS-04 Form group column filter
+Data: read-only
+Pre: on Visitors
+1. Open the filter on the Form group column and pick a group.
+
+Expected:
+- Only visitors in that group (matched case-insensitively) are shown.
+
+## Edit panel
+
+### VIS-05 Selecting a row fills the form (smoke)
+Data: read-only
+Pre: on Visitors
+1. Click a visitor row that was not imported from iSAMS.
+
+Expected:
+- **Panel:** titled `Edit Visitor`, with the visitor's image, Name, Surname, the Is Student switch, Grade (shown only for students) and Form group.
+- **Extra sections:** `Choose Image`, `RFID Add`, and the visitor's RFID list if they have any.
+- **Primary button:** reads `Update`.
+
+### VIS-06 Imported visitors are read-only
+Data: read-only
+Pre: a visitor imported from iSAMS
+1. Click that row.
+
+Expected:
+- **Disabled:** Name, Surname, Is Student, Grade, Form group and `Update`.
+- **Hidden:** `Choose Image`.
+- **Still available:** RFIDs can be added and removed.
+
+### VIS-07 Create a visitor
+Data: writes
+Pre: on Visitors, panel in `Create Visitor` mode (click Reset if needed)
+1. Enter Name `QA`, Surname `Visitor <date>`, turn Is Student on, set Grade `7`, and type a form group.
+2. Click Create.
+
+Expected:
+- **Message:** `Visitor created`.
+- **Form:** resets to Create mode.
+- **List:** the new visitor appears with Student `Yes` and Grade 7.
+
+### VIS-08 Create form validation
+Data: read-only
+Pre: Create mode
+1. Click Create with Name and Surname empty.
+2. Type 33 or more characters into Form group.
+
+Expected:
+- **Empty fields:** `Name is required` and `Surname is required` under the fields, and no request is sent.
+- **Form group:** stops at 32 characters.
+
+### VIS-09 Form group suggestions
+Data: read-only
+Pre: Create mode, Is Student on, Grade 7
+1. Click into Form group.
+2. Type `Y7`.
+3. Type a value that differs from an existing group only in case (for example `y7a` when `Y7A` exists).
+4. Type a value that does not exist.
+
+Expected:
+- **Step 1:** suggestions open on focus. Each shows the group and a grey hint with the grade and visitor count. Groups for the chosen grade are listed first.
+- **Step 2:** the list narrows.
+- **Step 3:** a notice: `Similar to existing "Y7A"`.
+- **Step 4:** the notice reads `New form group`.
+
+### VIS-10 Edit a visitor
+Data: writes
+Pre: a `QA` visitor selected
+1. Change the surname and click Update.
+
+Expected:
+- **Message:** `Visitor updated`.
+- **Form:** resets to Create mode.
+- **List:** shows the new surname.
+
+### VIS-11 Reset
+Data: read-only
+Pre: a visitor selected
+1. Click Reset.
+
+Expected:
+- The panel goes back to an empty `Create Visitor` form, and any validation messages are gone.
+
+## Image and RFID
+
+### VIS-12 Upload an image
+Data: writes
+Pre: a `QA` visitor selected
+1. Click `Choose Image` and pick a PNG or JPEG.
+2. Check the preview and the file name, then click Upload.
+
+Expected:
+- **After choosing:** the preview shows the new image before upload, and the file name appears next to the buttons.
+- **After Upload:**
+  - the message is `Image uploaded`;
+  - the avatar in the list updates;
+  - the Upload button and the file name disappear.
+
+### VIS-13 Add an RFID
+Data: writes
+Pre: a `QA` visitor selected
+1. Type a test key (for example `QA-RFID-<date>`) into RFID Add and press Enter (or click Add).
+
+Expected:
+- **Message:** `RFID added`.
+- **Form:** the key appears in the RFID list and the input clears.
+- **List:** RFID Count goes up by one.
+- **Duplicate key:** an error message from the server.
+
+### VIS-14 Remove an RFID
+Data: writes
+Pre: VIS-13 done
+1. Click X next to the test key.
+
+Expected:
+- **Message:** `RFID removed`.
+- **Form:** the key leaves the list.
+- **List:** RFID Count goes down by one.
+
+## Manual track
+
+### VIS-15 Manual track dialog opens and cancels (smoke)
+Data: read-only
+Pre: on Visitors
+1. Click the blue track button on a row.
+2. Switch between the Sign In and Sign Out tiles.
+3. Click Cancel.
+
+Expected:
+- **Dialog:**
+  - the title is `Track Visit`, with the visitor's avatar and name;
+  - Sign In is preselected, its badge is green, and its text reads `Register arrival`;
+  - choosing Sign Out turns the badge red and changes the text to `Register departure` and the submit label to `Sign Out Visitor`;
+  - the Reason placeholder changes with the action.
+- **Reason:** marked `Required`. The submit button (`Sign In Visitor` or `Sign Out Visitor`) stays disabled until the Reason has text other than spaces.
+- **Closing:** Cancel closes it with no request sent. Clicking outside does not close it.
+
+### VIS-16 Sign a visitor in manually
+Data: writes
+Pre: a `QA` visitor
+1. Open the track dialog, keep Sign In, type a reason and click `Sign In Visitor`.
+
+Expected:
+- **Message:** `Visitor was signed in successfully`. The dialog closes.
+- **Reports:** today shows the visitor as Signed in.
+
+### VIS-17 Sign a visitor out manually
+Data: writes
+Pre: VIS-16 done
+1. Open the dialog, choose Sign Out, type a reason and submit.
+
+Expected:
+- **Message:** `Visitor was signed out successfully`.
+- **Reports:** shows the visitor as Signed out.
+
+## Delete
+
+### VIS-18 Delete asks for confirmation and cancel keeps the visitor (smoke)
+Data: read-only
+Pre: on Visitors
+1. Click the red delete button on a row.
+2. Click Cancel.
+
+Expected:
+- **Confirm dialog:** reads `Delete visitor "<name> <surname>"?`, with Delete and Cancel.
+- **After Cancel:** nothing is deleted.
+
+### VIS-19 Delete a visitor
+Data: writes
+Pre: a `QA` visitor, selected in the panel
+1. Delete it and confirm.
+
+Expected:
+- **Message:** `Visitor deleted`.
+- **List:** the row disappears.
+- **Panel:** resets to Create mode, because the deleted visitor was selected.

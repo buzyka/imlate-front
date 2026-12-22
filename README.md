@@ -144,6 +144,10 @@ The app loads the design tokens as CSS custom properties from `src/assets/styles
 - **`--il-*`** are ImLate's own tokens (brand colours, surfaces, radii, shadows, spacing, layout widths, motion). Use them instead of literals: `background: var(--il-surface-page)`.
 - **`--el-*`** belong to Element Plus. The app does not redeclare them, so Element Plus remains their only source. Reference them with `var(--el-…)` where needed. Two values in `Design System/tokens/` therefore differ from what the app renders: the app keeps Element Plus's `--el-bg-color-overlay` (`#fff`, not translucent) and its full `--el-font-family` stack (with the CJK fallbacks).
 
+## Manual Testing
+
+Step-by-step test cases for every feature, with a short smoke checklist, are in [`docs/manual-tests/`](docs/manual-tests/README.md). Run the smoke checklist before a release and the screen's own file after changing a screen.
+
 ## Project Structure
 
 ```
