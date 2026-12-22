@@ -19,6 +19,7 @@ Expected:
   - a `Custom` (green) or `Default` (grey) tag;
   - `Upload`, and a `Reset` button that is disabled for default assets.
 - **Below the cards:** `Animation Duration`, with `Welcome animation (seconds)` and `Goodbye animation (seconds)`.
+- **Look:** matches the UI kit Settings screen (`ui_kits/admin/index.html#/settings`): a large `Settings` title, white cards with 16px rounded corners, previews on a soft blue-grey gradient. An asset card gets a soft shadow on hover and does not move.
 - **If loading fails:** an error message `Failed to load theme settings`.
 - **Known issue:** the console shows 404s for default theme images. Report them only if previews are broken.
 

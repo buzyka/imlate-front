@@ -17,6 +17,6 @@ Related helpers in `src/features/`:
 - `confirm.js`: `confirmDelete(message, { title })`, the delete confirmation. Resolves to `true` or `false`.
 
 Differences from the React references:
-- `PageHeader` is sized as a card header (`--il-fs-card-header`, `--il-text-slate`, subtitle `--il-fs-meta`), like the app's existing headers, not as the reference's 22px page title.
+- `PageHeader` is sized as a card header by default (`--il-fs-card-header`, `--il-text-slate`, subtitle `--il-fs-meta`), like the app's existing headers. `size="page"` gives the reference's 22px page title (`--il-fs-h2`, subtitle `--il-fs-help`), used on Settings.
 - `KpiStat` takes `type` instead of `intent`. The default colour is `--el-text-color-primary`, not brand navy (navy belongs to the Dashboard).
 - `confirmDelete` uses `ElMessageBox.confirm` with a `danger` Delete button instead of a custom `ConfirmDialog`.
