@@ -127,9 +127,9 @@ function ReportsScreen({ notify }) {
     { label: '#', width: 56, align: 'center', render: (r, i) => (page - 1) * 20 + i + 1 },
     { label: 'Name', prop: 'name', sortable: true },
     { label: 'Surname', prop: 'surname', sortable: true },
+    { label: 'Form group', prop: 'form_group', width: 130, sortable: true, render: r => r.form_group || '—' },
     { label: 'Last activity', prop: 'visit_date', width: 170, sortable: true },
     { label: 'Student', prop: 'is_student', width: 96, sortable: true, render: r => String(r.is_student) },
-    { label: 'Form group', prop: 'form_group', width: 130, sortable: true, render: r => r.form_group || '—' },
     { label: 'Status', width: 130, render: r => <StatusTag status={r.sign_status} soft /> }
   ];
 
@@ -227,7 +227,7 @@ function ReportsScreen({ notify }) {
         )}
         {draft.grades.length === 1 && <Tag type="success">Single grade mode</Tag>}
         {draft.grades.length > 1 && <Tag type="warning">Multi grade mode</Tag>}
-        {filterHint && <span style={{ fontSize: 'var(--il-fs-meta)', color: 'var(--el-text-color-secondary)' }}>{filterHint}</span>}
+        {filterHint && <span style={{ flexBasis: '100%', fontSize: 'var(--il-fs-meta)', color: 'var(--el-text-color-secondary)' }}>{filterHint}</span>}
       </FilterBar>
 
       {report === 'attendance' && (
@@ -293,7 +293,7 @@ function ReportsScreen({ notify }) {
         )}
         <div style={{ padding: 4 }}>
           {loading
-            ? <div style={{ padding: 8 }}><Skeleton rows={6} columns={report === 'fire' ? [50, 120, 120, 160, 90, 110, 120] : [50, 210, 62, 62, 62, 62, 62, 62, 62]} /></div>
+            ? <div style={{ padding: 8 }}><Skeleton rows={6} columns={report === 'fire' ? [50, 120, 120, 110, 160, 90, 120] : [50, 210, 62, 62, 62, 62, 62, 62, 62]} /></div>
             : report === 'attendance'
             ? <PivotGrid
                 rows={attRows} rowKey={r => r.id} columnWidth={62} columns={dayColumns} renderCell={renderCell}

@@ -57,7 +57,7 @@ Everything sits in the existing page frame: 180px sidebar, 36px topbar, 20px pag
 
 The tab bar is the only element in the card that changes the *shape* of what follows, so it sits above the hairline rule the filter panel starts from — the switcher is structure, the filters are parameters.
 
-**Filter panel.** Base filters are shared by both reports and keep their identity, order and 220px width: Visitor type, Status, Grade(s) (disabled until Visitor type is Students, exactly as today), Form group(s) (multi-select, placeholder `All form groups`, never disabled by the visitor type because staff can have a form group too, but its options follow the type: a group with a grade above 0 is a student group, and selected groups that do not fit a newly chosen type are dropped). Grade(s) and form group(s) exclude each other, since a form group already implies its grade: while one has a value the other is disabled, and a meta-size hint after the mode tags says which to clear, `Clear the grade filter to filter by form group` or `Clear the form group filter to filter by grade`. Then per report:
+**Filter panel.** Base filters are shared by both reports and keep their identity, order and 220px width: Visitor type, Status, Grade(s) (disabled until Visitor type is Students, exactly as today), Form group(s) (multi-select, placeholder `All form groups`, never disabled by the visitor type because staff can have a form group too, but its options follow the type: a group with a grade above 0 is a student group, and selected groups that do not fit a newly chosen type are dropped). Grade(s) and form group(s) exclude each other, since a form group already implies its grade: while one has a value the other is disabled, and a meta-size hint on its own line under the filters says which to clear, `Clear the grade filter to filter by form group` or `Clear the form group filter to filter by grade`. Then per report:
 
 - **Fire List** adds **Last name** — a 220px `Input` with a search prefix icon and the standard clear affordance, in the same row as the selects.
 - **Attendance Report** adds a second row: a `SegmentedControl` of `Day / Week / Month / Custom` beside a 260px `DateRangePicker`. Choosing a preset fills the picker; touching the picker flips the segment to *Custom*. The two controls are one filter with two entry points, so they share a row and sit apart from the base filters.
@@ -92,7 +92,7 @@ Three `KpiStat` tiles. The counters are report-specific and are the answer to th
 
 **Toolbar** — search-within-results (240px, search prefix, clearable), row count, then `CSV` and `PDF` export buttons as small default buttons. The search narrows rows already returned; it is explicitly *not* a filter and never produces a chip.
 
-**Fire List columns** are unchanged from the current page: `#`, Name, Surname, Last activity, Student, Form group (`—` when empty), Status, with the same sortable columns, the same status→colour mapping, and the same whole-row washes (mint / amber / slate).
+**Fire List columns** are unchanged from the current page: `#`, Name, Surname, Form group (`—` when empty), Last activity, Student, Status, with the same sortable columns, the same status→colour mapping, and the same whole-row washes (mint / amber / slate).
 
 **Attendance is a matrix (pivot grid), not an aggregate list.** One row per visitor, one column per day in the applied range:
 

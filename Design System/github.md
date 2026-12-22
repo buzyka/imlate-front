@@ -4,7 +4,7 @@ path: src
 
 ## Last sync
 
-date: 2026-12-22
+date: 2026-12-22T00:00:00Z
 
 ### Updated in this project
 
