@@ -94,5 +94,5 @@ Pre: signed in
 3. Go back online.
 
 Expected:
-- A warning: `Connection problem. Retrying…`. A single message, not one per request.
+- A warning: `Connection problem. Retrying...`. A single message, not one per request.
 - After reconnecting, the screen loads without a reload.

@@ -21,7 +21,7 @@ Pre: on Profile, `Change Password` clicked
 3. Enter a valid password and a different Confirm Password.
 
 Expected:
-- **Empty fields:** `Password is required` and `Please confirm your password`.
+- **Empty fields:** `Password is required` and `Password confirmation is required`.
 - **Step 2 messages:**
   - `Password must be at least 8 characters`;
   - `Password must contain at least one uppercase letter`;

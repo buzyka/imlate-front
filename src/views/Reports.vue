@@ -5,7 +5,7 @@
       <template #header>
         <div class="card-header">
           <div>
-            <b v-if="!loading">Quick Stats</b>
+            <b v-if="!loading">Reports</b>
             <!-- SKELETON HEADER -->
             <el-skeleton v-else animated>
               <template #template>
@@ -14,7 +14,7 @@
               </template>
             </el-skeleton>
 
-            <div v-if="!loading" class="subtitle">Filter and analyze visitor activity</div>
+            <div v-if="!loading" class="subtitle">Filter and analyze visitor activity.</div>
           </div>
         </div>
       </template>

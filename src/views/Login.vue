@@ -82,7 +82,7 @@ const submit = async () => {
     console.error(error)
     const status = error?.response?.status
     const backendMessage = typeof error?.response?.data?.message === 'string' ? error.response.data.message : null
-    let message = 'Login failed. Please try again.'
+    let message = 'Failed to log in'
     // Provide a clear message for invalid credentials
     if (status === 401 || status === 403) {
       message = 'Incorrect username or password. Please try again.'

@@ -293,7 +293,7 @@ const validateStrength = (_rule, value, callback) => {
 }
 
 const validateConfirm = (_rule, value, callback) => {
-  if (!value) return callback(new Error('Please confirm your password'))
+  if (!value) return callback(new Error('Password confirmation is required'))
   if (value !== passwordForm.value.password) return callback(new Error('Passwords do not match'))
   callback()
 }
@@ -304,7 +304,7 @@ const passwordRules = {
     { validator: validateStrength, trigger: 'blur' },
   ],
   confirmPassword: [
-    { required: true, message: 'Please confirm', trigger: 'blur' },
+    { required: true, message: 'Password confirmation is required', trigger: 'blur' },
     { validator: validateConfirm, trigger: 'blur' },
   ],
 }
