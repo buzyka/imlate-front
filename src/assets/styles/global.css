@@ -122,6 +122,15 @@ select {
   margin: 6px 0;
 }
 
+/* Button rows in forms: a gap instead of Element Plus's left margin, so a button that wraps keeps its spacing */
+.form-actions .el-form-item__content {
+  gap: var(--il-space-3);
+}
+
+.form-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
 /* Tables */
 .table-card {
   padding: var(--il-space-1);
