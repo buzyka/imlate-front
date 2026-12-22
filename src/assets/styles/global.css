@@ -133,10 +133,10 @@ body {
 /* Status tags */
 .status-tag {
   border-radius: var(--il-radius-tag);
-  padding: 4px 10px;
+  padding: var(--il-space-1) 10px;
 }
 
-/* Whole-row status washes in reports */
+/* Whole-row status washes in reports. Not used yet: task 12 applies them through the table's row-class-name. */
 .signed-in-row {
   background: var(--il-row-signed-in) !important;
 }
