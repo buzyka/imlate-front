@@ -63,24 +63,6 @@ select {
   color: var(--il-text-slate);
 }
 
-.subtitle {
-  font-size: var(--il-fs-meta);
-  color: var(--il-text-mute);
-  margin-top: 2px;
-}
-
-/* Filters */
-.filters {
-  display: flex;
-  gap: var(--il-space-3);
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.filter-item {
-  width: var(--il-filter-item-width);
-}
-
 /*
  * Inputs: input radius through the Element Plus variable, on the same selectors Element Plus sets it on.
  * Same specificity as Element Plus, so this wins only because global.css is imported after
@@ -114,14 +96,6 @@ select {
   box-shadow: var(--il-ring-input-focus) !important;
 }
 
-/* Section title above a table card */
-.section-title {
-  font-size: var(--il-fs-section);
-  font-weight: var(--il-fw-semibold);
-  color: var(--il-text-slate);
-  margin: 6px 0;
-}
-
 /* Button rows in forms: a gap instead of Element Plus's left margin, so a button that wraps keeps its spacing */
 .form-actions .el-form-item__content {
   gap: var(--il-space-3);
@@ -132,10 +106,6 @@ select {
 }
 
 /* Tables */
-.table-card {
-  padding: var(--il-space-1);
-}
-
 .modern-table {
   border-radius: var(--il-radius-card);
   overflow: hidden;
@@ -151,13 +121,7 @@ select {
   background: var(--il-surface-row-hover) !important;
 }
 
-/* Status tags */
-.status-tag {
-  border-radius: var(--il-radius-tag);
-  padding: var(--il-space-1) 10px;
-}
-
-/* Whole-row status washes in reports. Not used yet: task 12 applies them through the table's row-class-name. */
+/* Whole-row status washes in the Fire report (row-class-name in Reports.vue) */
 .signed-in-row {
   background: var(--il-row-signed-in) !important;
 }
