@@ -1,134 +1,140 @@
 <template>
   <div class="page">
-    <!-- FILTER CARD  )-->
-    <el-card class="card">
+    <!-- FILTER CARD -->
+    <el-card class="card" shadow="never">
       <template #header>
-        <div class="card-header">
-          <div>
-            <b v-if="!loading">Reports</b>
-            <!-- SKELETON HEADER -->
-            <el-skeleton v-else animated>
-              <template #template>
-                <el-skeleton-item variant="h3" style="width: 120px" />
-                <el-skeleton-item variant="text" style="width: 200px; margin-top: 6px" />
-              </template>
-            </el-skeleton>
-
-            <div v-if="!loading" class="subtitle">Filter and analyze visitor activity.</div>
-          </div>
-        </div>
+        <PageHeader title="Reports" subtitle="Filter and analyze visitor activity." size="page" />
       </template>
-      <!-- FILTERS -->
-      <div class="filters">
-        <el-skeleton :loading="isFirstLoad" animated>
+
+      <!-- FILTERS: skeleton shaped like the filter row on first load -->
+      <div v-if="isFirstLoad" class="filter-skeleton" aria-hidden="true">
+        <el-skeleton animated>
           <template #template>
-            <div style="display: flex; gap: 12px">
-              <el-skeleton-item variant="rect" style="width: 180px; height: 32px" />
-              <el-skeleton-item variant="rect" style="width: 180px; height: 32px" />
+            <div class="skeleton-row">
+              <el-skeleton-item v-for="i in 4" :key="i" variant="rect" class="skeleton-filter" />
             </div>
-          </template>
-
-          <template #default>
-            <el-select v-model="isStudentFilter" placeholder="Visitor type" clearable class="filter-item">
-              <el-option label="All visitors" :value="null" />
-              <el-option label="Students" :value="true" />
-              <el-option label="Teachers" :value="false" />
-            </el-select>
-
-            <el-select v-model="statusFilter" placeholder="Status" clearable class="filter-item">
-              <el-option label="Signed in" value="signed_in" />
-              <el-option label="Signed out" value="signed_out" />
-              <el-option label="Not signed" value="not_signed" />
-            </el-select>
-
-            <el-select
-              v-model="gradeFilter"
-              multiple
-              :disabled="isGradeDisabled"
-              placeholder="Select grade(s)"
-              class="filter-item"
-            >
-              <el-option v-for="g in grades" :key="g.value" :label="g.label" :value="g.value" />
-            </el-select>
-
-            <el-select
-              v-model="formGroupFilter"
-              multiple
-              clearable
-              :disabled="isFormGroupDisabled"
-              placeholder="All form groups"
-              class="filter-item"
-            >
-              <el-option v-for="fg in formGroupOptions" :key="fg" :label="fg" :value="fg" />
-            </el-select>
-
-            <el-tag v-if="gradeFilter.length === 1" type="success"> Single grade mode </el-tag>
-
-            <el-tag v-else-if="gradeFilter.length > 1" type="warning"> Multi grade mode </el-tag>
-
-            <span v-if="filterHint" class="filter-hint">{{ filterHint }}</span>
           </template>
         </el-skeleton>
       </div>
+      <FilterBar v-else>
+        <FilterItem>
+          <el-select v-model="isStudentFilter" placeholder="Visitor type" aria-label="Visitor type" clearable>
+            <el-option label="All visitors" :value="null" />
+            <el-option label="Students" :value="true" />
+            <el-option label="Teachers" :value="false" />
+          </el-select>
+        </FilterItem>
+
+        <FilterItem>
+          <el-select v-model="statusFilter" placeholder="Status" aria-label="Status" clearable>
+            <el-option label="Signed in" value="signed_in" />
+            <el-option label="Signed out" value="signed_out" />
+            <el-option label="Not signed" value="not_signed" />
+          </el-select>
+        </FilterItem>
+
+        <FilterItem>
+          <el-select
+            v-model="gradeFilter"
+            multiple
+            :disabled="isGradeDisabled"
+            placeholder="Select grade(s)"
+            aria-label="Grades"
+          >
+            <el-option v-for="g in grades" :key="g.value" :label="g.label" :value="g.value" />
+          </el-select>
+        </FilterItem>
+
+        <FilterItem>
+          <el-select
+            v-model="formGroupFilter"
+            multiple
+            clearable
+            :disabled="isFormGroupDisabled"
+            placeholder="All form groups"
+            aria-label="Form groups"
+          >
+            <el-option v-for="fg in formGroupOptions" :key="fg" :label="fg" :value="fg" />
+          </el-select>
+        </FilterItem>
+
+        <el-tag v-if="gradeFilter.length === 1" type="success">Single grade mode</el-tag>
+        <el-tag v-else-if="gradeFilter.length > 1" type="warning">Multi grade mode</el-tag>
+
+        <span v-if="filterHint" class="filter-hint">{{ filterHint }}</span>
+      </FilterBar>
     </el-card>
 
-    <!-- TITLE -->
-    <div class="section-title">Fire report</div>
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <template v-if="isFirstLoad">
+        <el-skeleton v-for="i in 3" :key="i" animated class="kpi-skeleton" aria-hidden="true">
+          <template #template>
+            <el-skeleton-item variant="text" class="skeleton-kpi-label" />
+            <el-skeleton-item variant="h1" class="skeleton-kpi-value" />
+            <el-skeleton-item variant="text" class="skeleton-kpi-hint" />
+          </template>
+        </el-skeleton>
+      </template>
+      <template v-else>
+        <KpiStat label="Signed in" :value="signedIn" type="success" hint="Currently in the building" />
+        <KpiStat label="Signed out" :value="signedOut" type="warning" hint="Left today" />
+        <KpiStat label="Not signed" :value="notSigned" type="info" hint="No event recorded" />
+      </template>
+    </div>
+
+    <SectionTitle>Fire report</SectionTitle>
 
     <!-- TABLE CARD -->
-    <el-card class="card table-card">
-      <el-skeleton :loading="loading" animated>
+    <el-card class="card table-card" shadow="never">
+      <!-- skeleton shaped like the table on first load; refetches keep the table under a loading overlay -->
+      <el-skeleton v-if="isFirstLoad" animated class="table-skeleton" aria-hidden="true">
         <template #template>
-          <!-- TABLE SKELETON -->
-          <div v-for="i in 8" :key="i" style="display: flex; gap: 12px; padding: 12px">
-            <el-skeleton-item variant="text" style="width: 50px" />
-            <el-skeleton-item variant="text" style="width: 120px" />
-            <el-skeleton-item variant="text" style="width: 120px" />
-            <el-skeleton-item variant="text" style="width: 160px" />
-            <el-skeleton-item variant="text" style="width: 100px" />
-            <el-skeleton-item variant="text" style="width: 120px" />
+          <div v-for="i in 8" :key="i" class="skeleton-row">
+            <el-skeleton-item
+              v-for="(width, col) in tableSkeletonColumns"
+              :key="col"
+              variant="text"
+              :style="{ width: `${width}px` }"
+            />
           </div>
         </template>
-        <template #default>
-          <el-table
-            v-loading="loading && !isFirstLoad"
-            :data="sortedVisits"
-            border
-            highlight-current-row
-            class="modern-table"
-            element-loading-text="Loading..."
-          >
-            <el-table-column label="#" width="70" align="center" fixed>
-              <template #default="scope">
-                {{ (page - 1) * limit + scope.$index + 1 }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="name" label="Name" sortable />
-            <el-table-column prop="surname" label="Surname" sortable />
-            <el-table-column prop="form_group" label="Form group" width="130" sortable>
-              <template #default="scope">
-                {{ formatFormGroup(scope.row.form_group) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="visit_date" label="Last activity" width="180" sortable />
-            <el-table-column prop="is_student" label="Student" width="120" sortable />
-
-            <el-table-column label="Status" width="140">
-              <template #default="scope">
-                <el-tag :type="getStatusType(scope.row.sign_status)">
-                  {{ getStatusText(scope.row.sign_status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <!-- 🔥 EMPTY STATE -->
-            <template #empty>
-              <div style="padding: 40px; text-align: center">
-                <p>No data found</p>
-              </div>
-            </template>
-          </el-table>
-        </template>
       </el-skeleton>
+      <el-table
+        v-else
+        v-loading="loading"
+        :data="sortedVisits"
+        :row-class-name="rowClassName"
+        border
+        highlight-current-row
+        class="modern-table"
+        element-loading-text="Loading..."
+      >
+        <el-table-column label="#" width="70" align="center" fixed>
+          <template #default="scope">
+            {{ (page - 1) * limit + scope.$index + 1 }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="name" label="Name" sortable />
+        <el-table-column prop="surname" label="Surname" sortable />
+        <el-table-column prop="form_group" label="Form group" width="130" sortable>
+          <template #default="scope">
+            {{ formatFormGroup(scope.row.form_group) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="visit_date" label="Last activity" width="180" sortable />
+        <el-table-column prop="is_student" label="Student" width="120" sortable />
+
+        <el-table-column label="Status" width="140">
+          <template #default="scope">
+            <StatusTag :status="scope.row.sign_status" soft />
+          </template>
+        </el-table-column>
+
+        <template #empty>
+          <p class="table-empty">No data found</p>
+        </template>
+      </el-table>
     </el-card>
 
     <div class="reports-pagination">
@@ -146,11 +152,18 @@
 
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { buildReportsRequestBody, getReportsDateRange } from '../features/reports-query.js'
 import { formatFormGroup, getFormGroupFilterOptions } from '../features/form-groups.js'
-import { getStatusOrder, getStatusText, getStatusType } from '../features/visit-status.js'
+import { getStatusKey, getStatusOrder, getStatusRowClass } from '../features/visit-status.js'
 import api from '../services/api.js'
 import { loadFormGroups } from '../services/form-groups.js'
+import FilterBar from '../components/ui/FilterBar.vue'
+import FilterItem from '../components/ui/FilterItem.vue'
+import KpiStat from '../components/ui/KpiStat.vue'
+import PageHeader from '../components/ui/PageHeader.vue'
+import SectionTitle from '../components/ui/SectionTitle.vue'
+import StatusTag from '../components/ui/StatusTag.vue'
 
 // ===== STATE =====
 const visits = ref([])
@@ -217,6 +230,8 @@ const loadVisits = async () => {
 
     visits.value = response.data.data
     total.value = response.data.total
+  } catch {
+    ElMessage.error('Failed to load the report')
   } finally {
     loading.value = false
     isFirstLoad.value = false
@@ -313,16 +328,33 @@ const sortedVisits = computed(() => {
   return [...latestVisits.value].sort(sortByStatus)
 })
 
-// ===== COUNTERS =====
-// not rendered yet: issues/12-reports-restyle.md shows them as KPI tiles
-/* eslint-disable no-unused-vars */
-const signedIn = computed(() => sortedVisits.value.filter((u) => u.sign_status === 'signed_in').length)
-const signedOut = computed(() => sortedVisits.value.filter((u) => u.sign_status === 'signed_out').length)
-const notSigned = computed(() => sortedVisits.value.filter((u) => u.sign_status === 'not_signed').length)
-/* eslint-enable no-unused-vars */
+// ===== COUNTERS (KPI row) =====
+// counted by the status the tag shows, so an unknown value counts as not signed
+const countStatus = (key) => sortedVisits.value.filter((u) => getStatusKey(u.sign_status) === key).length
+const signedIn = computed(() => countStatus('signed_in'))
+const signedOut = computed(() => countStatus('signed_out'))
+const notSigned = computed(() => countStatus('not_signed'))
+
+// ===== ROW WASH (global .signed-in-row / .signed-out-row / .not-signed-row) =====
+const rowClassName = ({ row }) => getStatusRowClass(row.sign_status)
+
+// skeleton cell widths, one per table column, as in the UI kit
+const tableSkeletonColumns = [50, 120, 120, 110, 160, 90, 120]
 </script>
 
 <style scoped>
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--il-grid-gap);
+}
+
+/* The table sits 4px inside the card border, with no card body padding */
+.table-card {
+  --el-card-padding: 0;
+  padding: var(--il-space-1);
+}
+
 .reports-pagination {
   display: flex;
   justify-content: flex-end;
@@ -330,7 +362,56 @@ const notSigned = computed(() => sortedVisits.value.filter((u) => u.sign_status 
 
 .filter-hint {
   flex-basis: 100%;
-  font-size: 12px;
-  color: #909399;
+  font-size: var(--il-fs-meta);
+  color: var(--el-text-color-secondary);
+}
+
+.table-empty {
+  margin: 0;
+  color: var(--el-text-color-regular);
+  padding: var(--il-space-6) 0;
+}
+
+/* Skeletons, shaped like the content they stand for */
+.skeleton-row {
+  display: flex;
+  gap: var(--il-space-3);
+}
+
+.skeleton-filter {
+  width: var(--il-filter-item-width);
+  height: var(--el-component-size);
+}
+
+.kpi-skeleton {
+  display: grid;
+  gap: var(--il-space-2);
+  padding: var(--il-space-4) var(--il-space-6);
+  background: var(--il-surface-card);
+  border: 1px solid var(--il-border-card);
+  border-radius: var(--il-radius-card);
+  box-shadow: var(--il-shadow-card);
+}
+
+.skeleton-kpi-label {
+  width: 40%;
+}
+
+.skeleton-kpi-value {
+  width: 30%;
+}
+
+.skeleton-kpi-hint {
+  width: 60%;
+}
+
+.table-skeleton .skeleton-row {
+  padding: var(--il-space-3);
+}
+
+@media (max-width: 900px) {
+  .kpi-row {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
