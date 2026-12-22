@@ -1,10 +1,12 @@
 <template>
   <div class="page profile-container">
     <!-- PROFILE DETAILS -->
-    <el-card>
-      <template #header><b>My Profile</b></template>
+    <el-card class="card" shadow="never">
+      <template #header>
+        <div class="card-header"><b>My Profile</b></div>
+      </template>
 
-      <el-form label-position="left" label-width="120px">
+      <el-form label-position="right" label-width="var(--il-form-label-width)">
         <el-form-item label="Username">
           <el-input :model-value="auth.user?.username" disabled />
         </el-form-item>
@@ -24,8 +26,10 @@
     </el-card>
 
     <!-- CHANGE PASSWORD -->
-    <el-card>
-      <template #header><b>Security</b></template>
+    <el-card class="card" shadow="never">
+      <template #header>
+        <div class="card-header"><b>Security</b></div>
+      </template>
 
       <el-button v-if="!showPasswordForm" type="primary" @click="showPasswordForm = true"> Change Password </el-button>
 
@@ -34,8 +38,8 @@
           ref="passwordFormRef"
           :model="passwordForm"
           :rules="passwordRules"
-          label-position="left"
-          label-width="160px"
+          label-position="right"
+          label-width="var(--il-form-label-width-lg)"
         >
           <el-form-item label="New Password" prop="password">
             <el-input v-model="passwordForm.password" type="password" show-password placeholder="Enter new password" />
@@ -50,8 +54,8 @@
             />
           </el-form-item>
 
-          <el-form-item>
-            <el-button type="primary" :loading="saving" @click="savePassword"> Save </el-button>
+          <el-form-item class="form-actions">
+            <el-button type="primary" :loading="saving" @click="savePassword">Save</el-button>
             <el-button @click="cancelPasswordChange">Cancel</el-button>
           </el-form-item>
         </el-form>
