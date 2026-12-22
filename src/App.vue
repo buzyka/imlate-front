@@ -13,7 +13,7 @@
       <div class="aside-spacer"></div>
       <el-popover placement="right-end" :width="320" trigger="click" @show="fetchBackendVersion">
         <template #reference>
-          <button class="help-btn">
+          <button type="button" class="help-btn">
             <el-icon :size="16"><QuestionFilled /></el-icon>
             <span>Help</span>
           </button>
@@ -140,13 +140,14 @@ async function fetchBackendVersion() {
   padding: 0;
 }
 .app-main--wash {
+  /* .page paints the same wash; this one also covers short or narrow pages and the il-fade-up start */
   background: var(--il-surface-page);
 }
 .app-header {
   display: flex;
   align-items: center;
   gap: var(--il-space-3);
-  padding: 0 var(--il-space-3);
+  --el-header-padding: 0 var(--il-space-3);
   border-bottom: 1px solid var(--il-border-hairline);
   background: var(--el-bg-color);
   position: sticky;
@@ -182,6 +183,10 @@ async function fetchBackendVersion() {
 .app-header--alarm :deep(.el-button.is-text:hover) {
   background: var(--el-color-danger-dark-2);
   color: var(--el-color-white);
+}
+/* the header gap already spaces the buttons; Element Plus adds 12px more between adjacent buttons */
+.app-header :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 .spacer {
   flex: 1;
@@ -232,6 +237,10 @@ async function fetchBackendVersion() {
 }
 .help-btn:hover {
   background: var(--el-fill-color-light);
+}
+.help-panel {
+  /* the popover sets line-height 1.4; the UI kit's HelpPanel uses the normal line height */
+  line-height: normal;
 }
 .help-panel h3 {
   margin: 0 0 var(--il-space-2);

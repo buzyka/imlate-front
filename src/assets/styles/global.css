@@ -17,6 +17,14 @@ body {
   background: var(--el-bg-color);
 }
 
+/* Browsers give form controls their own font (Arial); Element Plus buttons and inputs do not set one. */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
 /* Page wrapper: every CRUD view's root element (Dashboard and Login excepted). */
 .page {
   padding: var(--il-page-padding);

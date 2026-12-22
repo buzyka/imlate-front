@@ -232,8 +232,10 @@ const userName = computed(() => auth.userName)
 }
 
 @media (max-width: 768px) {
+  /* el-main no longer pads the screens (task 04), so keep the page padding here */
   .landing-page {
-    padding: 0;
+    box-sizing: border-box;
+    padding: var(--il-page-padding);
   }
 
   .hero-title {

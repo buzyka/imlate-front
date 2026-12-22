@@ -20,12 +20,10 @@ test('header places the Fire Alarm control right before the user name', () => {
   assert.ok(controlAt < userNameAt, 'Fire Alarm control comes before the user name')
 })
 
-test('header turns into an alarm banner while Fire Alarm is enabled', () => {
-  assert.match(appSource, /:class="\{ 'app-header--alarm': fireAlarm\.enabled \}"/)
-  // attribute order is not significant, match the opening tag as a whole
-  const banner = appSource.match(/<div[^>]*class="alarm-banner"[^>]*>/)?.[0] ?? ''
-  assert.match(banner, /v-if="fireAlarm\.enabled"/)
+// The alarm class and banner are covered by App.test.js on the rendered DOM; here only the scoped CSS.
+test('the alarm header is danger red and the topbar uses the kit padding', () => {
   assert.match(appSource, /\.app-header--alarm\s*\{[\s\S]*background:\s*var\(--el-color-danger\);/)
+  assert.match(appSource, /--el-header-padding:\s*0 var\(--il-space-3\);/)
 })
 
 test('main has no padding of its own: each screen brings its frame (D1)', () => {

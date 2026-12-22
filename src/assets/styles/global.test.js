@@ -21,6 +21,7 @@ test('the document has no browser margin and uses the Element Plus font stack', 
   assert.match(body, /font-family: var\(--il-font-sans\)/)
   assert.match(body, /font-size: var\(--el-font-size-base\)/)
   assert.match(body, /color: var\(--el-text-color-primary\)/)
+  assert.match(rule('button,\ninput,\ntextarea,\nselect'), /font-family: inherit/)
 })
 
 test('.page is the shared page wrapper on the grey wash with the enter animation', () => {
