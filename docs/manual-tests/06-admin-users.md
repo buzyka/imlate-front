@@ -73,11 +73,13 @@ Pre: a user selected, `Change Password` clicked
 1. Check the form title.
 2. Enter these passwords in New Password, leaving the field after each one: `short`, `alllowercase1`, `ALLUPPERCASE1`, `NoDigitsHere`.
 3. Enter a valid password and a different Confirm Password.
+4. Clear Confirm Password and leave the field.
 
 Expected:
 - **Title:** `Change Password for <username>`.
 - **Step 2 messages:** `At least 8 characters`, `Must contain an uppercase letter`, `Must contain a lowercase letter` and `Must contain a digit`.
 - **Step 3:** `Passwords do not match`.
+- **Step 4:** `Password confirmation is required`.
 - **Requests:** none are sent.
 
 ### ADM-08 Change a password

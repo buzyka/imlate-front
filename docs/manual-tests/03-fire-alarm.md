@@ -35,8 +35,8 @@ Pre: disposable backend, signed in, alarm off
 1. Open the dialog, pick `1 hour` and click `Activate Fire Alarm`.
 
 Expected:
-- **Message:** `Fire Alarm activated`. The dialog closes.
-- **Topbar:** turns red, with a warning icon and `Fire Alarm is active` on the left. The user name is white and Logout stays readable.
+- **Message:** `Fire alarm activated`. The dialog closes.
+- **Topbar:** turns red, with a warning icon and `Fire alarm is active` on the left. The user name is white and Logout stays readable.
 - **Button:** Fire Alarm turns solid dark red, with a pressed look.
 
 ### FIRE-04 The alarm is visible everywhere and after a reload
@@ -54,7 +54,7 @@ Pre: alarm on
 
 Expected:
 - **No confirmation:** the alarm switches off at once.
-- **Message:** `Fire Alarm deactivated`.
+- **Message:** `Fire alarm deactivated`.
 - **Topbar:** turns white again and the button goes back to the red outline.
 
 ### FIRE-06 Red bar without touching the backend
@@ -66,7 +66,7 @@ Pre: signed in
 3. Reload the page to restore the real state.
 
 Expected:
-- **Bar:** red, with `Fire Alarm is active` in white, a white user name, and Logout readable.
+- **Bar:** red, with `Fire alarm is active` in white, a white user name, and Logout readable.
 - **At 560px:** the text is cut off with `…` and does not wrap; the bar stays 36px tall.
 
 ### FIRE-07 Activation fails
@@ -75,5 +75,5 @@ Pre: dialog open, the save request blocked in DevTools (or the backend down)
 1. Pick a duration and click `Activate Fire Alarm`.
 
 Expected:
-- An error message (`Failed to activate Fire Alarm` or the server's text).
+- An error message (`Failed to activate fire alarm` or the server's text).
 - The dialog stays open and the bar stays white.

@@ -10,7 +10,7 @@ Pre: signed in
 Expected:
 - **First load:** skeleton placeholders for the filter card and the table.
 - **Filter card:**
-  - titled `Quick Stats`, with the subtitle `Filter and analyze visitor activity`;
+  - titled `Reports`, with the subtitle `Filter and analyze visitor activity.`;
   - four filters: `Visitor type`, `Status`, `Select grade(s)` (disabled) and `All form groups`.
 - **Fire report:**
   - the `Fire report` title, then a table with the columns #, Name, Surname, Form group, Last activity, Student and Status;

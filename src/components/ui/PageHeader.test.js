@@ -6,11 +6,11 @@ import PageHeader from './PageHeader.vue'
 
 test('renders the title and subtitle', () => {
   const wrapper = mount(PageHeader, {
-    props: { title: 'Quick Stats', subtitle: 'Filter and analyze visitor activity' },
+    props: { title: 'Reports', subtitle: 'Filter and analyze visitor activity.' },
   })
 
-  assert.equal(wrapper.get('h2.page-header-title').text(), 'Quick Stats')
-  assert.equal(wrapper.get('.page-header-subtitle').text(), 'Filter and analyze visitor activity')
+  assert.equal(wrapper.get('h2.page-header-title').text(), 'Reports')
+  assert.equal(wrapper.get('.page-header-subtitle').text(), 'Filter and analyze visitor activity.')
 })
 
 test('leaves out the subtitle and actions when not given', () => {
