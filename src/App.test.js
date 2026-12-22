@@ -24,6 +24,7 @@ vi.mock('./services/fire-alarm.js', () => ({
 const Screen = defineComponent({ template: '<div class="screen" />' })
 
 let pinia
+const mounted = []
 
 beforeEach(() => {
   pinia = createPinia()
@@ -31,6 +32,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
   useFireAlarmStore().stopPolling()
   document.body.innerHTML = ''
 })
@@ -44,6 +46,7 @@ async function mountApp(path, { signedIn = true } = {}) {
   await router.push(path)
   await router.isReady()
   const wrapper = mount(App, { attachTo: document.body, global: { plugins: [pinia, router, ElementPlus] } })
+  mounted.push(wrapper)
   await flushPromises()
   return wrapper
 }
@@ -51,7 +54,6 @@ async function mountApp(path, { signedIn = true } = {}) {
 test('signed-in screens sit on the grey wash, the Dashboard stays white (D1)', async () => {
   const users = await mountApp('/users')
   assert.ok(users.get('.app-main').classes().includes('app-main--wash'))
-  users.unmount()
 
   const dashboard = await mountApp('/')
   assert.equal(dashboard.get('.app-main').classes().includes('app-main--wash'), false)
