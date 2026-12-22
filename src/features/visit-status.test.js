@@ -1,6 +1,6 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import { STATUS_ORDER, getStatusText, getStatusType } from './visit-status.js'
+import { getStatusOrder, getStatusText, getStatusType } from './visit-status.js'
 
 test('maps each status to the fixed design-system colour and label', () => {
   assert.equal(getStatusType('signed_in'), 'success')
@@ -18,7 +18,6 @@ test('falls back to not signed for unknown or missing values', () => {
   }
 })
 
-test('orders signed in before signed out before not signed', () => {
-  assert.deepEqual(STATUS_ORDER, { signed_in: 1, signed_out: 2, not_signed: 3 })
-  assert.ok(Object.isFrozen(STATUS_ORDER))
+test('orders signed in before signed out before not signed, unknown with not signed', () => {
+  assert.deepEqual(['signed_in', 'signed_out', 'not_signed', undefined, 'unknown'].map(getStatusOrder), [1, 2, 3, 3, 3])
 })

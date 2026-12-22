@@ -28,11 +28,11 @@ test('falls back to Not signed for an unknown status', () => {
   assert.equal(wrapper.text(), 'Not signed')
 })
 
-test('soft adds the status-tag-soft shape and size passes through', () => {
+test('soft adds the status-tag--soft shape and size passes through', () => {
   const plain = mountTag({ status: 'signed_in' })
   const soft = mountTag({ status: 'signed_in', soft: true, size: 'small' })
 
-  assert.equal(plain.classes().includes('status-tag-soft'), false)
-  assert.ok(soft.classes().includes('status-tag-soft'))
+  assert.equal(plain.classes().includes('status-tag--soft'), false)
+  assert.ok(soft.classes().includes('status-tag--soft'))
   assert.ok(soft.classes().includes('el-tag--small'))
 })

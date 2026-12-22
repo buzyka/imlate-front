@@ -1,5 +1,5 @@
 <template>
-  <el-tag :type="getStatusType(status)" :size="size" :class="{ 'status-tag-soft': soft }">
+  <el-tag :type="getStatusType(status)" :size="size" :class="{ 'status-tag--soft': soft }">
     {{ getStatusText(status) }}
   </el-tag>
 </template>
@@ -18,7 +18,7 @@ defineProps({
 
 <style scoped>
 /* 10px has no spacing token; same value as the reference Tag and the global .status-tag. */
-.status-tag-soft {
+.status-tag--soft {
   border-radius: var(--il-radius-tag);
   padding: var(--il-space-1) 10px;
 }

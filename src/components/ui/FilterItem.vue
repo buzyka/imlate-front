@@ -1,5 +1,5 @@
 <template>
-  <div class="filter-item" :style="width ? { width } : undefined"><slot /></div>
+  <div class="filter-bar-item" :style="width ? { width } : undefined"><slot /></div>
 </template>
 
 <script setup>
@@ -12,7 +12,8 @@ defineProps({
 </script>
 
 <style scoped>
-.filter-item {
+/* own name: the global .filter-item (old markup) would otherwise also apply */
+.filter-bar-item {
   width: var(--il-filter-item-width);
 }
 </style>
