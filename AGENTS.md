@@ -9,6 +9,7 @@ ImLate Administration: the admin panel of an RFID visitor-tracking system. Vue 3
 - `npm run dev`: dev server. The backend URL comes from `.env.development`; override it locally in `.env.development.local` (git-ignored).
 - `npm run check`: everything CI runs (ESLint, Stylelint, Prettier, tests with coverage, knip, build). It must pass before every commit.
 - Design system (reference, React): `Design System/`. Tokens: `Design System/tokens/` is the source of truth, copied to `src/assets/styles/tokens/` (see `README.md` → *Design tokens*).
+- Manual test cases: `docs/manual-tests/`, one file per feature area plus a smoke checklist.
 - Redesign backlog: `issues/` (local only, not in git). `issues/README.md` holds the plan, phases, decisions and definition of done.
 
 ## Workflow for the redesign
@@ -38,6 +39,7 @@ Give each one only the phase's task texts, the decisions, and the branch. Fix se
 - New components, composables and features come with tests (component tests use `// @vitest-environment happy-dom`, see `src/components/FireAlarmControl.test.js`). CI fails the PR if line coverage drops by more than 0.1 points.
 - Screenshots before and after at 1440×900 against the local backend, compared with the UI kit. For a task that must not change the look, also compare the computed styles of every element before and after.
 - The task file in `issues/` records anything decided or found while implementing.
+- A change to behaviour or copy updates the matching case in `docs/manual-tests/` in the same commit.
 
 ## Rules from the design system
 

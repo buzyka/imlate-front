@@ -16,6 +16,8 @@ Read `AGENTS.md` first.
 - Save screenshots under `node_modules/.cache/ui-test/` (git-ignored).
 
 ## Test
+Use `docs/manual-tests/` as your script: run the smoke checklist in its README, plus the full file of every screen the phase touched. Report each case by its ID (pass, fail, blocked or skipped). Run `writes` cases only when the orchestrator says the backend is disposable, and never run `building-wide` ones (use FIRE-06 for the alarm bar). If a case is wrong or missing, say so in the report.
+
 1. **Every screen the phase touched:** compare with the matching UI-kit screen. Check layout, spacing, sizes, colours, typography, states (hover, focus, disabled, loading, empty, error) and responsive breakpoints.
 2. **Behaviour must not regress:**
    - log in and log out;
