@@ -46,3 +46,17 @@ test('input radius comes from the Element Plus variable, not !important', () => 
   assert.match(css, /--el-input-border-radius: var\(--il-radius-input\)/)
   assert.doesNotMatch(css, /border-radius:[^;]*!important/)
 })
+
+test('inputs and selects keep the 1px Element Plus border at rest; only hover and focus swap in the rings', () => {
+  assert.doesNotMatch(css, /\.el-input__wrapper \{[^}]*box-shadow/)
+  const hover = css.match(/([^}]*):hover \{\s*box-shadow: var\(--il-ring-input-hover\) !important;/)[1]
+  assert.match(hover, /\.el-input:not\(\.is-disabled\) \.el-input__wrapper/)
+  assert.match(hover, /\.el-select__wrapper:not\(\.is-disabled/)
+  const focus = css.match(/([^}]*) \{\s*box-shadow: var\(--il-ring-input-focus\) !important;/)[1]
+  assert.match(focus, /\.el-input__wrapper\.is-focus/)
+  assert.match(focus, /\.el-select__wrapper\.is-focused/)
+  // validation errors keep Element Plus's red border on hover and focus too
+  for (const selectors of [hover, focus]) {
+    for (const s of selectors.split(',\n')) assert.match(s, /:not\([^)]*\.el-form-item\.is-error \*\)/, s.trim())
+  }
+})

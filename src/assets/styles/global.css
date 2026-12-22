@@ -93,20 +93,24 @@ select {
 }
 
 /*
- * The indigo rings replace Element Plus's inset border shadow. Element Plus sets that shadow on
- * several state selectors with higher specificity and has no variable for an outer ring,
- * so !important is still needed here.
+ * At rest inputs and selects keep Element Plus's 1px inset border (--el-border-color), as in the
+ * UI kit. On hover and focus the indigo rings replace it. Element Plus sets the border shadow on
+ * several state selectors with higher specificity and has no variable for an outer ring, so
+ * !important is still needed for the two rings. Disabled fields and fields in a form item with
+ * a validation error keep Element Plus's own border.
  */
-.el-input__wrapper {
+.el-input__wrapper,
+.el-select__wrapper {
   transition: all var(--il-dur-base) var(--il-ease);
-  box-shadow: none !important;
 }
 
-.el-input__wrapper:hover {
+.el-input:not(.is-disabled) .el-input__wrapper:not(.el-form-item.is-error *):hover,
+.el-select__wrapper:not(.is-disabled, .el-form-item.is-error *):hover {
   box-shadow: var(--il-ring-input-hover) !important;
 }
 
-.el-input__wrapper.is-focus {
+.el-input__wrapper.is-focus:not(.el-form-item.is-error *),
+.el-select__wrapper.is-focused:not(.el-form-item.is-error *) {
   box-shadow: var(--il-ring-input-focus) !important;
 }
 

@@ -1,0 +1,80 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, test, vi } from 'vitest'
+import assert from 'node:assert/strict'
+import { defineComponent } from 'vue'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import ElementPlus from 'element-plus'
+import Login from './Login.vue'
+import { useAuthStore } from '../stores/auth.js'
+
+vi.mock('../services/api.js', () => ({ default: {}, authSession: {} }))
+
+const Screen = defineComponent({ template: '<div />' })
+const mounted = []
+
+beforeEach(() => setActivePinia(createPinia()))
+
+afterEach(() => {
+  mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+  vi.restoreAllMocks()
+  document.body.innerHTML = ''
+})
+
+async function mountLogin() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: Screen },
+      { path: '/login', component: Login },
+    ],
+  })
+  await router.push('/login')
+  const login = vi.spyOn(useAuthStore(), 'login').mockResolvedValue()
+  const wrapper = mount(Login, { attachTo: document.body, global: { plugins: [router, ElementPlus] } })
+  mounted.push(wrapper)
+  await flushPromises()
+  return { wrapper, login, router }
+}
+
+const loginButton = (wrapper) => wrapper.findAll('button').find((b) => b.text() === 'Login')
+const inputs = (wrapper) => ({
+  username: wrapper.find('input[placeholder="admin"]'),
+  password: wrapper.find('input[type="password"]'),
+})
+
+test('Login stays disabled until both fields are filled', async () => {
+  const { wrapper, login } = await mountLogin()
+  const { username, password } = inputs(wrapper)
+
+  assert.equal(loginButton(wrapper).attributes('disabled'), '')
+  await username.setValue('admin')
+  assert.equal(loginButton(wrapper).attributes('disabled'), '')
+  await password.setValue('secret')
+  assert.equal(loginButton(wrapper).attributes('disabled'), undefined)
+
+  await username.setValue('')
+  await password.trigger('keyup', { key: 'Enter' })
+  await flushPromises()
+  assert.equal(login.mock.calls.length, 0)
+})
+
+test('Enter in the password field submits and goes to the dashboard', async () => {
+  const { wrapper, login, router } = await mountLogin()
+  const { username, password } = inputs(wrapper)
+
+  await username.setValue('admin')
+  await password.setValue('secret')
+  await password.trigger('keyup', { key: 'Enter' })
+  await flushPromises()
+
+  assert.deepEqual(login.mock.calls, [['admin', 'secret']])
+  assert.equal(router.currentRoute.value.path, '/')
+})
+
+test('Login sits on the plain page, without the .page frame', async () => {
+  const { wrapper } = await mountLogin()
+  assert.equal(wrapper.find('.page').exists(), false)
+  assert.ok(wrapper.find('.login-page .login-card').exists())
+})
