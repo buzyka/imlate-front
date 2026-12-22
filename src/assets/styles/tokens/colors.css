@@ -1,0 +1,49 @@
+/*
+ * Design tokens: colors.css
+ * Source of truth: Design System/tokens/colors.css. Change tokens there first, then copy here (minus any --el-*).
+ * --el-* declarations are left out on purpose: Element Plus defines them itself, so it stays
+ * the only source for its own variables. Only ImLate --il-* tokens, aliases and keyframes live here.
+ */
+:root {
+  /* ── Brand ─────────────────────────── */
+  --il-navy: #1b2a4a;
+  --il-navy-light: #253a63;
+  --il-navy-05: rgba(27, 42, 74, 0.05);
+  --il-navy-10: rgba(27, 42, 74, 0.1);
+  --il-orange: #f5a623;
+  --il-orange-dark: #e8961e;
+
+  /* ── Text ───────────────────────────── */
+  --il-text-slate: #0f172a;
+  --il-text-body: #2c3e50;
+  --il-text-mute: #94a3b8;
+  --il-text-dialog: #1f2937;
+  --il-text-dialog-soft: #6b7280;
+
+  /* ── Borders ────────────────────────── */
+  --il-border-hairline: #eee;
+  --il-border-card: #eef2f7;
+  --il-border-dialog: #d1d5db;
+
+  /* ── Fills & surfaces ───────────────── */
+  --il-surface-page: #f6f8fc;
+  --il-surface-card: #ffffff;
+  --il-surface-table-head: #f8fafc;
+  --il-surface-row-hover: #f1f5f9;
+  --il-surface-soft: #f7f8fa;
+  --il-surface-asset: linear-gradient(135deg, #f7f9fc 0%, #eef3f9 100%);
+
+  /* ── Row status washes (report/fire list) ── */
+  --il-row-signed-in: #ecfdf5;
+  --il-row-signed-out: #fffbeb;
+  --il-row-not-signed: #f8fafc;
+
+  /* ── Aliases ────────────────────────── */
+  --text-heading: var(--il-navy);
+  --text-body: var(--el-text-color-regular);
+  --text-caption: var(--el-text-color-secondary);
+  --surface-page: var(--il-surface-page);
+  --surface-card: var(--il-surface-card);
+  --accent-brand: var(--il-orange);
+  --accent-action: var(--el-color-primary);
+}
