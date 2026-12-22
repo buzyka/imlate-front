@@ -71,6 +71,7 @@ Expected:
 - **Sidebar:** 180px wide, logo full width, 56px menu items, Help at the bottom.
 - **Topbar:** 36px tall.
 - **Fonts and colours:** the system sans-serif font everywhere, including buttons and inputs. Grey text tones and the blue are the same as the kit's.
+- **Inputs and selects** (text, select, autocomplete, date): a 1px grey border at rest, an indigo ring on hover and a stronger indigo ring on focus, as in the kit. A disabled field keeps its light grey border without a ring; a field with a validation error keeps a red border on hover and focus.
 
 ### SHELL-07 Narrow screens
 Data: read-only

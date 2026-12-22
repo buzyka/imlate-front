@@ -1,6 +1,6 @@
 <template>
   <div class="login-page">
-    <el-card class="login-card">
+    <el-card class="card login-card" shadow="never">
       <div class="login-brand">
         <img src="../assets/logo.png" alt="ImLate" class="login-logo" />
         <h2>ImLate Control Panel</h2>
@@ -19,7 +19,7 @@
           />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :loading="loading" :disabled="isDisabled" style="width: 100%" @click="submit"
+          <el-button type="primary" :loading="loading" :disabled="isDisabled" class="login-submit" @click="submit"
             >Login</el-button
           >
         </el-form-item>
@@ -88,25 +88,34 @@ const submit = async () => {
 </script>
 
 <style scoped>
+/* No .page here: the card sits centred on the plain white page, as in the UI kit. */
 .login-page {
-  min-height: 90vh;
+  box-sizing: border-box;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--il-space-7);
 }
 
 .login-card {
-  padding: 30px;
+  /* the kit's card body padding; no spacing token is 30px */
+  --el-card-padding: 30px;
+  box-sizing: border-box;
   width: 100%;
   max-width: 400px;
+}
+
+.login-submit {
+  width: 100%;
 }
 
 .login-brand {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: var(--il-space-2);
+  margin-bottom: var(--il-space-6);
 }
 
 .login-logo {
@@ -118,5 +127,13 @@ const submit = async () => {
 .login-brand h2 {
   margin: 0;
   text-align: center;
+  font-size: var(--il-fs-h2);
+  font-weight: var(--il-fw-semibold);
+  color: var(--el-text-color-primary);
+}
+
+/* the button is the last row: no extra space under it */
+.login-card :deep(.el-form-item:last-child) {
+  margin-bottom: 0;
 }
 </style>

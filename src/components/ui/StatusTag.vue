@@ -17,7 +17,7 @@ defineProps({
 </script>
 
 <style scoped>
-/* 10px has no spacing token; same value as the reference Tag and the global .status-tag. */
+/* 10px has no spacing token; same value as the reference Tag. */
 .status-tag--soft {
   border-radius: var(--il-radius-tag);
   padding: var(--il-space-1) 10px;

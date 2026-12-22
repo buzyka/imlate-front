@@ -28,3 +28,11 @@ test('renders the actions slot on the right', () => {
 
   assert.equal(wrapper.get('.page-header-actions button').text(), 'Refresh')
 })
+
+test('size="page" renders the larger page title', () => {
+  const card = mount(PageHeader, { props: { title: 'Visitors' } })
+  const page = mount(PageHeader, { props: { title: 'Settings', size: 'page' } })
+
+  assert.ok(card.classes().includes('page-header--card'))
+  assert.ok(page.classes().includes('page-header--page'))
+})

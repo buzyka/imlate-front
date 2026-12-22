@@ -1,50 +1,55 @@
 <template>
-  <div class="page grid">
+  <div class="page visitors-grid">
     <!-- VISITORS TABLE -->
-    <el-card>
-      <template #header><b>Visitors</b></template>
+    <el-card class="card" shadow="never">
+      <template #header>
+        <div class="card-header"><b>Visitors</b></div>
+      </template>
 
-      <el-row :gutter="16" class="mb-2">
-        <el-col :span="8">
-          <el-input v-model="q" placeholder="Search by name or surname" clearable />
-        </el-col>
-        <el-col :span="8">
-          <el-input v-model="qName" placeholder="Search by name" clearable />
-        </el-col>
-        <el-col :span="8">
-          <el-input v-model="qGrade" placeholder="Search by grade" clearable />
-        </el-col>
-      </el-row>
+      <div class="search-row">
+        <el-input v-model="q" placeholder="Search by name or surname" clearable />
+        <el-input v-model="qName" placeholder="Search by name" clearable />
+        <el-input v-model="qGrade" placeholder="Search by grade" clearable />
+      </div>
 
-      <el-table v-loading="loading" :data="filtered" border highlight-current-row @current-change="selectRow">
-        <el-table-column label="" width="60">
+      <el-table
+        v-loading="loading"
+        class="modern-table"
+        :data="filtered"
+        border
+        highlight-current-row
+        empty-text="No data found"
+        @current-change="selectRow"
+      >
+        <!-- 40px avatar + the cell's 12px side paddings, or the cell shows an ellipsis -->
+        <el-table-column label="" width="64">
           <template #default="scope">
             <el-image
               :src="scope.row.image ? imageUrl(scope.row.image) : noImageSrc"
-              style="width: 40px; height: 40px; border-radius: 50%"
+              class="visitor-avatar"
               fit="cover"
             />
           </template>
         </el-table-column>
 
-        <el-table-column prop="id" label="ID" width="70" />
-        <el-table-column prop="name" label="Name" width="140" />
-        <el-table-column prop="surname" label="Surname" width="140" />
+        <el-table-column prop="id" label="ID" width="62" />
+        <el-table-column prop="name" label="Name" min-width="110" />
+        <el-table-column prop="surname" label="Surname" min-width="130" />
 
-        <el-table-column label="RFID Count" width="110">
+        <el-table-column label="RFID Count" width="96">
           <template #default="scope">
             {{ (scope.row.keys || []).length }}
           </template>
         </el-table-column>
 
-        <el-table-column label="Student" width="90">
+        <el-table-column label="Student" width="84">
           <template #default="scope">
             <el-tag v-if="scope.row.is_student" type="success" size="small">Yes</el-tag>
             <el-tag v-else type="info" size="small">No</el-tag>
           </template>
         </el-table-column>
 
-        <el-table-column label="Grade" width="80">
+        <el-table-column label="Grade" width="68">
           <template #default="scope">
             {{ scope.row.is_student ? scope.row.grade : '' }}
           </template>
@@ -63,29 +68,36 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="Updated" width="160">
+        <el-table-column label="Updated" width="150">
           <template #default="scope">
             {{ formatDate(scope.row.updated_at) }}
           </template>
         </el-table-column>
 
-        <el-table-column label="" width="60" align="center">
+        <!-- the actions stay in view when the table scrolls sideways -->
+        <el-table-column label="" width="56" align="center" fixed="right">
           <template #default="scope">
             <el-button
               size="small"
               type="primary"
               :icon="Location"
               circle
-              data-track-button="true"
               :aria-label="`Manual track ${scope.row.name} ${scope.row.surname}`"
               @click.stop="openTrackDialog(scope.row)"
             />
           </template>
         </el-table-column>
 
-        <el-table-column label="" width="60" align="center">
+        <el-table-column label="" width="56" align="center" fixed="right">
           <template #default="scope">
-            <el-button size="small" type="danger" :icon="Delete" circle @click.stop="deleteVisitor(scope.row)" />
+            <el-button
+              size="small"
+              type="danger"
+              :icon="Delete"
+              circle
+              :aria-label="`Delete ${scope.row.name} ${scope.row.surname}`"
+              @click.stop="deleteVisitor(scope.row)"
+            />
           </template>
         </el-table-column>
       </el-table>
@@ -104,9 +116,12 @@
           <div class="track-hero">
             <el-image :src="trackRow.image ? imageUrl(trackRow.image) : noImageSrc" class="track-avatar" fit="cover" />
             <div class="track-hero-copy">
-              <el-tag :type="trackDialogCopy.intent" effect="dark" round>
-                {{ trackDialogCopy.badge }}
-              </el-tag>
+              <!-- wrapped, or the grid stretches the tag to the full width -->
+              <div>
+                <el-tag :type="trackDialogCopy.intent" effect="dark" round>
+                  {{ trackDialogCopy.badge }}
+                </el-tag>
+              </div>
               <div class="track-visitor-name">{{ trackRow.name }} {{ trackRow.surname }}</div>
               <div class="track-visitor-title">{{ trackDialogCopy.title }}</div>
               <p class="track-visitor-hint">{{ trackDialogCopy.hint }}</p>
@@ -122,6 +137,7 @@
                 type="button"
                 class="track-action-card"
                 :class="[`is-${option.intent}`, { 'is-active': trackAction === option.key }]"
+                :aria-pressed="trackAction === option.key"
                 @click="trackAction = option.key"
               >
                 <strong>{{ option.badge }}</strong>
@@ -163,29 +179,35 @@
     </el-dialog>
 
     <!-- CREATE / EDIT FORM -->
-    <el-card v-loading="formBusy">
-      <template #header
-        ><b>{{ form.id ? 'Edit Visitor' : 'Create Visitor' }}</b></template
-      >
+    <el-card ref="formCardRef" v-loading="formBusy" class="card" shadow="never">
+      <template #header>
+        <div class="card-header">
+          <b>{{ form.id ? 'Edit Visitor' : 'Create Visitor' }}</b>
+        </div>
+      </template>
 
       <el-image
         :src="imagePreview || (form.image ? imageUrl(form.image) : noImageSrc)"
-        style="width: 120px; height: 120px; border-radius: 50%; margin-bottom: 8px"
+        class="form-avatar"
         fit="cover"
       />
 
-      <div v-if="form.id && !isImported" style="margin-bottom: 16px">
-        <input ref="fileInputRef" type="file" accept="image/*" style="display: none" @change="onFileSelected" />
-        <el-button size="small" @click="fileInputRef?.click()"> Choose Image </el-button>
+      <div v-if="form.id && !isImported" class="upload-row">
+        <input ref="fileInputRef" type="file" accept="image/*" hidden @change="onFileSelected" />
+        <el-button size="small" @click="fileInputRef?.click()">Choose Image</el-button>
         <el-button v-if="selectedFile" size="small" type="primary" :loading="uploading" @click="uploadImage">
           Upload
         </el-button>
-        <span v-if="selectedFile" style="margin-left: 8px; font-size: 12px; color: #666">
-          {{ selectedFile.name }}
-        </span>
+        <span v-if="selectedFile" class="upload-file-name">{{ selectedFile.name }}</span>
       </div>
 
-      <el-form ref="formRef" :model="form" :rules="formRules" label-position="left" label-width="120px">
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="formRules"
+        label-position="right"
+        label-width="var(--il-form-label-width)"
+      >
         <el-form-item label="Name" prop="name">
           <el-input v-model="form.name" :disabled="isImported" />
         </el-form-item>
@@ -204,7 +226,7 @@
             :min="0"
             :disabled="isImported"
             controls-position="right"
-            style="width: 100%"
+            class="full-width"
           />
         </el-form-item>
 
@@ -216,7 +238,7 @@
             :disabled="isImported"
             trigger-on-focus
             clearable
-            style="width: 100%"
+            class="full-width"
             @input="formGroupError = ''"
           >
             <template #default="{ item }">
@@ -231,29 +253,44 @@
 
         <template v-if="form.id">
           <el-form-item label="RFID Add">
-            <el-row :gutter="8" style="width: 100%">
+            <el-row :gutter="8" class="full-width">
               <el-col :span="16">
                 <el-input v-model="newKey" :disabled="addingKey" @keyup.enter="addKey" />
               </el-col>
               <el-col :span="8">
-                <el-button type="primary" style="width: 100%" :loading="addingKey" @click="addKey"> Add </el-button>
+                <el-button type="primary" class="full-width" :loading="addingKey" @click="addKey"> Add </el-button>
               </el-col>
             </el-row>
           </el-form-item>
 
-          <el-table v-if="form.keys.length" v-loading="keyLoading" :data="form.keys" border class="mb-2">
+          <el-table
+            v-if="form.keys.length"
+            v-loading="keyLoading"
+            :data="form.keys"
+            border
+            class="modern-table rfid-table"
+          >
             <el-table-column label="RFID">
-              <template #default="scope">{{ scope.row }}</template>
+              <template #default="scope"
+                ><span class="rfid-key">{{ scope.row }}</span></template
+              >
             </el-table-column>
-            <el-table-column width="70">
+            <el-table-column width="62" align="center">
               <template #default="scope">
-                <el-button size="small" type="danger" @click="removeKey(scope.row)"> X </el-button>
+                <el-button
+                  size="small"
+                  type="danger"
+                  :aria-label="`Remove RFID ${scope.row}`"
+                  @click="removeKey(scope.row)"
+                >
+                  X
+                </el-button>
               </template>
             </el-table-column>
           </el-table>
         </template>
 
-        <el-form-item>
+        <el-form-item class="form-actions">
           <el-button type="primary" :loading="saving" :disabled="isImported && !!form.id" @click="save">
             {{ form.id ? 'Update' : 'Create' }}
           </el-button>
@@ -266,9 +303,10 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { Delete, Location } from '@element-plus/icons-vue'
 import api from '../services/api.js'
+import { confirmDelete } from '../features/confirm.js'
 import { loadFormGroups } from '../services/form-groups.js'
 import {
   FORM_GROUP_MAX_LENGTH,
@@ -297,6 +335,7 @@ const addingKey = ref(false)
 const keyLoading = ref(false)
 const formBusy = computed(() => uploading.value || addingKey.value || keyLoading.value)
 const formRef = ref(null)
+const formCardRef = ref(null)
 const fileInputRef = ref(null)
 const selectedFile = ref(null)
 const imagePreview = ref(null)
@@ -392,7 +431,7 @@ const filtered = computed(() => {
   return list
 })
 
-/* IMAGE URL — resolve relative paths to backend */
+/* IMAGE URL: resolve relative paths to backend */
 const BACKEND_BASE = import.meta.env.VITE_BACKEND_URL || ''
 function imageUrl(path) {
   if (!path) return ''
@@ -400,7 +439,7 @@ function imageUrl(path) {
   return BACKEND_BASE + path
 }
 
-/* NO-IMAGE PLACEHOLDER (inline SVG data URI) */
+/* NO-IMAGE PLACEHOLDER (inline SVG data URI). Its fills stay literal: CSS variables do not resolve inside an image. */
 const noImageSrc =
   'data:image/svg+xml,' +
   encodeURIComponent(
@@ -413,7 +452,7 @@ const noImageSrc =
 /* FORMAT DATE */
 function formatDate(str) {
   if (!str || str.startsWith('0001')) return ''
-  return new Date(str).toLocaleString()
+  return new Date(str).toLocaleString('en-GB') // 25/09/2026, 14:19:56, as in the UI kit
 }
 
 /* LOAD VISITORS */
@@ -448,6 +487,10 @@ function selectRow(row) {
     form_group: row.form_group || '',
     keys: [...(row.keys || [])],
     image: row.image || '',
+  }
+  // Below 900px the form sits under the whole table: bring it into view
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    formCardRef.value?.$el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 }
 
@@ -565,15 +608,7 @@ function clearFileSelection() {
 
 /* DELETE VISITOR */
 async function deleteVisitor(row) {
-  try {
-    await ElMessageBox.confirm(`Delete visitor "${row.name} ${row.surname}"?`, 'Confirm Delete', {
-      type: 'warning',
-      confirmButtonText: 'Delete',
-      cancelButtonText: 'Cancel',
-    })
-  } catch {
-    return
-  }
+  if (!(await confirmDelete(`Delete visitor "${row.name} ${row.surname}"?`, { title: 'Confirm Delete' }))) return
 
   loading.value = true
   try {
@@ -644,130 +679,166 @@ function reset() {
 </script>
 
 <style scoped>
-.grid {
-  grid-template-columns: 1fr var(--il-side-panel-width);
+.visitors-grid {
+  grid-template-columns: minmax(0, 1fr) var(--il-side-panel-width);
 }
-.mb-2 {
-  margin-bottom: 12px;
+.search-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--il-space-4);
+  margin-bottom: var(--il-space-3);
+}
+.visitor-avatar {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--il-radius-avatar);
+}
+.form-avatar {
+  display: block;
+  width: 120px;
+  height: 120px;
+  margin-bottom: var(--il-space-2);
+  border-radius: var(--il-radius-avatar);
+}
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: var(--il-space-3);
+  margin-bottom: var(--il-space-4);
+}
+/* Element Plus spaces sibling buttons with a left margin; the row's gap does that here */
+.upload-row .el-button + .el-button {
+  margin-left: 0;
+}
+.full-width {
+  width: 100%;
+}
+.upload-file-name {
+  font-size: var(--il-fs-meta);
+  color: var(--el-text-color-secondary);
+}
+.rfid-table {
+  margin-bottom: var(--il-space-3);
+}
+.rfid-key {
+  font-family: var(--il-font-mono);
 }
 .fg-option {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--il-space-3);
 }
 .fg-hint {
   color: var(--el-text-color-secondary);
-  font-size: 12px;
+  font-size: var(--il-fs-meta);
 }
 .fg-notice {
   width: 100%;
+  margin-top: var(--il-space-1);
   color: var(--el-color-warning);
-  font-size: 12px;
-  line-height: 1.4;
-  margin-top: 4px;
+  font-size: var(--il-fs-meta);
+  line-height: var(--il-lh-snug);
 }
-.qr-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
+
+/* Manual-track dialog (reference: patterns/ActionChoiceCard) */
 .track-dialog-shell {
   display: grid;
-  gap: 20px;
+  gap: var(--il-space-6);
 }
 .track-hero {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 4px 4px 0;
+  gap: var(--il-space-5);
+  padding: var(--il-space-1) var(--il-space-1) 0;
 }
 .track-avatar {
+  flex: 0 0 auto;
   width: 88px;
   height: 88px;
-  border-radius: 50%;
-  flex: 0 0 auto;
+  border-radius: var(--il-radius-avatar);
 }
 .track-hero-copy {
   display: grid;
-  gap: 8px;
+  gap: var(--il-space-2);
 }
 .track-visitor-name {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #1f2937;
+  font-size: var(--il-fs-h2);
+  font-weight: var(--il-fw-bold);
+  line-height: var(--il-lh-tight);
+  color: var(--il-text-dialog);
 }
 .track-visitor-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #111827;
+  font-size: var(--il-fs-body);
+  font-weight: var(--il-fw-semibold);
+  color: var(--il-text-strong);
 }
 .track-visitor-hint,
 .track-reason-help {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #6b7280;
+  font-size: var(--il-fs-help);
+  line-height: var(--il-lh-body);
+  color: var(--il-text-dialog-soft);
 }
 .track-section {
   display: grid;
-  gap: 10px;
+  gap: 10px; /* no token: the kit uses this literal too */
 }
 .track-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--il-space-3);
 }
 .track-section-label {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: var(--il-fs-help);
+  font-weight: var(--il-fw-bold);
+  letter-spacing: var(--il-tracking-label);
   text-transform: uppercase;
-  color: #374151;
+  color: var(--il-text-label);
 }
 .track-required {
-  font-size: 12px;
-  font-weight: 600;
-  color: #dc2626;
+  font-size: var(--il-fs-meta);
+  font-weight: var(--il-fw-semibold);
+  color: var(--il-text-required);
 }
 .track-action-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--il-space-3);
 }
 .track-action-card {
   display: grid;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid #d1d5db;
-  background: #fff;
+  gap: 6px; /* no token: the kit uses this literal too */
+  padding: 14px var(--il-space-4); /* no token for 14px: the kit uses this literal too */
+  border: 1px solid var(--il-border-dialog);
+  border-radius: var(--il-radius-dialog-card);
+  background: var(--el-bg-color);
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
+    border-color var(--il-dur-fast) var(--il-ease),
+    box-shadow var(--il-dur-fast) var(--il-ease),
+    transform var(--il-dur-fast) var(--il-ease);
 }
 .track-action-card strong {
-  font-size: 16px;
-  color: #111827;
+  font-size: var(--el-font-size-medium);
+  color: var(--il-text-strong);
 }
 .track-action-card span {
-  font-size: 13px;
-  color: #6b7280;
+  font-size: var(--il-fs-help);
+  color: var(--il-text-dialog-soft);
 }
 .track-action-card:hover {
-  transform: translateY(-1px);
+  transform: var(--il-lift-nudge);
 }
 .track-action-card.is-success.is-active {
-  border-color: #67c23a;
-  box-shadow: 0 0 0 3px rgba(103, 194, 58, 0.15);
+  border-color: var(--el-color-success);
+  box-shadow: var(--il-ring-success);
 }
 .track-action-card.is-danger.is-active {
-  border-color: #f56c6c;
-  box-shadow: 0 0 0 3px rgba(245, 108, 108, 0.15);
+  border-color: var(--el-color-danger);
+  box-shadow: var(--il-ring-danger);
 }
 @media (max-width: 700px) {
   .track-hero {
@@ -779,7 +850,7 @@ function reset() {
   }
 }
 @media (max-width: 900px) {
-  .grid {
+  .visitors-grid {
     grid-template-columns: 1fr;
   }
 }

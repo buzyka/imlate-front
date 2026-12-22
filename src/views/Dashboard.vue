@@ -29,29 +29,17 @@
     </section>
 
     <section class="feature-grid">
-      <a href="https://imlate.buzyka.com/getting-started.html" target="_blank" rel="noopener" class="feature-card">
-        <div class="feature-icon">📖</div>
-        <h2 class="feature-title">Getting Started</h2>
-        <p class="feature-details">Open the quickest path to setup, first steps, and the main ImLate workflow.</p>
-      </a>
-
-      <a href="https://imlate.buzyka.com/admin/index.html" target="_blank" rel="noopener" class="feature-card">
-        <div class="feature-icon">⚙️</div>
-        <h2 class="feature-title">Admin Panel</h2>
-        <p class="feature-details">Manage visitors, admin users, profile details, branding, and system settings.</p>
-      </a>
-
       <a
-        href="https://imlate.buzyka.com/public-frontend/index.html"
+        v-for="feature in features"
+        :key="feature.title"
+        :href="feature.href"
         target="_blank"
         rel="noopener"
         class="feature-card"
       >
-        <div class="feature-icon">🖥️</div>
-        <h2 class="feature-title">Tracking point</h2>
-        <p class="feature-details">
-          Read how the public tracking part works, including the RFID reader flow and attendance events.
-        </p>
+        <el-icon class="feature-icon" :size="32" aria-hidden="true"><component :is="feature.icon" /></el-icon>
+        <h2 class="feature-title">{{ feature.title }}</h2>
+        <p class="feature-details">{{ feature.details }}</p>
       </a>
     </section>
   </div>
@@ -59,107 +47,125 @@
 
 <script setup>
 import { computed } from 'vue'
+import { DataAnalysis, Document, Setting } from '@element-plus/icons-vue'
 import { useAuthStore } from '../stores/auth.js'
 import heroLogo from '../assets/big-logo.png'
 
 const auth = useAuthStore()
 const userName = computed(() => auth.userName)
+
+const features = [
+  {
+    title: 'Getting Started',
+    href: 'https://imlate.buzyka.com/getting-started.html',
+    icon: Document,
+    details: 'Open the quickest path to setup, first steps, and the main ImLate workflow.',
+  },
+  {
+    title: 'Admin Panel',
+    href: 'https://imlate.buzyka.com/admin/index.html',
+    icon: Setting,
+    details: 'Manage visitors, admin users, profile details, branding, and system settings.',
+  },
+  {
+    title: 'Tracking point',
+    href: 'https://imlate.buzyka.com/public-frontend/index.html',
+    icon: DataAnalysis,
+    details: 'Read how the public tracking part works, including the RFID reader flow and attendance events.',
+  },
+]
 </script>
 
 <style scoped>
+/* The only screen that uses the brand navy and orange (design system rule). */
 .landing-page {
-  --landing-navy: #1b2a4a;
-  --landing-navy-light: #253a63;
-  --landing-orange: #f5a623;
-  --landing-orange-dark: #e8961e;
-  --landing-text: #2c3e50;
-  --landing-soft: #f7f8fa;
-  --landing-border: rgba(27, 42, 74, 0.1);
-
+  box-sizing: border-box;
   width: 100%;
-  max-width: 1180px;
-  margin: 0;
-  min-height: 100%;
-  padding: 20px 32px 12px;
-  color: var(--landing-text);
+  max-width: var(--il-content-max);
+  padding: var(--il-space-6) var(--il-page-padding-x) var(--il-space-3);
+  color: var(--il-text-body);
+  animation: il-fade-up var(--il-dur-enter) var(--il-ease);
 }
 
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 560px) minmax(260px, 1fr);
-  gap: 48px;
+  gap: var(--il-space-12);
   align-items: center;
   justify-content: space-between;
-  padding: 12px 0 32px;
-  border-bottom: 2px solid var(--landing-orange);
+  padding: var(--il-space-3) 0 var(--il-space-9);
+  border-bottom: 2px solid var(--il-orange);
 }
 
 .eyebrow {
   margin: 0;
-  color: var(--landing-navy);
-  font-size: 0.86rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  color: var(--il-navy);
+  font-size: var(--il-fs-eyebrow);
+  font-weight: var(--il-fw-bold);
+  letter-spacing: var(--il-tracking-eyebrow);
   text-transform: uppercase;
 }
 
 .hero-title {
   max-width: 10ch;
   margin: 10px 0 0;
-  color: var(--landing-navy);
-  font-size: clamp(2.2rem, 4vw, 3.5rem);
-  line-height: 1.05;
+  color: var(--il-navy);
+  font-size: var(--il-fs-hero);
+  font-weight: var(--il-fw-regular);
+  line-height: var(--il-lh-hero);
 }
 
 .hero-text {
   max-width: 34rem;
-  margin: 18px 0 0;
-  font-size: 1.04rem;
-  line-height: 1.7;
+  margin: var(--il-space-5) 0 0;
+  font-size: 1.04rem; /* no token: the kit uses this literal too */
+  line-height: var(--il-lh-relaxed);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 28px;
+  gap: 14px; /* no token: the kit uses this literal too */
+  margin-top: var(--il-space-8);
 }
 
 .hero-action {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 164px;
-  padding: 12px 20px;
-  border-radius: 999px;
+  min-width: 164px; /* no token: the kit's PillButton width */
+  padding: var(--il-space-3) var(--il-space-6);
   border: 1px solid transparent;
-  font-weight: 600;
+  border-radius: var(--il-radius-pill);
+  font-size: var(--el-font-size-base);
+  font-weight: var(--il-fw-semibold);
   text-decoration: none;
   transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease;
+    background-color var(--il-dur-fast) var(--il-ease),
+    color var(--il-dur-fast) var(--il-ease),
+    border-color var(--il-dur-fast) var(--il-ease);
 }
 
 .hero-action--brand {
-  background: var(--landing-orange);
-  color: #fff;
+  background: var(--il-orange);
+  color: var(--el-color-white);
 }
 
 .hero-action--brand:hover {
-  background: var(--landing-orange-dark);
+  background: var(--il-orange-dark);
 }
 
 .hero-action--alt {
-  border-color: var(--landing-navy);
-  color: var(--landing-navy);
+  border-color: var(--il-navy);
+  color: var(--il-navy);
   background: transparent;
 }
 
 .hero-action--alt:hover {
-  border-color: var(--landing-navy-light);
-  color: var(--landing-navy-light);
-  background: rgba(27, 42, 74, 0.05);
+  border-color: var(--il-navy-light);
+  color: var(--il-navy-light);
+  background: var(--il-navy-05);
 }
 
 .hero-visual {
@@ -169,61 +175,62 @@ const userName = computed(() => auth.userName)
 }
 
 .hero-logo {
+  display: block;
   width: min(100%, 260px);
   height: auto;
-  display: block;
 }
 
 .feature-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 18px;
-  margin-top: 28px;
+  gap: var(--il-space-5);
+  margin-top: var(--il-space-8);
 }
 
 .feature-card {
   display: block;
-  padding: 24px;
-  background: #fff;
-  border: 1px solid var(--landing-border);
-  border-radius: 12px;
+  padding: var(--il-space-7);
+  background: var(--el-bg-color);
+  border: 1px solid var(--il-navy-10);
+  border-radius: var(--il-radius-card);
   text-decoration: none;
   color: inherit;
   transition:
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
+    box-shadow var(--il-dur-slow) var(--il-ease),
+    transform var(--il-dur-slow) var(--il-ease);
 }
 
 .feature-card:hover {
-  box-shadow: 0 8px 24px rgba(27, 42, 74, 0.12);
-  transform: translateY(-3px);
+  box-shadow: var(--il-shadow-feature-hover);
+  transform: var(--il-lift-feature);
 }
 
 .feature-icon {
-  margin-bottom: 12px;
-  font-size: 32px;
+  display: flex;
+  margin-bottom: var(--il-space-3);
+  color: var(--il-orange);
 }
 
 .feature-title {
-  margin: 0 0 8px;
-  color: var(--landing-navy);
-  font-size: 17px;
-  font-weight: 600;
+  margin: 0 0 var(--il-space-2);
+  color: var(--il-navy);
+  font-size: var(--il-fs-card-title);
+  font-weight: var(--il-fw-semibold);
 }
 
 .feature-details {
   margin: 0;
-  font-size: 14px;
-  color: var(--landing-text);
+  font-size: var(--il-fs-body);
+  color: var(--il-text-body);
   opacity: 0.8;
-  line-height: 1.5;
+  line-height: var(--il-lh-body);
 }
 
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
-    gap: 24px;
-    padding-bottom: 28px;
+    gap: var(--il-space-7);
+    padding-bottom: var(--il-space-8);
   }
 
   .hero-logo {
@@ -232,9 +239,8 @@ const userName = computed(() => auth.userName)
 }
 
 @media (max-width: 768px) {
-  /* el-main no longer pads the screens (task 04), so keep the page padding here */
+  /* el-main does not pad the screens (task 04), so keep the page padding here */
   .landing-page {
-    box-sizing: border-box;
     padding: var(--il-page-padding);
   }
 

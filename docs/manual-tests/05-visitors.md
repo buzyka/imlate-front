@@ -13,8 +13,11 @@ Pre: signed in
 
 Expected:
 - **Header:** the card is titled `Visitors`, with three search fields: `Search by name or surname`, `Search by name` and `Search by grade`.
-- **Columns:** avatar (or a grey `No image` circle), ID, Name, Surname, RFID Count, Student (`Yes` or `No`), Grade, Form group, Updated, then a blue track button and a red delete button per row.
-- **Right panel:** titled `Create Visitor`.
+- **Columns:** avatar (or a grey `No image` circle), ID, Name, Surname, RFID Count, Student (`Yes` or `No`), Grade, Form group, Updated (as `25/09/2026, 14:19:56`), then a blue track button and a red delete button per row.
+- **Narrow table:** at 1440px the table scrolls sideways inside its card; the track and delete buttons stay pinned on the right. With no visitors it reads `No data found`.
+- **Below 900px:** the edit panel moves under the table; clicking a row scrolls down to it.
+- **Right panel:** titled `Create Visitor`, with the form labels right-aligned next to the fields.
+- **Look:** matches the UI kit Visitors screen (`ui_kits/admin/index.html#/users`): two white cards with 16px rounded corners and a soft shadow on a light grey page, the table in a rounded frame with a light slate header, round avatars with no stray dots beside them.
 - **If loading fails:** an error message `Failed to load visitors`.
 
 ### VIS-02 Search narrows the list (smoke)
@@ -169,7 +172,7 @@ Pre: on Visitors
 Expected:
 - **Dialog:**
   - the title is `Track Visit`, with the visitor's avatar and name;
-  - Sign In is preselected, its badge is green, and its text reads `Register arrival`;
+  - Sign In is preselected, its small round badge (not a full-width bar) is green, and its text reads `Register arrival`;
   - choosing Sign Out turns the badge red and changes the text to `Register departure` and the submit label to `Sign Out Visitor`;
   - the Reason placeholder changes with the action.
 - **Reason:** marked `Required`. The submit button (`Sign In Visitor` or `Sign Out Visitor`) stays disabled until the Reason has text other than spaces.
@@ -202,7 +205,7 @@ Pre: on Visitors
 2. Click Cancel.
 
 Expected:
-- **Confirm dialog:** titled `Confirm Delete`, reads `Delete visitor "<name> <surname>"?`, with Delete and Cancel.
+- **Confirm dialog:** titled `Confirm Delete`, reads `Delete visitor "<name> <surname>"?`, with a red Delete button and Cancel.
 - **After Cancel:** nothing is deleted.
 
 ### VIS-19 Delete a visitor
