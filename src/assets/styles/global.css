@@ -1,138 +1,134 @@
-/* ======================
-   🌐 PAGE
-====================== */
+/*
+ * Shared skin on top of Element Plus. Values come from the design tokens in ./tokens/
+ * (source of truth: Design System/tokens/); do not add literal colours here.
+ */
+
+/* Page wrapper: every CRUD view's root element (Dashboard and Login excepted). */
 .page {
-  padding: 20px;
-  background: #f6f8fc;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  animation: fadeUp 0.35s ease;
+  padding: var(--il-page-padding);
+  display: grid;
+  /* rows keep their content height; a grid taller than its content would stretch them */
+  align-content: start;
+  gap: var(--il-grid-gap);
+  background: var(--il-surface-page);
+  min-height: 100%;
+  animation: il-fade-up var(--il-dur-enter) var(--il-ease);
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ======================
-   💎 CARD (modern UI)
-====================== */
+/* Card */
 .card {
-  border-radius: 16px;
-  border: 1px solid #eef2f7;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-  transition: all 0.25s ease;
-  background: #fff;
+  border-radius: var(--il-radius-card-lg);
+  border: 1px solid var(--il-border-card);
+  box-shadow: var(--il-shadow-card);
+  transition: var(--il-transition-card);
+  background: var(--il-surface-card);
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
+/* Hover lift is opt-in: not for cards holding a table or a form being edited. */
+.card--lift:hover {
+  transform: var(--il-lift-card);
+  box-shadow: var(--il-shadow-card-hover);
 }
 
-/* ======================
-   🧠 HEADER
-====================== */
+/* Card header */
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 15px;
-  color: #0f172a;
+  font-size: var(--il-fs-card-header);
+  color: var(--il-text-slate);
 }
 
 .subtitle {
-  font-size: 12px;
-  color: #94a3b8;
+  font-size: var(--il-fs-meta);
+  color: var(--il-text-mute);
   margin-top: 2px;
 }
 
-/* ======================
-   🔍 FILTERS
-====================== */
+/* Filters */
 .filters {
   display: flex;
-  gap: 12px;
+  gap: var(--il-space-3);
   flex-wrap: wrap;
   align-items: center;
 }
 
 .filter-item {
-  width: 220px;
+  width: var(--il-filter-item-width);
 }
 
-/* inputs modern look */
+/*
+ * Inputs: input radius through the Element Plus variable, on the same selectors Element Plus sets it on.
+ * Same specificity as Element Plus, so this wins only because global.css is imported after
+ * element-plus/dist/index.css in src/main.js.
+ */
+.el-input,
+.el-autocomplete,
+.el-date-editor {
+  --el-input-border-radius: var(--il-radius-input);
+}
+
+/*
+ * The indigo rings replace Element Plus's inset border shadow. Element Plus sets that shadow on
+ * several state selectors with higher specificity and has no variable for an outer ring,
+ * so !important is still needed here.
+ */
 .el-input__wrapper {
-  border-radius: 10px !important;
-  transition: all 0.2s ease;
+  transition: all var(--il-dur-base) var(--il-ease);
   box-shadow: none !important;
 }
 
 .el-input__wrapper:hover {
-  box-shadow: 0 0 0 1px #c7d2fe !important;
+  box-shadow: var(--il-ring-input-hover) !important;
 }
 
 .el-input__wrapper.is-focus {
-  box-shadow: 0 0 0 2px #a5b4fc !important;
+  box-shadow: var(--il-ring-input-focus) !important;
 }
 
-/* ======================
-   📌 SECTION TITLE
-====================== */
+/* Section title above a table card */
 .section-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #0f172a;
+  font-size: var(--il-fs-section);
+  font-weight: var(--il-fw-semibold);
+  color: var(--il-text-slate);
   margin: 6px 0;
 }
 
-/* ======================
-   📊 TABLE MODERN
-====================== */
+/* Tables */
 .table-card {
-  padding: 4px;
+  padding: var(--il-space-1);
 }
 
 .modern-table {
-  border-radius: 12px;
+  border-radius: var(--il-radius-card);
   overflow: hidden;
 }
 
 .el-table th {
-  background: #f8fafc !important;
-  color: #475569;
-  font-weight: 600;
+  background: var(--il-surface-table-head) !important;
+  color: var(--il-text-table-head);
+  font-weight: var(--il-fw-semibold);
 }
 
 .el-table__row:hover td {
-  background: #f1f5f9 !important;
+  background: var(--il-surface-row-hover) !important;
 }
 
-/* ======================
-   🏷 STATUS TAGS
-====================== */
+/* Status tags */
 .status-tag {
-  border-radius: 8px;
+  border-radius: var(--il-radius-tag);
   padding: 4px 10px;
 }
 
-/* soft row highlights */
+/* Whole-row status washes in reports */
 .signed-in-row {
-  background: #ecfdf5 !important;
+  background: var(--il-row-signed-in) !important;
 }
 
 .signed-out-row {
-  background: #fffbeb !important;
+  background: var(--il-row-signed-out) !important;
 }
 
 .not-signed-row {
-  background: #f8fafc !important;
+  background: var(--il-row-not-signed) !important;
 }
