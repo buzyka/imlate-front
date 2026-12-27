@@ -3,22 +3,31 @@
     <!-- FILTER CARD -->
     <el-card class="card" shadow="never">
       <template #header>
-        <PageHeader title="Reports" subtitle="Filter and analyze visitor activity." size="page" />
+        <PageHeader
+          title="Reports"
+          subtitle="Switch report type, then filter and export visitor activity."
+          size="page"
+        />
       </template>
 
-      <!-- FILTERS: skeleton shaped like the filter row on first load -->
+      <el-tabs v-model="report" class="report-tabs">
+        <el-tab-pane label="Fire List" name="fire" />
+        <el-tab-pane v-if="SHOW_ATTENDANCE" label="Attendance Report" name="attendance" />
+      </el-tabs>
+
+      <!-- FILTERS: they edit the draft; nothing is requested until Apply filters -->
       <div v-if="isFirstLoad" class="filter-skeleton" aria-hidden="true">
         <el-skeleton animated>
           <template #template>
             <div class="skeleton-row">
-              <el-skeleton-item v-for="i in 4" :key="i" variant="rect" class="skeleton-filter" />
+              <el-skeleton-item v-for="i in 5" :key="i" variant="rect" class="skeleton-filter" />
             </div>
           </template>
         </el-skeleton>
       </div>
       <FilterBar v-else>
         <FilterItem>
-          <el-select v-model="isStudentFilter" placeholder="Visitor type" aria-label="Visitor type" clearable>
+          <el-select v-model="draft.type" placeholder="All visitors" aria-label="Visitor type" clearable>
             <el-option label="All visitors" :value="null" />
             <el-option label="Students" :value="true" />
             <el-option label="Teachers" :value="false" />
@@ -26,7 +35,7 @@
         </FilterItem>
 
         <FilterItem>
-          <el-select v-model="statusFilter" placeholder="Status" aria-label="Status" clearable>
+          <el-select v-model="draft.status" placeholder="Status" aria-label="Status" clearable>
             <el-option label="Signed in" value="signed_in" />
             <el-option label="Signed out" value="signed_out" />
             <el-option label="Not signed" value="not_signed" />
@@ -35,7 +44,7 @@
 
         <FilterItem>
           <el-select
-            v-model="gradeFilter"
+            v-model="draft.grades"
             multiple
             :disabled="isGradeDisabled"
             placeholder="Select grade(s)"
@@ -47,7 +56,7 @@
 
         <FilterItem>
           <el-select
-            v-model="formGroupFilter"
+            v-model="draft.formGroups"
             multiple
             clearable
             :disabled="isFormGroupDisabled"
@@ -58,14 +67,43 @@
           </el-select>
         </FilterItem>
 
-        <el-tag v-if="gradeFilter.length === 1" type="success">Single grade mode</el-tag>
-        <el-tag v-else-if="gradeFilter.length > 1" type="warning">Multi grade mode</el-tag>
+        <FilterItem v-if="report === 'fire'">
+          <el-input
+            v-model="draft.surname"
+            placeholder="Last name"
+            aria-label="Last name"
+            :prefix-icon="Search"
+            :maxlength="SURNAME_MAX_LENGTH"
+            clearable
+            @keyup.enter="onApply"
+          />
+        </FilterItem>
+
+        <el-tag v-if="draft.grades.length === 1" type="success">Single grade mode</el-tag>
+        <el-tag v-else-if="draft.grades.length > 1" type="warning">Multi grade mode</el-tag>
 
         <span v-if="filterHint" class="filter-hint">{{ filterHint }}</span>
       </FilterBar>
+
+      <!-- APPLIED ROW: chips describe what the server filters on, never the draft -->
+      <div class="applied-row">
+        <span class="applied-label">Applied</span>
+        <span v-if="!chips.length" class="applied-empty">No filters applied. Showing all visitors.</span>
+        <FilterChip
+          v-for="chip in chips"
+          :key="chip.key"
+          :label="chip.label"
+          :value="chip.value"
+          @remove="onRemove(chip.key)"
+        />
+        <span class="applied-spacer" />
+        <span v-if="isDirty" class="applied-dirty">Unapplied changes</span>
+        <el-button size="small" @click="onReset">Reset</el-button>
+        <el-button size="small" type="primary" :disabled="!isDirty" @click="onApply">Apply filters</el-button>
+      </div>
     </el-card>
 
-    <!-- KPI ROW -->
+    <!-- KPI ROW: totals for the whole report, not the page -->
     <div class="kpi-row">
       <template v-if="isFirstLoad">
         <el-skeleton v-for="i in 3" :key="i" animated class="kpi-skeleton" aria-hidden="true">
@@ -77,13 +115,13 @@
         </el-skeleton>
       </template>
       <template v-else>
-        <KpiStat label="Signed in" :value="signedIn" type="success" hint="Currently in the building" />
-        <KpiStat label="Signed out" :value="signedOut" type="warning" hint="Left today" />
-        <KpiStat label="Not signed" :value="notSigned" type="info" hint="No event recorded" />
+        <KpiStat label="Signed in" :value="statusCounts.signed_in" type="success" hint="Currently in the building" />
+        <KpiStat label="Signed out" :value="statusCounts.signed_out" type="warning" hint="Left today" />
+        <KpiStat label="Not signed" :value="statusCounts.not_signed" type="info" hint="No event recorded" />
       </template>
     </div>
 
-    <SectionTitle>Fire report</SectionTitle>
+    <SectionTitle>Fire list</SectionTitle>
 
     <!-- TABLE CARD -->
     <el-card class="card table-card" shadow="never">
@@ -100,30 +138,41 @@
           </div>
         </template>
       </el-skeleton>
+      <!-- rows come sorted by the server: people in the building first unless a header sort is chosen -->
       <el-table
         v-else
         v-loading="loading"
-        :data="sortedVisits"
+        :data="visits"
         :row-class-name="rowClassName"
         border
         highlight-current-row
         class="modern-table"
         element-loading-text="Loading..."
+        @sort-change="onSortChange"
       >
         <el-table-column label="#" width="70" align="center" fixed>
           <template #default="scope">
             {{ (page - 1) * limit + scope.$index + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="name" label="Name" sortable />
-        <el-table-column prop="surname" label="Surname" sortable />
-        <el-table-column prop="form_group" label="Form group" width="130" sortable>
+        <el-table-column prop="name" label="Name" sortable="custom" />
+        <el-table-column prop="surname" label="Surname" sortable="custom" />
+        <el-table-column prop="form_group" label="Form group" width="130" sortable="custom">
           <template #default="scope">
             {{ formatFormGroup(scope.row.form_group) }}
           </template>
         </el-table-column>
-        <el-table-column prop="visit_date" label="Last activity" width="180" sortable />
-        <el-table-column prop="is_student" label="Student" width="120" sortable />
+        <!-- not sortable: the backend has no sort by last scan time or student flag yet -->
+        <el-table-column label="Last activity" width="170">
+          <template #default="scope">
+            {{ formatLastActivity(scope.row) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="Student" width="96">
+          <template #default="scope">
+            {{ scope.row.is_student ? 'Yes' : 'No' }}
+          </template>
+        </el-table-column>
 
         <el-table-column label="Status" width="140">
           <template #default="scope">
@@ -132,7 +181,11 @@
         </el-table-column>
 
         <template #empty>
-          <p class="table-empty">No data found</p>
+          <div class="table-empty">
+            <el-icon class="table-empty-icon"><Filter /></el-icon>
+            <span>No data found</span>
+            <span class="table-empty-hint">{{ emptyHint }}</span>
+          </div>
         </template>
       </el-table>
     </el-card>
@@ -151,45 +204,54 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { buildReportsRequestBody, getReportsDateRange } from '../features/reports-query.js'
+import { Filter, Search } from '@element-plus/icons-vue'
+import {
+  DEFAULT_REPORTS_ORDER,
+  buildReportsRequestBody,
+  formatLastActivity,
+  getReportsDateRange,
+} from '../features/reports-query.js'
 import { formatFormGroup, getFormGroupFilterOptions } from '../features/form-groups.js'
-import { getStatusKey, getStatusOrder, getStatusRowClass } from '../features/visit-status.js'
+import { getStatusRowClass } from '../features/visit-status.js'
+import { useReportFilters } from '../composables/useReportFilters.js'
 import api from '../services/api.js'
 import { loadFormGroups } from '../services/form-groups.js'
 import FilterBar from '../components/ui/FilterBar.vue'
+import FilterChip from '../components/ui/FilterChip.vue'
 import FilterItem from '../components/ui/FilterItem.vue'
 import KpiStat from '../components/ui/KpiStat.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import SectionTitle from '../components/ui/SectionTitle.vue'
 import StatusTag from '../components/ui/StatusTag.vue'
 
-// ===== STATE =====
-const visits = ref([])
-const isStudentFilter = ref(null) // true | false | null
-const statusFilter = ref(null) // 'signed_in' | 'signed_out' | 'not_signed' | null
+// The Attendance Report tab stays hidden until its matrix (task 16) ships.
+const SHOW_ATTENDANCE = false
+// the backend rejects a longer surname filter
+const SURNAME_MAX_LENGTH = 64
 
-const gradeFilter = ref([]) // multiple select
-const grades = Array.from({ length: 12 }, (_, i) =>
-  //list of Grades
-  ({
-    label: `Grade ${i + 1}`,
-    value: i + 1,
-  }),
-)
+const report = ref('fire')
 
-// ===== FORM GROUP =====
-// shared with the visitor form; cached for the session
-const formGroupFilter = ref([]) // multiple select
+const grades = Array.from({ length: 12 }, (_, i) => ({ label: `Grade ${i + 1}`, value: i + 1 }))
+
+// ===== FORM GROUPS =====
+// shared with the visitor form; cached for the session. Failures resolve to [], so the report still works.
 const formGroups = ref([])
-const formGroupOptions = computed(() => getFormGroupFilterOptions(formGroups.value, isStudentFilter.value))
+
+// ===== FILTERS: draft (controls) and applied (request, chips) =====
+const { draft, applied, isDirty, chips, apply, reset, remove, settle, rollback } = useReportFilters({
+  report,
+  formGroupsFor: (type) => getFormGroupFilterOptions(formGroups.value, type),
+})
+
+const formGroupOptions = computed(() => getFormGroupFilterOptions(formGroups.value, draft.value.type))
 
 // grade and form group are mutually exclusive: "6 A" already implies grade 6
-const isGradeDisabledByFormGroup = computed(() => formGroupFilter.value.length > 0)
-const isGradeDisabled = computed(() => isStudentFilter.value !== true || isGradeDisabledByFormGroup.value)
+const isGradeDisabledByFormGroup = computed(() => draft.value.formGroups.length > 0)
+const isGradeDisabled = computed(() => draft.value.type !== true || isGradeDisabledByFormGroup.value)
 // staff can have a form group too, so this one is not tied to the visitor type
-const isFormGroupDisabled = computed(() => gradeFilter.value.length > 0)
+const isFormGroupDisabled = computed(() => draft.value.grades.length > 0)
 
 // only one of the two can be blocked by the other at a time
 const filterHint = computed(() => {
@@ -198,15 +260,17 @@ const filterHint = computed(() => {
   return ''
 })
 
-// =====Server-side pagination
+// ===== DATA =====
+const visits = ref([])
+const statusCounts = ref({ signed_in: 0, signed_out: 0, not_signed: 0 })
 const page = ref(1)
 const limit = ref(20)
 const total = ref(0)
+const order = ref(DEFAULT_REPORTS_ORDER)
 const loading = ref(false)
 const isFirstLoad = ref(true)
 
-// ===== LOAD DATA FUNCTION =====
-
+// fed from the applied filters only: the draft never reaches the server
 const buildBody = () => {
   const { from, to } = getReportsDateRange()
 
@@ -215,125 +279,91 @@ const buildBody = () => {
     to,
     page: page.value,
     limit: limit.value,
-    isStudentFilter: isStudentFilter.value,
-    statusFilter: statusFilter.value,
-    gradeFilter: gradeFilter.value,
-    formGroupFilter: formGroupFilter.value,
+    isStudentFilter: applied.value.type,
+    statusFilter: applied.value.status,
+    gradeFilter: applied.value.grades,
+    formGroupFilter: applied.value.formGroups,
+    surnameFilter: applied.value.surname,
+    order: order.value,
   })
 }
 
+// Page, sort, Apply and chip clicks request at once; only the latest response may land.
+let latestRequest = 0
+// the page the rows on screen belong to
+let loadedPage = 1
+
 const loadVisits = async () => {
+  const request = ++latestRequest
   try {
     loading.value = true
 
     const response = await api.post('/reports/visits', buildBody())
+    if (request !== latestRequest) return
 
     visits.value = response.data.data
     total.value = response.data.total
+    statusCounts.value = { signed_in: 0, signed_out: 0, not_signed: 0, ...response.data.status_counts }
+    loadedPage = page.value
+    settle()
   } catch {
+    if (request !== latestRequest) return
+    // the rows on screen stay, so the pager, the numbering and the chips go back to match them
+    page.value = loadedPage
+    rollback()
     ElMessage.error('Failed to load the report')
   } finally {
-    loading.value = false
-    isFirstLoad.value = false
+    if (request === latestRequest) {
+      loading.value = false
+      isFirstLoad.value = false
+    }
   }
 }
 
-// failures resolve to [] so the report still works without the filter
-const loadFormGroupOptions = async () => {
-  formGroups.value = await loadFormGroups()
+const reloadFromFirstPage = () => {
+  page.value = 1
+  loadVisits()
 }
 
-//===== Pagination handler
+// ===== FILTER ACTIONS =====
+const onApply = () => {
+  if (!isDirty.value) return
+  apply()
+  reloadFromFirstPage()
+}
+
+const onReset = () => {
+  reset()
+  reloadFromFirstPage()
+}
+
+// removing a chip applies at once
+const onRemove = (key) => {
+  remove(key)
+  reloadFromFirstPage()
+}
+
+// ===== SORTING (server-side, so it covers every page) =====
+const SORT_DIRECTIONS = { ascending: 'asc', descending: 'desc' }
+
+const onSortChange = ({ prop, order: direction }) => {
+  order.value = direction ? { field: prop, direction: SORT_DIRECTIONS[direction] } : DEFAULT_REPORTS_ORDER
+  reloadFromFirstPage()
+}
 
 const handlePageChange = (newPage) => {
   page.value = newPage
   loadVisits()
 }
-//====== Grade =======
 
-watch(isStudentFilter, (val) => {
-  if (val === undefined) {
-    isStudentFilter.value = null
-    return
-  }
-
-  if (val !== true) {
-    gradeFilter.value = []
-  }
-
-  // a class of the other visitor type would only ever return an empty report
-  const available = new Set(formGroupOptions.value)
-  formGroupFilter.value = formGroupFilter.value.filter((formGroup) => available.has(formGroup))
-})
-
-watch(
-  () => formGroupFilter.value.length,
-  (length) => {
-    if (length > 0 && gradeFilter.value.length) {
-      gradeFilter.value = []
-    }
-  },
-)
-
-watch(
-  () => gradeFilter.value.length,
-  (length) => {
-    if (length > 0 && formGroupFilter.value.length) {
-      formGroupFilter.value = []
-    }
-  },
-)
-
-watch(statusFilter, (val) => {
-  if (val === undefined) {
-    statusFilter.value = null
-  }
-})
-
-// ===== WATCH FILTERS =====
-let timeout
-
-watch([isStudentFilter, statusFilter, () => gradeFilter.value.slice(), () => formGroupFilter.value.slice()], () => {
-  clearTimeout(timeout)
-  timeout = setTimeout(() => {
-    page.value = 1
-    loadVisits()
-  }, 300)
-})
-
-// ===== ON MOUNT =====
-onMounted(() => {
+onMounted(async () => {
   loadVisits()
-  loadFormGroupOptions()
+  formGroups.value = await loadFormGroups()
 })
 
-// ===== COMPUTED: LAST VISIT PER USER =====
-const latestVisits = computed(() => {
-  const latestByUser = {}
-  visits.value.forEach((v) => {
-    const id = v.visitor_id
-    if (!latestByUser[id] || new Date(v.visit_date) > new Date(latestByUser[id].visit_date)) {
-      latestByUser[id] = v
-    }
-  })
-  return Object.values(latestByUser)
-})
-
-// ===== SORTED BY STATUS =====
-const sortByStatus = (a, b) => {
-  return getStatusOrder(a.sign_status) - getStatusOrder(b.sign_status)
-}
-
-const sortedVisits = computed(() => {
-  return [...latestVisits.value].sort(sortByStatus)
-})
-
-// ===== COUNTERS (KPI row) =====
-// counted by the status the tag shows, so an unknown value counts as not signed
-const countStatus = (key) => sortedVisits.value.filter((u) => getStatusKey(u.sign_status) === key).length
-const signedIn = computed(() => countStatus('signed_in'))
-const signedOut = computed(() => countStatus('signed_out'))
-const notSigned = computed(() => countStatus('not_signed'))
+const emptyHint = computed(() =>
+  chips.value.length ? 'Try widening the filters.' : 'No visitor activity in this period.',
+)
 
 // ===== ROW WASH (global .signed-in-row / .signed-out-row / .not-signed-row) =====
 const rowClassName = ({ row }) => getStatusRowClass(row.sign_status)
@@ -367,9 +397,69 @@ const tableSkeletonColumns = [50, 120, 120, 110, 160, 90, 120]
 }
 
 .table-empty {
-  margin: 0;
-  color: var(--el-text-color-regular);
+  display: grid;
+  justify-items: center;
+  gap: var(--il-space-2);
   padding: var(--il-space-6) 0;
+  line-height: normal;
+  color: var(--el-text-color-regular);
+}
+
+.table-empty-icon {
+  font-size: 22px; /* the UI kit's empty-state icon size */
+  color: var(--el-text-color-disabled);
+}
+
+.table-empty-hint {
+  font-size: var(--il-fs-meta);
+  color: var(--el-text-color-secondary);
+}
+
+/* The tab bar starts right under the header line, as in the UI kit */
+.report-tabs {
+  margin-top: calc(-1 * var(--el-card-padding));
+}
+
+.report-tabs :deep(.el-tabs__content) {
+  display: none;
+}
+
+/* Applied row: the card's footer after a hairline */
+.applied-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--il-space-2);
+  margin-top: var(--il-space-4);
+  padding-top: 14px; /* the UI kit's applied row */
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.applied-label {
+  margin-right: 2px;
+  font-size: var(--il-fs-meta);
+  font-weight: var(--il-fw-semibold);
+  letter-spacing: var(--il-tracking-label);
+  text-transform: uppercase;
+  color: var(--il-text-mute);
+}
+
+.applied-empty {
+  font-size: var(--il-fs-meta);
+  color: var(--el-text-color-placeholder);
+}
+
+.applied-spacer {
+  flex: 1;
+}
+
+.applied-dirty {
+  font-size: var(--il-fs-meta);
+  color: var(--el-color-warning);
+}
+
+.applied-row .el-button + .el-button {
+  margin-left: 0;
 }
 
 /* Skeletons, shaped like the content they stand for */

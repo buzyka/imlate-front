@@ -7,13 +7,17 @@ Components use tokens only (`var(--il-*)` / `var(--el-*)`) and Element Plus prop
 | Component | Use | Design system source |
 | --- | --- | --- |
 | `PageHeader.vue` | Card header inside `el-card` `#header`: `title`, `subtitle`, `#actions` slot | `components/navigation/PageHeader.*` |
-| `SectionTitle.vue` | Heading above a table card, e.g. "Fire report" | `components/navigation/PageHeader.*` (`SectionTitle`) |
+| `SectionTitle.vue` | Heading above a table card, e.g. "Fire list" | `components/navigation/PageHeader.*` (`SectionTitle`) |
 | `StatusTag.vue` | `status` (`signed_in` / `signed_out` / `not_signed`) as an `el-tag`; `soft` for the 8px tag shape (`status-tag--soft`) | `components/data/StatusTag.*` |
 | `KpiStat.vue` | Counter card: `label`, `value`, `type` (`''`, `primary`, `success`, `warning`, `info`, `danger`), `hint` | `components/data/KpiStat.*` |
 | `FilterBar.vue` + `FilterItem.vue` | Wrapping row of filters; each item is `--il-filter-item-width` wide | `components/patterns/FilterBar.*` |
+| `FilterChip.vue` | One applied filter: `label`, `value`, emits `remove`. Neutral info tint only | `components/patterns/FilterChip.*` |
+
+Composables in `src/composables/`:
+- `useReportFilters.js`: draft and applied report filters (`draft`, `applied`, `isDirty`, `chips`, `apply`, `reset`, `remove`).
 
 Related helpers in `src/features/`:
-- `visit-status.js`: `getStatusType`, `getStatusText`, `getStatusOrder`, the fixed status mapping (unknown values fall back to not signed).
+- `visit-status.js`: `getStatusType`, `getStatusText`, `getStatusRowClass`, the fixed status mapping (unknown values fall back to not signed).
 - `confirm.js`: `confirmDelete(message, { title })`, the delete confirmation. Resolves to `true` or `false`.
 
 Differences from the React references:

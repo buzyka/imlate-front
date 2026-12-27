@@ -13,7 +13,7 @@ Step-by-step checks for every feature of ImLate Administration. Use them:
 | [04-dashboard.md](04-dashboard.md) | Dashboard (home) |
 | [05-visitors.md](05-visitors.md) | Visitors: list, search, create, edit, image, RFID, manual track, delete |
 | [06-admin-users.md](06-admin-users.md) | Admin Users: list, search, create, edit, password, delete |
-| [07-reports.md](07-reports.md) | Reports: filters, Fire report, pagination |
+| [07-reports.md](07-reports.md) | Reports: filters with Apply and chips, Fire list, sorting, pagination |
 | [08-settings.md](08-settings.md) | Settings: theme assets, animation timings |
 | [09-profile.md](09-profile.md) | Profile: details, change own password |
 
@@ -68,6 +68,7 @@ Note the commit, the backend and the browser you ran on.
 - [ ] ADM-03 Create form validation
 - [ ] ADM-10 Delete asks for confirmation and cancel keeps the user
 - [ ] REP-01 Reports loads (table or empty state)
+- [ ] REP-03 Filters wait for Apply
 - [ ] REP-04 Grade and form group filters exclude each other
 - [ ] SET-01 Settings shows the four theme assets and timings
 - [ ] PROF-01 Profile shows the signed-in user

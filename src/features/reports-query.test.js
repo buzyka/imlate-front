@@ -1,18 +1,11 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
 
-import { buildReportsRequestBody, getReportsDateRange } from './reports-query.js'
+import { buildReportsRequestBody, formatLastActivity, getReportsDateRange } from './reports-query.js'
 
-test('returns today and tomorrow for a mid-month local date', () => {
-  assert.deepEqual(getReportsDateRange(new Date(2026, 3, 15, 10, 30, 0)), { from: '2026-04-15', to: '2026-04-16' })
-})
-
-test('rolls over to the next month when today is the last day of the month', () => {
-  assert.deepEqual(getReportsDateRange(new Date(2026, 0, 31, 23, 59, 59)), { from: '2026-01-31', to: '2026-02-01' })
-})
-
-test('rolls over to the next year when today is the last day of the year', () => {
-  assert.deepEqual(getReportsDateRange(new Date(2026, 11, 31, 8, 0, 0)), { from: '2026-12-31', to: '2027-01-01' })
+test('the range is today only: from and to are the same local day', () => {
+  assert.deepEqual(getReportsDateRange(new Date(2026, 3, 15, 10, 30, 0)), { from: '2026-04-15', to: '2026-04-15' })
+  assert.deepEqual(getReportsDateRange(new Date(2026, 11, 31, 23, 59, 59)), { from: '2026-12-31', to: '2026-12-31' })
 })
 
 test('carries the date range and pagination into the request body', () => {
@@ -199,4 +192,30 @@ test('tolerates missing filter lists', () => {
   })
 
   assert.deepEqual(body.filters, {})
+})
+
+test('sends the trimmed surname and leaves out a blank one', () => {
+  const base = { from: '2026-04-08', to: '2026-04-08', page: 1, limit: 20, gradeFilter: [], formGroupFilter: [] }
+
+  assert.equal(buildReportsRequestBody({ ...base, surnameFilter: '  love ' }).filters.surname, 'love')
+  assert.equal('surname' in buildReportsRequestBody({ ...base, surnameFilter: '   ' }).filters, false)
+  assert.equal('surname' in buildReportsRequestBody(base).filters, false)
+})
+
+test('orders by status priority unless another order is given', () => {
+  const base = { from: '2026-04-08', to: '2026-04-08', page: 1, limit: 20, gradeFilter: [], formGroupFilter: [] }
+
+  assert.deepEqual(buildReportsRequestBody(base).order, { field: 'sign_status', direction: 'asc' })
+  assert.deepEqual(buildReportsRequestBody({ ...base, order: { field: 'surname', direction: 'desc' } }).order, {
+    field: 'surname',
+    direction: 'desc',
+  })
+})
+
+test('last activity is the last scan time, or the day when there were no scans', () => {
+  const lastScan = new Date(2026, 11, 26, 12, 45).toISOString()
+
+  assert.equal(formatLastActivity({ visit_date: '2026-12-26', last_scan_at: lastScan }), '2026-12-26 12:45')
+  assert.equal(formatLastActivity({ visit_date: '2026-12-26', last_scan_at: null }), '2026-12-26')
+  assert.equal(formatLastActivity({ visit_date: '2026-12-26', last_scan_at: 'not a date' }), '2026-12-26')
 })

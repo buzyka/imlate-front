@@ -8,14 +8,24 @@ function formatReportsDate(date) {
   return `${year}-${month}-${day}`
 }
 
+// The Fire list covers today only. The backend's `to` is inclusive, so from and to are the same day:
+// one row per visitor, and status_counts cover exactly today.
 export function getReportsDateRange(now = new Date()) {
-  const tomorrow = new Date(now)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  const today = formatReportsDate(now)
+  return { from: today, to: today }
+}
 
-  return {
-    from: formatReportsDate(now),
-    to: formatReportsDate(tomorrow),
-  }
+// People in the building first, then signed out, then not signed (backend priority sort).
+export const DEFAULT_REPORTS_ORDER = { field: 'sign_status', direction: 'asc' }
+
+// Last activity: the last scan as YYYY-MM-DD HH:MM in the browser's timezone, or the day only when
+// the visitor has no scans. last_scan_at comes in UTC.
+export function formatLastActivity(row) {
+  if (!row.last_scan_at) return row.visit_date || ''
+  const date = new Date(row.last_scan_at)
+  if (Number.isNaN(date.getTime())) return row.visit_date || ''
+  const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+  return `${formatReportsDate(date)} ${time}`
 }
 
 function toList(value) {
@@ -37,6 +47,8 @@ export function buildReportsRequestBody({
   statusFilter,
   gradeFilter,
   formGroupFilter,
+  surnameFilter,
+  order = DEFAULT_REPORTS_ORDER,
 }) {
   const filters = {}
 
@@ -61,5 +73,10 @@ export function buildReportsRequestBody({
     filters.year_group = grades.map(Number)
   }
 
-  return { from, to, page, limit, filters }
+  const surname = typeof surnameFilter === 'string' ? surnameFilter.trim() : ''
+  if (surname) {
+    filters.surname = surname
+  }
+
+  return { from, to, page, limit, filters, order }
 }
