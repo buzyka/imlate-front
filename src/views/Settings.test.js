@@ -5,6 +5,12 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus, { ElMessage, ElMessageBox } from 'element-plus'
 import Settings from './Settings.vue'
 import { fetchTheme, resetThemeAsset, saveThemeSettings, uploadThemeAsset } from '../services/theme.js'
+import { fetchLateAfter } from '../services/attendance-settings.js'
+
+vi.mock('../services/attendance-settings.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  fetchLateAfter: vi.fn().mockResolvedValue('08:30'),
+}))
 
 vi.mock('../services/theme.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -121,4 +127,19 @@ test('Settings: a failed save shows the failure message', async () => {
   await flushPromises()
 
   assert.deepEqual(error.mock.calls[0], ['Failed to save animation timings'])
+})
+
+test('Settings: the Attendance tab loads the late arrival time when it is first opened', async () => {
+  const wrapper = await mountSettings()
+  assert.deepEqual(
+    wrapper.findAll('.el-tabs__item').map((tab) => tab.text()),
+    ['Theme', 'Attendance'],
+  )
+  assert.equal(fetchLateAfter.mock.calls.length, 0, 'nothing loads before the tab is opened')
+
+  await wrapper.findAll('.el-tabs__item').at(1).trigger('click')
+  await flushPromises()
+
+  assert.equal(fetchLateAfter.mock.calls.length, 1)
+  assert.match(wrapper.find('.late-card').text(), /Late arrival/)
 })

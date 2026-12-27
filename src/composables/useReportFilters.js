@@ -1,30 +1,34 @@
 import { computed, ref, watch } from 'vue'
 import { getStatusText } from '../features/visit-status.js'
+import { formatRange, getRangePreset } from '../features/attendance-query.js'
 
 // Draft and applied filters for the Reports workspace (Design System/guidelines/reports-workspace.md).
 // The controls edit `draft`; nothing is requested until `apply()`. Chips always describe `applied`.
 
-const defaults = () => ({ type: null, status: null, grades: [], formGroups: [], surname: '' })
-
 // Filters shared by every report survive a tab switch. A report-only filter is kept in memory
-// but neither shown as a chip nor compared on the other tab.
-const REPORT_ONLY = { surname: 'fire' }
+// but neither shown as a chip nor compared on the other tab. The attendance matrix has no status
+// filter on the backend; the Fire list covers today only, so it has no range.
+const REPORT_ONLY = { status: 'fire', range: 'attendance' }
 
 const isShown = (key, report) => !REPORT_ONLY[key] || REPORT_ONLY[key] === report
 
-const KEYS = ['type', 'status', 'grades', 'formGroups', 'surname']
+const KEYS = ['type', 'status', 'grades', 'formGroups', 'surname', 'range']
 
-const clone = (state) => ({ ...state, grades: [...state.grades], formGroups: [...state.formGroups] })
+const clone = (state) => ({
+  ...state,
+  grades: [...state.grades],
+  formGroups: [...state.formGroups],
+  range: { ...state.range },
+})
 
 // Comparable form of one filter value: order of a multi-select and padding of the name do not matter.
 const comparable = (key, value) => {
   if (key === 'grades') return [...value].sort((a, b) => a - b).join(',')
   if (key === 'formGroups') return [...value].sort().join(',')
   if (key === 'surname') return value.trim()
+  if (key === 'range') return formatRange(value)
   return value
 }
-
-const isEmpty = (key, value) => comparable(key, value) === comparable(key, defaults()[key])
 
 function chipFor(key, value) {
   switch (key) {
@@ -36,6 +40,8 @@ function chipFor(key, value) {
       return { label: value.length > 1 ? 'Grades' : 'Grade', value: [...value].sort((a, b) => a - b).join(', ') }
     case 'formGroups':
       return { label: value.length > 1 ? 'Form groups' : 'Form group', value: value.join(', ') }
+    case 'range':
+      return { label: 'Range', value: formatRange(value) }
     default:
       return { label: 'Last name', value: value.trim() }
   }
@@ -45,8 +51,13 @@ function chipFor(key, value) {
  * @param {object} options
  * @param {import('vue').Ref<string>} options.report active report tab ('fire' | 'attendance')
  * @param {(type: boolean | null) => string[]} options.formGroupsFor form groups available for a visitor type
+ * @param {() => { from: string, to: string }} [options.defaultRange] the attendance range after Reset (this week)
  */
-export function useReportFilters({ report, formGroupsFor }) {
+export function useReportFilters({ report, formGroupsFor, defaultRange = () => getRangePreset('week') }) {
+  const defaults = () => ({ type: null, status: null, grades: [], formGroups: [], surname: '', range: defaultRange() })
+  // the range is always applied on the attendance report, so it always has a chip there
+  const isEmpty = (key, value) => key !== 'range' && comparable(key, value) === comparable(key, defaults()[key])
+
   const draft = ref(defaults())
   const applied = ref(defaults())
   // the applied filters the screen last loaded successfully: a failed load goes back to them
@@ -76,8 +87,14 @@ export function useReportFilters({ report, formGroupsFor }) {
     }
   }
 
+  // Only the filters of this tab are committed: a pending edit of a filter the other tab owns
+  // (not shown here, not in Unapplied changes) waits for that tab.
   const apply = () => {
-    applied.value = normalize(draft.value)
+    const next = clone(applied.value)
+    for (const key of KEYS) {
+      if (isShown(key, report.value)) next[key] = draft.value[key]
+    }
+    applied.value = normalize(next)
   }
 
   const reset = () => {

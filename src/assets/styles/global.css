@@ -148,4 +148,13 @@ select {
   .print-report {
     display: block;
   }
+
+  /* the attendance matrix needs the width */
+  .print-report--landscape {
+    page: landscape;
+  }
+}
+
+@page landscape {
+  size: landscape;
 }

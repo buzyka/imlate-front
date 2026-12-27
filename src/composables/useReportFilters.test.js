@@ -5,9 +5,15 @@ import { useReportFilters } from './useReportFilters.js'
 
 const FORM_GROUPS = { true: ['6 A', '9 B'], false: ['Staff A'], null: ['6 A', '9 B', 'Staff A'] }
 
+const WEEK = { from: '2026-12-21', to: '2026-12-27' }
+
 function setup(tab = 'fire') {
   const report = ref(tab)
-  const filters = useReportFilters({ report, formGroupsFor: (type) => FORM_GROUPS[type] })
+  const filters = useReportFilters({
+    report,
+    formGroupsFor: (type) => FORM_GROUPS[type],
+    defaultRange: () => ({ ...WEEK }),
+  })
   return { report, ...filters }
 }
 
@@ -16,7 +22,7 @@ test('starts clean: nothing applied, no chips', () => {
 
   assert.equal(isDirty.value, false)
   assert.deepEqual(chips.value, [])
-  assert.deepEqual(applied.value, { type: null, status: null, grades: [], formGroups: [], surname: '' })
+  assert.deepEqual(applied.value, { type: null, status: null, grades: [], formGroups: [], surname: '', range: WEEK })
 })
 
 test('editing the draft makes it dirty; apply commits it and describes it with chips', async () => {
@@ -99,15 +105,36 @@ test('switching tabs keeps shared filters; a report-only filter is hidden on the
 
   report.value = 'attendance'
   assert.deepEqual(
-    chips.value.map((chip) => chip.key),
-    ['status'],
+    chips.value.map((chip) => [chip.key, chip.value]),
+    [
+      ['surname', 'love'],
+      ['range', '2026-12-21 to 2026-12-27'],
+    ],
+    'the status is Fire-list only; the range always has a chip on attendance',
   )
-  draft.value.surname = 'other'
-  assert.equal(isDirty.value, false, 'the last name is not part of the attendance report')
+  draft.value.status = 'signed_out'
+  assert.equal(isDirty.value, false, 'the status is not part of the attendance report')
 
   report.value = 'fire'
-  assert.equal(applied.value.surname, 'love')
+  assert.equal(applied.value.status, 'signed_in')
   assert.equal(isDirty.value, true)
+  assert.equal(
+    chips.value.some((chip) => chip.key === 'range'),
+    false,
+  )
+})
+
+test('the range: editing it is a change, removing its chip goes back to the default week', () => {
+  const { draft, applied, isDirty, chips, apply, remove } = setup('attendance')
+  draft.value.range = { from: '2026-12-01', to: '2026-12-31' }
+  assert.equal(isDirty.value, true)
+
+  apply()
+  assert.deepEqual(chips.value, [{ key: 'range', label: 'Range', value: '2026-12-01 to 2026-12-31' }])
+
+  remove('range')
+  assert.deepEqual(applied.value.range, WEEK)
+  assert.deepEqual(draft.value.range, WEEK)
 })
 
 test('only students have grades; a visitor type drops form groups of the other type', async () => {
@@ -188,4 +215,22 @@ test('rollback goes back to the filters last loaded; the draft keeps the edit', 
   assert.equal(applied.value.status, 'signed_in')
   assert.equal(draft.value.status, 'signed_out')
   assert.equal(isDirty.value, true)
+})
+
+test('apply commits only the filters of this tab; a pending edit of the other tab waits', () => {
+  const { report, draft, applied, apply } = setup()
+  draft.value.status = 'signed_out'
+
+  report.value = 'attendance'
+  draft.value.type = true
+  draft.value.range = { from: '2026-12-01', to: '2026-12-31' }
+  apply()
+  assert.equal(applied.value.status, null, 'the Fire list status was not applied from Attendance')
+  assert.equal(applied.value.type, true)
+
+  report.value = 'fire'
+  draft.value.surname = 'love'
+  apply()
+  assert.equal(applied.value.status, 'signed_out')
+  assert.deepEqual(applied.value.range, { from: '2026-12-01', to: '2026-12-31' })
 })

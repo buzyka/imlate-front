@@ -48,6 +48,12 @@ export function downloadBlob(blob, fileName) {
   setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
+// Posts the export body and saves the CSV the backend returns, named by its Content-Disposition.
+export async function downloadReportCsv(http, url, body, fallbackName) {
+  const response = await http.post(url, body, { responseType: 'blob' })
+  downloadBlob(response.data, fileNameFromDisposition(response.headers?.['content-disposition'], fallbackName))
+}
+
 // The largest page the backend serves (MaxReportsVisitsPageSize).
 export const MAX_REPORT_PAGE_SIZE = 1000
 

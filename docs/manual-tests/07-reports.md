@@ -1,6 +1,6 @@
 # Reports
 
-Route `/reports` (menu: Reports). A filter card with the report tabs, the filters and the Applied row, then three counters, then the **Fire list**: today's status per visitor, 20 rows per page, people in the building first. Filters apply only when you click `Apply filters`. Every visitor has a row from the start of the day, so the list is never empty while visitors exist.
+Route `/reports` (menu: Reports). A filter card with the report tabs, the filters and the Applied row, then three counters, then the report. The **Fire list** shows today's status per visitor, 20 rows per page, people in the building first. The **Attendance Report** (cases ATT-01 to ATT-10 below) shows a visitor × day matrix for a date range. Filters apply only when you click `Apply filters`. Every visitor has a row from the start of the day, so the list is never empty while visitors exist.
 
 ### REP-01 Reports loads (smoke)
 Data: read-only
@@ -11,8 +11,8 @@ Expected:
 - **First load:** skeleton placeholders shaped like the filter row, the three counters and the table. Later reloads (Apply, a page, a sort) keep the table and show a loading overlay on it.
 - **Filter card:**
   - titled `Reports` (large page title), with the subtitle `Switch report type, then filter and export visitor activity.`;
-  - one tab, `Fire List` (the Attendance Report tab comes later);
-  - five filters: `All visitors` (visitor type), `Status`, `Select grade(s)` (disabled), `All form groups` and `Last name` (with a search icon);
+  - two tabs, `Fire List` (selected) and `Attendance Report`;
+  - five filters: `All visitors` (visitor type), `Status`, `Select grade(s)` (disabled), `All form groups` and `Last name` (with a search icon). On the Attendance Report there is no `Status` filter, and a range row is added (ATT-02);
   - the Applied row below a thin line: `APPLIED`, then `No filters applied. Showing all visitors.`, then `Reset` and `Apply filters` (disabled).
 - **Counters:** three cards `SIGNED IN` (green number), `SIGNED OUT` (amber) and `NOT SIGNED` (grey), with the hints `Currently in the building`, `Left today` and `No event recorded`. Below 900px they stack.
 - **Fire list:**
@@ -171,8 +171,129 @@ Expected:
 ### REP-15 Console
 Data: read-only
 Pre: on Reports
-1. Use every filter, Apply, a chip remove, Reset, a sort, a page, the search, CSV and PDF.
+1. Use every filter, Apply, a chip remove, Reset, a sort, a page, the search, CSV and PDF, on both tabs.
 
 Expected:
 - No errors in the console.
 - Known warning: `ElOption` with a `null` value. Report it only if new warnings appear.
+
+## Attendance Report
+
+One row per visitor and one column per day of the applied range, 20 visitors per page. The cells hold the hours present (first to last scan) and the state of the day. School days are weekdays up to today; there is no holiday calendar. The late-arrival time comes from Settings → Attendance (SET-07).
+
+### ATT-01 Attendance Report loads (smoke)
+Data: read-only
+Pre: on Reports
+1. Click the `Attendance Report` tab.
+
+Expected:
+- **Filters:** `All visitors`, `Select grade(s)`, `All form groups` and `Last name`, without `Status`. Below them a row with `Day / Week / Month / Custom` (`Week` selected) and a date range field showing this week, Monday to Sunday.
+- **Applied row:** a chip `Range: <Monday> to <Sunday>` (with `to`, no dash), plus any filters applied on the Fire list except Status.
+- **Counters:** `AVG HOURS / DAY` (blue number, hint `N of M working days elapsed`), `LATE ARRIVALS` (amber, hint `After 09:00` or the saved time) and `ABSENCES` (grey, hint `Working days with no check-in`).
+- **Title:** `Attendance <from> to <to>`.
+- **Matrix card:** the toolbar (search, `N rows`, CSV, PDF), then a legend row (`Signed in`, `Completed`, `Late arrival` with `after 09:00`, `Absent`, `Weekend / not yet`), then the grid.
+- **Grid:** `#` and `Surname & First Name` frozen on the left (surname in bold), one column per day with the weekday above the day number (the month next to the first column and the 1st), `Total hrs` frozen on the right, and a `Present / day` footer.
+- **Below:** `N visitors × 7 days` and the pager.
+- **First load:** skeletons shaped like the counters and the grid.
+
+### ATT-02 Range presets and Custom
+Data: read-only
+Pre: on the Attendance Report
+1. Click `Month`, then `Day`.
+2. Pick another range in the date field.
+3. Click `Apply filters`.
+
+Expected:
+- **Step 1:** the date field changes to the whole month, then to today. `Unapplied changes` shows; the matrix does not reload yet.
+- **Step 2:** the segmented control switches to `Custom`.
+- **Step 3:** the matrix reloads on page 1 with one column per day of the new range, and the Range chip and title follow.
+- `Reset` goes back to this week and `Week`. Removing the Range chip does the same.
+
+### ATT-03 Cell states
+Data: read-only
+Pre: a range with past school days and scans
+1. Look at the cells and hover over them.
+
+Expected:
+- **Completed:** hours to one decimal (`7.4`) on a light grey cell. Tooltip `Lovelace, 08:41 to 16:07, 5.4 h without breaks`.
+- **Late arrival:** hours in bold amber on a pale amber cell. Tooltip ends with `(late arrival)`.
+- **Signed in, still inside (today only):** a green dot and `In` on a pale green cell (amber when they came late). Tooltip `..., signed in 09:12, still in the building`.
+- **A single scan on a past day:** the check-in time (`08:30`), never `In`. Tooltip `..., signed in 08:30, no sign-out recorded`.
+- **Hours but no sign-out (the last scan was a sign-in):** the hours, with the tooltip `..., signed in 09:30, no sign-out recorded`.
+- **Absent:** a grey `—` with no tint. Tooltip `..., no check-in recorded`.
+- **Weekends and days that have not occurred yet:** empty, on a recessed grey. Never `0`.
+- **Days before the visitor was added:** empty with no tint.
+- No row tints: only the cells carry state.
+
+### ATT-04 Totals and the legend row
+Data: read-only
+Pre: this week (some days still to come) or this month
+1. Look at the footer and the legend row.
+
+Expected:
+- **Total hrs:** each row's hours for the range.
+- **Present / day:** how many visitors of the whole report were present that day (the same on every page), `—` for weekends and days that have not occurred yet. While a search is typed, only the matching rows are counted. At the right, the hours of the rows shown.
+- **Counters:** cover every visitor of the report, not the page.
+- **Legend row:** `Totals cover N of M working days. The rest have not occurred yet.` while the range reaches into the future.
+
+### ATT-05 Range over 45 days
+Data: read-only
+Pre: on the Attendance Report
+1. Choose a custom range of three months and apply.
+
+Expected:
+- The grid shows the first 45 days, and the legend row says `Showing the first 45 days of the range` in amber. No error.
+- The title, the counters, the CSV and the PDF cover the same 45 days (`Attendance 2026-01-01 to 2026-02-14`); the Range chip keeps the range you chose.
+
+### ATT-06 Scroll and frozen columns
+Data: read-only
+Pre: `Month` applied, at 1440×900
+1. Scroll the grid to the right, then the page down.
+2. Hover over a row.
+
+Expected:
+- **Step 1:** only the grid scrolls sideways; the page does not get a horizontal scrollbar. `#`, the name and `Total hrs` stay in place, each frozen edge with a soft shadow.
+- **Step 2:** the whole row, including the frozen cells, gets the hover wash.
+
+### ATT-07 Sorting, search and pages
+Data: read-only
+Pre: more than 20 visitors in the report
+1. Click `Surname & First Name` three times.
+2. Type a name in `Search within results`.
+3. Click page 2.
+
+Expected:
+- **Step 1:** the header already shows an ascending arrow, because the default order is surname A to Z. The clicks give Z to A across all pages, then A to Z, then Z to A again. Each click goes back to page 1.
+- **Step 2:** the page narrows to the matching rows, `N of 20 rows on this page`; `#` keeps each row's place.
+- **Step 3:** the next 20 visitors; the counters stay the same.
+
+### ATT-08 Export CSV and PDF
+Data: read-only
+Pre: a filter applied on the Attendance Report
+1. Click `CSV`.
+2. Click `PDF`, then cancel the print dialog.
+
+Expected:
+- **CSV:** `attendance-report-<from>.csv` downloads with `Export started: CSV`. It holds every visitor (all pages) with the applied filters and sort, `#`, `Surname & First Name`, one column per school day and `Total hours`.
+- **PDF:** `Export started: PDF`, then the print dialog in landscape: the title `Attendance <from> to <to>`, the applied filters and the row count, and the matrix of every visitor with the cell values as text.
+- With a search typed, the CSV message adds `The search is not part of the export.`
+- With no visitors in the report, both say `No rows to export` and nothing downloads or prints.
+
+### ATT-09 Switching tabs
+Data: read-only
+Pre: `Visitor type` = Students applied on the Attendance Report
+1. Switch to `Fire List`.
+2. Switch back.
+
+Expected:
+- **Step 1:** the Fire list reloads on page 1 with only students, in the default order (a header sort chosen before is cleared). The Range chip is not shown; a Status applied earlier shows again.
+- A filter edited on one tab and not applied waits for that tab: `Apply filters` on the other tab does not apply it.
+- **Step 2:** the matrix reloads with the same range.
+
+### ATT-10 Report fails to load
+Data: read-only
+Pre: on the Attendance Report
+1. Block the `reports/attendance` request in DevTools, then apply a filter.
+
+Expected:
+- An error message `Failed to load the report`. The loading overlay goes away. The matrix, the pager and the chips stay as they were; the filter that failed shows as `Unapplied changes`.

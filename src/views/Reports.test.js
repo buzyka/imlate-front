@@ -6,7 +6,7 @@ import ElementPlus, { ElMessage } from 'element-plus'
 import Reports from './Reports.vue'
 import api from '../services/api.js'
 
-vi.mock('../services/api.js', () => ({ default: { post: vi.fn() } }))
+vi.mock('../services/api.js', () => ({ default: { post: vi.fn(), get: vi.fn() } }))
 vi.mock('../services/form-groups.js', () => ({ loadFormGroups: vi.fn().mockResolvedValue([]) }))
 
 const visit = (id, status, lastScanAt = null) => ({
@@ -33,6 +33,7 @@ const mounted = []
 
 beforeEach(() => {
   api.post.mockResolvedValue(response())
+  api.get.mockResolvedValue({ data: { late_after: '09:00' } })
 })
 
 afterEach(() => {
@@ -253,13 +254,114 @@ test('Reports: only the latest response lands when requests overlap', async () =
   assert.doesNotMatch(wrapper.find('.el-table__body').text(), /Name 20/)
 })
 
-test('Reports: only the Fire List tab is shown until the attendance report ships', async () => {
-  const wrapper = await mountReports()
+const attendanceResponse = {
+  data: { data: [], total: 0, summary: { avg_hours_per_day: 0, late_arrivals: 0, absences: 0 } },
+}
+const openAttendance = async (wrapper) => {
+  api.post.mockImplementation(async (url) => (url === '/reports/attendance' ? attendanceResponse : response()))
+  await wrapper.findAll('.el-tabs__item').at(1).trigger('click')
+  await flushPromises()
+}
+const lastCall = (url) => api.post.mock.calls.filter(([called]) => called === url).at(-1)
+const filterLabels = (wrapper) => wrapper.findAll('.filter-bar [aria-label]').map((el) => el.attributes('aria-label'))
 
+test('Reports: the Attendance tab requests this week, without the status filter', async () => {
+  const wrapper = await mountReports()
   assert.deepEqual(
     wrapper.findAll('.el-tabs__item').map((tab) => tab.text()),
-    ['Fire List'],
+    ['Fire List', 'Attendance Report'],
   )
+  wrapper.vm.draft.status = 'signed_in'
+  wrapper.vm.draft.surname = 'love'
+  await flushPromises()
+  await button(wrapper, 'Apply filters').trigger('click')
+  await flushPromises()
+
+  await openAttendance(wrapper)
+
+  const [, body] = lastCall('/reports/attendance')
+  assert.deepEqual(body.filters, { surname: 'love' }, 'Last name applies to both reports; Status does not')
+  assert.equal(body.from, wrapper.vm.applied.range.from)
+  assert.ok(wrapper.find('.range-row').exists())
+  assert.equal(filterLabels(wrapper).includes('Status'), false)
+  assert.ok(filterLabels(wrapper).includes('Last name'))
+  assert.deepEqual(
+    wrapper.findAll('.filter-chip').map((chip) => chip.find('.filter-chip-label').text()),
+    ['Last name:', 'Range:'],
+  )
+})
+
+test('Reports: a range preset fills the picker; editing the picker switches to Custom', async () => {
+  const wrapper = await mountReports()
+  await openAttendance(wrapper)
+
+  assert.equal(wrapper.vm.rangePreset, 'week')
+  wrapper.vm.rangePreset = 'month'
+  await flushPromises()
+  const month = wrapper.vm.draft.range
+  assert.equal(month.from.slice(8), '01')
+  assert.equal(wrapper.vm.isDirty, true)
+
+  wrapper.vm.draftRange = ['2026-11-03', '2026-11-12']
+  await flushPromises()
+  assert.equal(wrapper.vm.rangePreset, 'custom')
+
+  await button(wrapper, 'Apply filters').trigger('click')
+  await flushPromises()
+  const [, body] = lastCall('/reports/attendance')
+  assert.deepEqual([body.from, body.to, body.page], ['2026-11-03', '2026-11-12', 1])
+
+  await button(wrapper, 'Reset').trigger('click')
+  await flushPromises()
+  assert.equal(wrapper.vm.rangePreset, 'week')
+})
+
+test('Reports: back on the Fire list, the header sort is gone and so is its order', async () => {
+  const wrapper = await mountReports()
+  wrapper.findComponent({ name: 'ElTable' }).vm.$emit('sort-change', { prop: 'surname', order: 'descending' })
+  await flushPromises()
+
+  await openAttendance(wrapper)
+  await wrapper.findAll('.el-tabs__item').at(0).trigger('click')
+  await flushPromises()
+
+  assert.deepEqual(lastCall('/reports/visits')[1].order, { field: 'sign_status', direction: 'asc' })
+})
+
+test('Reports: a failed attendance load keeps the chips on what the matrix shows', async () => {
+  const error = vi.spyOn(ElMessage, 'error').mockImplementation(() => {})
+  const wrapper = await mountReports()
+  await openAttendance(wrapper)
+  api.post.mockRejectedValue(new Error('offline'))
+
+  wrapper.vm.draft.type = true
+  await flushPromises()
+  await button(wrapper, 'Apply filters').trigger('click')
+  await flushPromises()
+
+  assert.deepEqual(
+    wrapper.findAll('.filter-chip').map((chip) => chip.find('.filter-chip-label').text()),
+    ['Range:'],
+  )
+  assert.match(wrapper.find('.applied-row').text(), /Unapplied changes/)
+  error.mockRestore()
+})
+
+test('Reports: back on the Fire list, the report reloads from page 1 with the applied filters', async () => {
+  const wrapper = await mountReports()
+  await openAttendance(wrapper)
+  wrapper.vm.draft.type = true
+  await flushPromises()
+  await button(wrapper, 'Apply filters').trigger('click')
+  await flushPromises()
+
+  await wrapper.findAll('.el-tabs__item').at(0).trigger('click')
+  await flushPromises()
+
+  const [, body] = lastCall('/reports/visits')
+  assert.deepEqual(body.filters, { is_student: true })
+  assert.equal(body.page, 1)
+  assert.ok(wrapper.find('.el-table').exists())
 })
 
 const toolbarButton = (wrapper, text) => wrapper.findAll('.table-toolbar button').find((b) => b.text() === text)

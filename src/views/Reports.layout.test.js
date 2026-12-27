@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs'
 const reportsViewSource = readFileSync(new URL('./Reports.vue', import.meta.url), 'utf8')
 
 test('reports keeps pagination inside the page container', () => {
-  assert.match(
-    reportsViewSource,
-    // the print-only report is teleported to <body>, so it may follow the pager
-    /<div class="page">[\s\S]*<div class="reports-pagination">[\s\S]*<\/div>\s*(<!--[^>]*-->\s*<Teleport[\s\S]*<\/Teleport>\s*)?<\/div>\s*<\/template>/,
+  const template = reportsViewSource.match(
+    /^<template>\n {2}<div class="page reports-page">[\s\S]*?\n {2}<\/div>\n<\/template>/,
   )
+  assert.ok(template, 'the whole template sits in one .page container')
+  assert.match(template[0], /<div class="reports-pagination">/)
 })
 
 test('reports requests the report over POST, not the deprecated GET', () => {
@@ -29,12 +29,12 @@ test('form group filter sits after the grade filter, then the last name', () => 
   assert.match(filters, /placeholder="All form groups"/)
 })
 
-test('the applied row sits in the filter card, and the Attendance tab stays hidden until task 16', () => {
+test('the applied row and the range row sit in the filter card, with both report tabs', () => {
   const filterCard = reportsViewSource.match(/<!-- FILTER CARD -->[\s\S]*?<\/el-card>/)[0]
   assert.match(filterCard, /<el-tabs v-model="report"/)
   assert.match(filterCard, /<div class="applied-row">/)
-  assert.match(reportsViewSource, /const SHOW_ATTENDANCE = false/)
-  assert.match(filterCard, /<el-tab-pane v-if="SHOW_ATTENDANCE" label="Attendance Report"/)
+  assert.match(filterCard, /<div v-if="report === 'attendance'" class="range-row">/)
+  assert.match(filterCard, /<el-tab-pane label="Attendance Report" name="attendance" \/>/)
 })
 
 test('results table shows a form group column after surname, sorted by the server', () => {

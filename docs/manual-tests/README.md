@@ -69,6 +69,7 @@ Note the commit, the backend and the browser you ran on.
 - [ ] ADM-10 Delete asks for confirmation and cancel keeps the user
 - [ ] REP-01 Reports loads (table or empty state)
 - [ ] REP-03 Filters wait for Apply
+- [ ] ATT-01 Attendance Report shows the week matrix
 - [ ] REP-04 Grade and form group filters exclude each other
 - [ ] SET-01 Settings shows the four theme assets and timings
 - [ ] PROF-01 Profile shows the signed-in user
