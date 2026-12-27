@@ -123,71 +123,81 @@
 
     <SectionTitle>Fire list</SectionTitle>
 
-    <!-- TABLE CARD -->
+    <!-- TABLE CARD: toolbar on top, the table 4px inside the card border -->
     <el-card class="card table-card" shadow="never">
-      <!-- skeleton shaped like the table on first load; refetches keep the table under a loading overlay -->
-      <el-skeleton v-if="isFirstLoad" animated class="table-skeleton" aria-hidden="true">
-        <template #template>
-          <div v-for="i in 8" :key="i" class="skeleton-row">
-            <el-skeleton-item
-              v-for="(width, col) in tableSkeletonColumns"
-              :key="col"
-              variant="text"
-              :style="{ width: `${width}px` }"
-            />
-          </div>
-        </template>
-      </el-skeleton>
-      <!-- rows come sorted by the server: people in the building first unless a header sort is chosen -->
-      <el-table
-        v-else
-        v-loading="loading"
-        :data="visits"
-        :row-class-name="rowClassName"
-        border
-        highlight-current-row
-        class="modern-table"
-        element-loading-text="Loading..."
-        @sort-change="onSortChange"
-      >
-        <el-table-column label="#" width="70" align="center" fixed>
-          <template #default="scope">
-            {{ (page - 1) * limit + scope.$index + 1 }}
+      <TableToolbar
+        v-model="query"
+        :count="countText"
+        :csv-loading="csvExporting"
+        :pdf-loading="pdfExporting"
+        @export-csv="onExportCsv"
+        @export-pdf="onExportPdf"
+      />
+      <div class="table-wrap">
+        <!-- skeleton shaped like the table on first load; refetches keep the table under a loading overlay -->
+        <el-skeleton v-if="isFirstLoad" animated class="table-skeleton" aria-hidden="true">
+          <template #template>
+            <div v-for="i in 8" :key="i" class="skeleton-row">
+              <el-skeleton-item
+                v-for="(width, col) in tableSkeletonColumns"
+                :key="col"
+                variant="text"
+                :style="{ width: `${width}px` }"
+              />
+            </div>
           </template>
-        </el-table-column>
-        <el-table-column prop="name" label="Name" sortable="custom" />
-        <el-table-column prop="surname" label="Surname" sortable="custom" />
-        <el-table-column prop="form_group" label="Form group" width="130" sortable="custom">
-          <template #default="scope">
-            {{ formatFormGroup(scope.row.form_group) }}
-          </template>
-        </el-table-column>
-        <!-- not sortable: the backend has no sort by last scan time or student flag yet -->
-        <el-table-column label="Last activity" width="170">
-          <template #default="scope">
-            {{ formatLastActivity(scope.row) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="Student" width="96">
-          <template #default="scope">
-            {{ scope.row.is_student ? 'Yes' : 'No' }}
-          </template>
-        </el-table-column>
+        </el-skeleton>
+        <!-- rows come sorted by the server: people in the building first unless a header sort is chosen -->
+        <el-table
+          v-else
+          v-loading="loading"
+          :data="shownVisits"
+          :row-class-name="rowClassName"
+          border
+          highlight-current-row
+          class="modern-table"
+          element-loading-text="Loading..."
+          @sort-change="onSortChange"
+        >
+          <el-table-column label="#" width="70" align="center" fixed>
+            <template #default="scope">
+              {{ rowNumber(scope.row) }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="name" label="Name" sortable="custom" />
+          <el-table-column prop="surname" label="Surname" sortable="custom" />
+          <el-table-column prop="form_group" label="Form group" width="130" sortable="custom">
+            <template #default="scope">
+              {{ formatFormGroup(scope.row.form_group) }}
+            </template>
+          </el-table-column>
+          <!-- not sortable: the backend has no sort by last scan time or student flag yet -->
+          <el-table-column label="Last activity" width="170">
+            <template #default="scope">
+              {{ formatLastActivity(scope.row) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="Student" width="96">
+            <template #default="scope">
+              {{ scope.row.is_student ? 'Yes' : 'No' }}
+            </template>
+          </el-table-column>
 
-        <el-table-column label="Status" width="140">
-          <template #default="scope">
-            <StatusTag :status="scope.row.sign_status" soft />
-          </template>
-        </el-table-column>
+          <el-table-column label="Status" width="140">
+            <template #default="scope">
+              <StatusTag :status="scope.row.sign_status" soft />
+            </template>
+          </el-table-column>
 
-        <template #empty>
-          <div class="table-empty">
-            <el-icon class="table-empty-icon"><Filter /></el-icon>
-            <span>No data found</span>
-            <span class="table-empty-hint">{{ emptyHint }}</span>
-          </div>
-        </template>
-      </el-table>
+          <template #empty>
+            <div class="table-empty">
+              <el-icon class="table-empty-icon"><Filter /></el-icon>
+              <span>No data found</span>
+              <span class="table-empty-hint">{{ emptyHint }}</span>
+            </div>
+          </template>
+        </el-table>
+      </div>
     </el-card>
 
     <div class="reports-pagination">
@@ -200,11 +210,43 @@
         @current-change="handlePageChange"
       />
     </div>
+
+    <!-- PDF: every row of the report, printed on its own (global .print-report rules hide the app) -->
+    <Teleport to="body">
+      <section v-if="printReport" class="print-report">
+        <h1 class="print-title">Fire list</h1>
+        <p class="print-meta">{{ printReport.meta }}</p>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Surname</th>
+              <th>Form group</th>
+              <th>Last activity</th>
+              <th>Student</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, index) in printReport.rows" :key="row.visitor_id ?? index">
+              <td>{{ index + 1 }}</td>
+              <td>{{ row.name }}</td>
+              <td>{{ row.surname }}</td>
+              <td>{{ formatFormGroup(row.form_group) }}</td>
+              <td>{{ formatLastActivity(row) }}</td>
+              <td>{{ row.is_student ? 'Yes' : 'No' }}</td>
+              <td>{{ getStatusText(row.sign_status) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Filter, Search } from '@element-plus/icons-vue'
 import {
@@ -214,7 +256,15 @@ import {
   getReportsDateRange,
 } from '../features/reports-query.js'
 import { formatFormGroup, getFormGroupFilterOptions } from '../features/form-groups.js'
-import { getStatusRowClass } from '../features/visit-status.js'
+import { getStatusRowClass, getStatusText } from '../features/visit-status.js'
+import {
+  downloadBlob,
+  fetchAllRows,
+  fileNameFromDisposition,
+  rowCount,
+  searchRows,
+  toExportBody,
+} from '../features/reports-export.js'
 import { useReportFilters } from '../composables/useReportFilters.js'
 import api from '../services/api.js'
 import { loadFormGroups } from '../services/form-groups.js'
@@ -225,6 +275,7 @@ import KpiStat from '../components/ui/KpiStat.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import SectionTitle from '../components/ui/SectionTitle.vue'
 import StatusTag from '../components/ui/StatusTag.vue'
+import TableToolbar from '../components/ui/TableToolbar.vue'
 
 // The Attendance Report tab stays hidden until its matrix (task 16) ships.
 const SHOW_ATTENDANCE = false
@@ -325,6 +376,11 @@ const reloadFromFirstPage = () => {
   loadVisits()
 }
 
+// ===== SEARCH WITHIN RESULTS: narrows the rows on this page only, never sent to the server =====
+const query = ref('')
+const isSearching = computed(() => query.value.trim() !== '')
+const shownVisits = computed(() => searchRows(visits.value, query.value))
+
 // ===== FILTER ACTIONS =====
 const onApply = () => {
   if (!isDirty.value) return
@@ -334,6 +390,7 @@ const onApply = () => {
 
 const onReset = () => {
   reset()
+  query.value = ''
   reloadFromFirstPage()
 }
 
@@ -356,14 +413,92 @@ const handlePageChange = (newPage) => {
   loadVisits()
 }
 
+onBeforeUnmount(() => window.removeEventListener('afterprint', clearPrintReport))
+
 onMounted(async () => {
   loadVisits()
   formGroups.value = await loadFormGroups()
 })
 
-const emptyHint = computed(() =>
-  chips.value.length ? 'Try widening the filters.' : 'No visitor activity in this period.',
-)
+// no count until the first page arrives (the toolbar stays, so the card does not jump)
+const countText = computed(() => {
+  if (isFirstLoad.value) return ''
+  return isSearching.value
+    ? `${shownVisits.value.length} of ${rowCount(visits.value.length)} on this page`
+    : rowCount(total.value)
+})
+
+// the # column keeps the row's place in the report while the search hides others
+const rowNumber = (row) => (page.value - 1) * limit.value + visits.value.indexOf(row) + 1
+
+const emptyHint = computed(() => {
+  if (isSearching.value)
+    return chips.value.length ? 'Try widening the filters or clearing the search.' : 'Try clearing the search.'
+  return chips.value.length ? 'Try widening the filters.' : 'No visitor activity in this period.'
+})
+
+// ===== EXPORT: both cover the whole report with the applied filters and sort =====
+const csvExporting = ref(false)
+const pdfExporting = ref(false)
+
+// The backend builds the CSV; the search is not part of it.
+const onExportCsv = async () => {
+  if (csvExporting.value) return
+  // as for the PDF: an empty report is not worth a header-only file
+  if (!total.value) {
+    ElMessage.info('No rows to export')
+    return
+  }
+  csvExporting.value = true
+  try {
+    const body = toExportBody(buildBody())
+    const response = await api.post('/reports/visits/export', body, { responseType: 'blob' })
+    const fileName = fileNameFromDisposition(response.headers?.['content-disposition'], `fire-report-${body.from}.csv`)
+    downloadBlob(response.data, fileName)
+    ElMessage.success(
+      isSearching.value ? 'Export started: CSV. The search is not part of the export.' : 'Export started: CSV',
+    )
+  } catch {
+    ElMessage.error('Failed to export report')
+  } finally {
+    csvExporting.value = false
+  }
+}
+
+// PDF: load every page, render the print-only table, and open the browser's print dialog.
+// The table goes on afterprint: print() does not block the same way in every browser.
+const printReport = ref(null)
+const clearPrintReport = () => {
+  printReport.value = null
+}
+
+const onExportPdf = async () => {
+  if (pdfExporting.value) return
+  pdfExporting.value = true
+  try {
+    const body = buildBody()
+    const rows = await fetchAllRows(async (pageNumber, pageSize) => {
+      const response = await api.post('/reports/visits', { ...body, page: pageNumber, limit: pageSize })
+      return response.data
+    })
+    if (!rows.length) {
+      ElMessage.info('No rows to export')
+      return
+    }
+
+    const filters = chips.value.map((chip) => `${chip.label}: ${chip.value}`).join(', ') || 'All visitors'
+    printReport.value = { rows, meta: `${body.from} · ${filters} · ${rowCount(rows.length)}` }
+    ElMessage.success('Export started: PDF')
+    window.addEventListener('afterprint', clearPrintReport, { once: true })
+    await nextTick()
+    window.print()
+  } catch {
+    clearPrintReport()
+    ElMessage.error('Failed to export report')
+  } finally {
+    pdfExporting.value = false
+  }
+}
 
 // ===== ROW WASH (global .signed-in-row / .signed-out-row / .not-signed-row) =====
 const rowClassName = ({ row }) => getStatusRowClass(row.sign_status)
@@ -379,9 +514,12 @@ const tableSkeletonColumns = [50, 120, 120, 110, 160, 90, 120]
   gap: var(--il-grid-gap);
 }
 
-/* The table sits 4px inside the card border, with no card body padding */
+/* The toolbar spans the card; the table sits 4px inside the card border */
 .table-card {
   --el-card-padding: 0;
+}
+
+.table-wrap {
   padding: var(--il-space-1);
 }
 
@@ -497,6 +635,35 @@ const tableSkeletonColumns = [50, 120, 120, 110, 160, 90, 120]
 
 .table-skeleton .skeleton-row {
   padding: var(--il-space-3);
+}
+
+/* Print-only report (shown by the global @media print rules) */
+.print-title {
+  margin: 0 0 var(--il-space-1);
+  font-size: var(--il-fs-h2);
+}
+
+.print-meta {
+  margin: 0 0 var(--il-space-3);
+  font-size: var(--il-fs-meta);
+  color: var(--el-text-color-secondary);
+}
+
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--el-font-size-extra-small);
+}
+
+.print-table th,
+.print-table td {
+  padding: var(--il-space-1) var(--il-space-2);
+  border: 1px solid var(--el-border-color-lighter);
+  text-align: left;
+}
+
+.print-table thead {
+  display: table-header-group; /* repeat the header on every printed page */
 }
 
 @media (max-width: 900px) {

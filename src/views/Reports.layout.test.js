@@ -7,7 +7,8 @@ const reportsViewSource = readFileSync(new URL('./Reports.vue', import.meta.url)
 test('reports keeps pagination inside the page container', () => {
   assert.match(
     reportsViewSource,
-    /<div class="page">[\s\S]*<div class="reports-pagination">[\s\S]*<\/div>\s*<\/div>\s*<\/template>/,
+    // the print-only report is teleported to <body>, so it may follow the pager
+    /<div class="page">[\s\S]*<div class="reports-pagination">[\s\S]*<\/div>\s*(<!--[^>]*-->\s*<Teleport[\s\S]*<\/Teleport>\s*)?<\/div>\s*<\/template>/,
   )
 })
 

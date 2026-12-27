@@ -261,3 +261,129 @@ test('Reports: only the Fire List tab is shown until the attendance report ships
     ['Fire List'],
   )
 })
+
+const toolbarButton = (wrapper, text) => wrapper.findAll('.table-toolbar button').find((b) => b.text() === text)
+const searchInput = (wrapper) => wrapper.find('.table-toolbar input')
+
+test('Reports: the toolbar counts the whole report; the search narrows this page only', async () => {
+  const wrapper = await mountReports()
+  assert.equal(wrapper.find('.table-toolbar-count').text(), '2057 rows')
+
+  await searchInput(wrapper).setValue('surname 3')
+  await flushPromises()
+
+  const rows = wrapper.findAll('.el-table__body tr')
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].find('td').text(), '3', 'the # keeps its place in the report')
+  assert.equal(wrapper.find('.table-toolbar-count').text(), '1 of 4 rows on this page')
+  assert.equal(api.post.mock.calls.length, 1, 'the search never reaches the server')
+
+  await searchInput(wrapper).setValue('nobody')
+  await flushPromises()
+  assert.match(wrapper.find('.table-empty').text(), /Try clearing the search\./)
+
+  await button(wrapper, 'Reset').trigger('click')
+  await flushPromises()
+  assert.equal(wrapper.vm.query, '')
+  assert.equal(wrapper.findAll('.el-table__body tr').length, visits.length)
+})
+
+test('Reports: CSV posts the applied filters and sort without paging and downloads the file', async () => {
+  const success = vi.spyOn(ElMessage, 'success').mockImplementation(() => {})
+  const createObjectURL = vi.fn(() => 'blob:csv')
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }))
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  const wrapper = await mountReports()
+  wrapper.vm.draft.status = 'signed_in'
+  await flushPromises()
+  await button(wrapper, 'Apply filters').trigger('click')
+  await flushPromises()
+
+  const blob = new Blob(['#,Name'])
+  api.post.mockResolvedValue({
+    data: blob,
+    headers: { 'content-disposition': 'attachment; filename="fire-report-x.csv"' },
+  })
+  await searchInput(wrapper).setValue('ada')
+  await toolbarButton(wrapper, 'CSV').trigger('click')
+  await flushPromises()
+
+  const [url, body, config] = api.post.mock.calls.at(-1)
+  assert.equal(url, '/reports/visits/export')
+  assert.deepEqual(body.filters, { sign_status: ['signed_in'] })
+  assert.deepEqual(body.order, { field: 'sign_status', direction: 'asc' })
+  assert.equal('page' in body || 'limit' in body, false)
+  assert.equal(config.responseType, 'blob')
+  assert.equal(createObjectURL.mock.calls[0][0], blob)
+  assert.equal(click.mock.instances[0].download, 'fire-report-x.csv')
+  assert.deepEqual(success.mock.calls.at(-1), ['Export started: CSV. The search is not part of the export.'])
+
+  click.mockRestore()
+  success.mockRestore()
+  vi.unstubAllGlobals()
+})
+
+test('Reports: CSV of an empty report says so instead of downloading a header', async () => {
+  const info = vi.spyOn(ElMessage, 'info').mockImplementation(() => {})
+  api.post.mockResolvedValue(response([], { signed_in: 0, signed_out: 0, not_signed: 0 }))
+  const wrapper = await mountReports()
+  wrapper.vm.total = 0
+  const calls = api.post.mock.calls.length
+
+  await toolbarButton(wrapper, 'CSV').trigger('click')
+  await flushPromises()
+
+  assert.equal(api.post.mock.calls.length, calls)
+  assert.deepEqual(info.mock.calls, [['No rows to export']])
+  info.mockRestore()
+})
+
+test('Reports: a failed export shows an error message', async () => {
+  const error = vi.spyOn(ElMessage, 'error').mockImplementation(() => {})
+  const wrapper = await mountReports()
+  api.post.mockRejectedValue(new Error('offline'))
+
+  await toolbarButton(wrapper, 'CSV').trigger('click')
+  await flushPromises()
+
+  assert.deepEqual(error.mock.calls, [['Failed to export report']])
+  error.mockRestore()
+})
+
+test('Reports: PDF loads every page, prints them all, then removes the print table', async () => {
+  const success = vi.spyOn(ElMessage, 'success').mockImplementation(() => {})
+  const wrapper = await mountReports()
+  const all = Array.from({ length: 1500 }, (_, i) => visit(i + 1, 'not_signed'))
+  api.post.mockImplementation(async (url, body) => ({
+    data: { data: all.slice((body.page - 1) * body.limit, body.page * body.limit), total: all.length },
+  }))
+  let printed = null
+  // happy-dom has no print()
+  window.print = vi.fn(() => {
+    printed = {
+      rows: document.querySelectorAll('.print-report tbody tr').length,
+      meta: document.querySelector('.print-meta').textContent,
+    }
+  })
+  const afterprint = () => window.dispatchEvent(new Event('afterprint'))
+
+  await toolbarButton(wrapper, 'PDF').trigger('click')
+  await flushPromises()
+
+  const pages = api.post.mock.calls.slice(1).map(([url, body]) => [url, body.page, body.limit])
+  assert.deepEqual(pages, [
+    ['/reports/visits', 1, 1000],
+    ['/reports/visits', 2, 1000],
+  ])
+  assert.equal(printed.rows, 1500)
+  assert.match(printed.meta, /All visitors · 1500 rows$/)
+  assert.deepEqual(success.mock.calls.at(-1), ['Export started: PDF'])
+  assert.ok(document.querySelector('.print-report'), 'the print table stays until the dialog closes')
+
+  afterprint()
+  await flushPromises()
+  assert.equal(document.querySelector('.print-report'), null)
+
+  delete window.print
+  success.mockRestore()
+})

@@ -16,8 +16,8 @@ Expected:
   - the Applied row below a thin line: `APPLIED`, then `No filters applied. Showing all visitors.`, then `Reset` and `Apply filters` (disabled).
 - **Counters:** three cards `SIGNED IN` (green number), `SIGNED OUT` (amber) and `NOT SIGNED` (grey), with the hints `Currently in the building`, `Left today` and `No event recorded`. Below 900px they stack.
 - **Fire list:**
-  - the `Fire list` title, then a table with the columns #, Name, Surname, Form group, Last activity, Student and Status;
-  - with no rows, the table reads `No data found` with a filter icon and `No visitor activity in this period.` (or `Try widening the filters.` when filters are applied).
+  - the `Fire list` title, then the table card: a toolbar on top (`Search within results` field with a search icon, the row count such as `2057 rows`, and small `CSV` and `PDF` buttons on the right), then a table with the columns #, Name, Surname, Form group, Last activity, Student and Status;
+  - with no rows, the table reads `No data found` with a filter icon and `No visitor activity in this period.` (or `Try widening the filters.` when filters are applied, `Try clearing the search.` or `Try widening the filters or clearing the search.` while a search is typed).
 - **Pager:** below the table on the right.
 
 ### REP-02 Rows, order and counters
@@ -111,7 +111,54 @@ Expected:
 - **Third click:** the sort is cleared and the order returns to people in the building first.
 - Last activity, Student and Status have no sort arrows.
 
-### REP-10 Report fails to load
+### REP-10 Search within results
+Data: read-only
+Pre: on Reports, page 1
+1. Type part of a first name or surname in `Search within results` (for example `ada`).
+2. Type two words, a first name and a surname, in any order.
+3. Click another page.
+4. Click `Reset`.
+
+Expected:
+- **Step 1:** the table narrows at once to the rows of this page whose name or surname contains the text, in any case. No request is sent. The count reads `N of 20 rows on this page`. The `#` column keeps each row's place in the report (for example 3, 17). No chip appears: the search is not a filter.
+- **Step 2:** only rows that contain both words.
+- **Step 3:** the search stays and narrows the new page.
+- **Step 4:** the search is cleared along with the filters, and the count reads the total again.
+
+### REP-11 Export CSV
+Data: read-only
+Pre: a filter applied (for example `Status` = Not signed) and a header sort chosen
+1. Click `CSV`.
+2. Type a search, then click `CSV` again.
+
+Expected:
+- **Step 1:** the button shows a spinner, then the browser downloads `fire-report-<today>.csv` and the message `Export started: CSV` appears. The file holds every row of the report (all pages) with the applied filters and in the table's order, with the columns `#, Name, Surname, Form group, Last activity, Student, Status`. It opens in Excel with names in the right encoding.
+- **Step 2:** the same file (the search is not part of it), and the message reads `Export started: CSV. The search is not part of the export.`
+- With no rows in the report (for example `Status` = Signed in when nobody is), the message `No rows to export` appears and nothing downloads.
+
+### REP-12 Export PDF
+Data: read-only
+Pre: a filter applied
+1. Click `PDF`.
+2. In the print dialog, choose `Save as PDF` (or cancel).
+
+Expected:
+- The button shows a spinner while all rows load, then the message `Export started: PDF` and the browser's print dialog opens.
+- **Preview:** only the report, without the menu or the filter card: the title `Fire list`, a line with today's date, the applied filters (`Status: Not signed`, or `All visitors`) and the row count, then a table of every row of the report (all pages, not just the page on screen), in the table's order, with the status as text. The column header repeats on every printed page.
+- After the dialog closes, the screen looks as before.
+- **Plain printing still works:** on Reports (or any other screen) without clicking `PDF`, Cmd+P previews the page itself, not a blank sheet.
+- With no rows, the message `No rows to export` appears and no dialog opens.
+
+### REP-13 Export fails
+Data: read-only
+Pre: on Reports
+1. In DevTools → Network, block the `reports/visits/export` request URL, then click `CSV`.
+2. Block `reports/visits`, then click `PDF`.
+
+Expected:
+- An error message `Failed to export report` each time. No file is downloaded and no print dialog opens.
+
+### REP-14 Report fails to load
 Data: read-only
 Pre: on Reports
 1. In DevTools → Network, block the `reports/visits` request URL (or set the throttling to Offline).
@@ -121,10 +168,10 @@ Expected:
 - An error message `Failed to load the report` at the top.
 - The loading overlay goes away. The table keeps the rows it showed before, and the pager, the `#` numbering and the chips stay with them: a filter that failed to load shows no chip, and its control shows `Unapplied changes` so `Apply filters` can try again.
 
-### REP-11 Console
+### REP-15 Console
 Data: read-only
 Pre: on Reports
-1. Use every filter, Apply, a chip remove, Reset, a sort and a page.
+1. Use every filter, Apply, a chip remove, Reset, a sort, a page, the search, CSV and PDF.
 
 Expected:
 - No errors in the console.

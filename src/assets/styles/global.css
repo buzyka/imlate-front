@@ -133,3 +133,19 @@ select {
 .not-signed-row {
   background: var(--il-row-not-signed) !important;
 }
+
+/* Printed reports (Reports → PDF): while a .print-report section is teleported to <body>, it is the
+   only thing printed. It never shows on screen, and a plain Cmd+P without one prints the page as before. */
+.print-report {
+  display: none;
+}
+
+@media print {
+  body:has(> .print-report) > :not(.print-report) {
+    display: none !important;
+  }
+
+  .print-report {
+    display: block;
+  }
+}
