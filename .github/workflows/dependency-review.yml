@@ -21,5 +21,21 @@ jobs:
           allow-licenses: >-
             MIT, MIT-0, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD,
             BlueOak-1.0.0, CC0-1.0, Python-2.0
+          # lightningcss (MPL-2.0) is Vite's CSS minifier, used at build time and not shipped in the bundle.
+          # vue-router 5 lists vite as an optional peer, so npm marks vite's tree devOptional and the
+          # review checks it as a runtime dependency.
+          allow-dependencies-licenses: >-
+            pkg:npm/lightningcss,
+            pkg:npm/lightningcss-android-arm64,
+            pkg:npm/lightningcss-darwin-arm64,
+            pkg:npm/lightningcss-darwin-x64,
+            pkg:npm/lightningcss-freebsd-x64,
+            pkg:npm/lightningcss-linux-arm-gnueabihf,
+            pkg:npm/lightningcss-linux-arm64-gnu,
+            pkg:npm/lightningcss-linux-arm64-musl,
+            pkg:npm/lightningcss-linux-x64-gnu,
+            pkg:npm/lightningcss-linux-x64-musl,
+            pkg:npm/lightningcss-win32-arm64-msvc,
+            pkg:npm/lightningcss-win32-x64-msvc
           # scorecards of transitive dev packages are not actionable and only add noise
           show-openssf-scorecard: false

@@ -23,15 +23,11 @@ const router = createRouter({
   routes,
 })
 
-router.beforeEach((to, from, next) => {
+// Returns the redirect, or nothing to continue (the `next` callback is deprecated since Vue Router 5.0.3).
+router.beforeEach((to) => {
   const auth = useAuthStore()
-  if (to.meta.requiresAuth && !auth.token) {
-    next({ name: 'login', query: { redirect: to.fullPath } })
-  } else if (to.name === 'login' && auth.token) {
-    next({ path: '/' })
-  } else {
-    next()
-  }
+  if (to.meta.requiresAuth && !auth.token) return { name: 'login', query: { redirect: to.fullPath } }
+  if (to.name === 'login' && auth.token) return { path: '/' }
 })
 
 export default router
