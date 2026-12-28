@@ -181,3 +181,136 @@ test('Visitors: an empty list says No data found', async () => {
   const wrapper = await mountUsers()
   assert.match(wrapper.find('.el-table__empty-text').text(), /^No data found$/)
 })
+
+const manyVisitors = Array.from({ length: 45 }, (_, i) => ({
+  id: i + 1,
+  name: `Name${i + 1}`,
+  surname: `Surname${i + 1}`,
+  is_student: true,
+  grade: 9,
+  // ids 1, 4, 7, ... are in 9 B (15 visitors), the rest in 10 A
+  form_group: i % 3 === 0 ? '9 B' : '10 A',
+  keys: [],
+  image: '',
+}))
+
+const bodyIds = (wrapper) => wrapper.findAll('.el-table__body tr').map((tr) => Number(tr.findAll('td')[1].text()))
+const pager = (wrapper) => wrapper.findComponent({ name: 'ElPagination' })
+const table = (wrapper) => wrapper.findComponent({ name: 'ElTable' })
+
+async function goToPage(wrapper, n) {
+  pager(wrapper).vm.$emit('update:current-page', n)
+  await flushPromises()
+}
+
+test('Visitors: the table shows 20 rows a page with a pager over the whole list', async () => {
+  api.get.mockResolvedValue({ data: manyVisitors })
+  const wrapper = await mountUsers()
+
+  assert.equal(bodyIds(wrapper).length, 20)
+  assert.deepEqual(bodyIds(wrapper).slice(0, 2), [1, 2])
+  assert.equal(pager(wrapper).props('total'), 45)
+
+  await goToPage(wrapper, 3)
+  assert.deepEqual(bodyIds(wrapper), [41, 42, 43, 44, 45])
+})
+
+test('Visitors: no pager when everything fits on one page', async () => {
+  const wrapper = await mountUsers()
+  assert.equal(pager(wrapper).exists(), false)
+})
+
+test('Visitors: a search or the form group filter goes back to page 1 and counts the whole list', async () => {
+  api.get.mockResolvedValue({ data: manyVisitors })
+  const wrapper = await mountUsers()
+  await goToPage(wrapper, 2)
+
+  table(wrapper).vm.$emit('filter-change', { form_group: ['9 B'] })
+  await flushPromises()
+  // 15 visitors in 9 B across the whole list, not only on the page that was shown
+  assert.equal(bodyIds(wrapper).length, 15)
+  assert.equal(bodyIds(wrapper)[0], 1)
+  assert.equal(pager(wrapper).exists(), false)
+
+  table(wrapper).vm.$emit('filter-change', { form_group: [] })
+  await flushPromises()
+  await goToPage(wrapper, 3)
+  await wrapper.find('input[placeholder="Search by name or surname"]').setValue('Name4')
+  await flushPromises()
+  // Name4 and Name40 to Name45: one page, starting from the top
+  assert.deepEqual(bodyIds(wrapper), [4, 40, 41, 42, 43, 44, 45])
+})
+
+test('Visitors: a search or column filter that still needs several pages goes back to page 1', async () => {
+  api.get.mockResolvedValue({ data: manyVisitors })
+  const wrapper = await mountUsers()
+
+  await goToPage(wrapper, 2)
+  table(wrapper).vm.$emit('filter-change', { form_group: ['10 A'] })
+  await flushPromises()
+  // 30 visitors in 10 A: two pages, shown from the first
+  assert.equal(pager(wrapper).props('currentPage'), 1)
+  assert.equal(pager(wrapper).props('total'), 30)
+  assert.equal(bodyIds(wrapper)[0], 2)
+
+  table(wrapper).vm.$emit('filter-change', { form_group: [] })
+  await flushPromises()
+  await goToPage(wrapper, 3)
+  // every visitor is in grade 9, so the list keeps its 45 rows: only the reset can bring page 1 back
+  await wrapper.find('input[placeholder="Search by grade"]').setValue('9')
+  await flushPromises()
+  assert.equal(pager(wrapper).props('currentPage'), 1)
+  assert.equal(bodyIds(wrapper)[0], 1)
+})
+
+test('Visitors: sorting the form group column orders the whole list before paging', async () => {
+  api.get.mockResolvedValue({ data: manyVisitors })
+  const wrapper = await mountUsers()
+
+  await goToPage(wrapper, 3)
+
+  table(wrapper).vm.$emit('sort-change', { prop: 'form_group', order: 'descending' })
+  await flushPromises()
+  // a sort goes back to page 1; '9 B' sorts after '10 A' as text, so descending puts all fifteen 9 B rows first
+  assert.equal(pager(wrapper).props('currentPage'), 1)
+  assert.deepEqual(bodyIds(wrapper).slice(0, 3), [1, 4, 7])
+  assert.equal(bodyIds(wrapper)[14], 43)
+  assert.equal(bodyIds(wrapper)[15], 2)
+})
+
+test('Visitors: the open visitor stays highlighted across pages, and a second click keeps edits', async () => {
+  api.get.mockResolvedValue({ data: manyVisitors })
+  const wrapper = await mountUsers()
+  const currentIds = () =>
+    wrapper.findAll('.el-table__body tr.current-row').map((tr) => Number(tr.findAll('td')[1].text()))
+
+  await wrapper.findAll('.el-table__body tr')[1].trigger('click')
+  await flushPromises()
+  assert.deepEqual(currentIds(), [2])
+
+  await goToPage(wrapper, 2)
+  assert.deepEqual(currentIds(), [])
+  assert.deepEqual(formInputs(wrapper).slice(0, 2), ['Name2', 'Surname2'], 'paging keeps the form')
+
+  await goToPage(wrapper, 1)
+  assert.deepEqual(currentIds(), [2])
+
+  await wrapper.findAll('.el-form .el-input__inner')[0].setValue('Edited')
+  await wrapper.findAll('.el-table__body tr')[1].trigger('click')
+  await flushPromises()
+  assert.equal(formInputs(wrapper)[0], 'Edited')
+})
+
+test('Visitors: a shorter list after a reload keeps the page on the last one that has rows', async () => {
+  api.get.mockResolvedValue({ data: manyVisitors })
+  const wrapper = await mountUsers()
+  await goToPage(wrapper, 3)
+
+  api.get.mockResolvedValue({ data: manyVisitors.slice(0, 40) })
+  confirmDelete.mockResolvedValueOnce(true)
+  await wrapper.find('[aria-label="Delete Name41 Surname41"]').trigger('click')
+  await flushPromises()
+
+  assert.equal(pager(wrapper).props('currentPage'), 2)
+  assert.deepEqual(bodyIds(wrapper).slice(0, 1), [21])
+})

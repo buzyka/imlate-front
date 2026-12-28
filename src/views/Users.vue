@@ -12,15 +12,19 @@
         <el-input v-model="qGrade" placeholder="Search by grade" clearable />
       </div>
 
+      <!-- The selected visitor is highlighted by id, not by Element Plus's current row, so the
+           highlight survives paging and a reload -->
       <el-table
-        ref="tableRef"
         v-loading="loading"
         class="modern-table"
-        :data="filtered"
+        :data="pagedRows"
+        row-key="id"
+        :row-class-name="rowClassName"
         border
-        highlight-current-row
         empty-text="No data found"
-        @current-change="selectRow"
+        @row-click="onRowClick"
+        @sort-change="onSortChange"
+        @filter-change="onFilterChange"
       >
         <!-- 40px avatar + the cell's 12px side paddings, or the cell shows an ellipsis -->
         <el-table-column label="" width="64">
@@ -60,9 +64,9 @@
           prop="form_group"
           label="Form group"
           width="130"
-          sortable
+          column-key="form_group"
+          sortable="custom"
           :filters="formGroupFilters"
-          :filter-method="filterByFormGroup"
         >
           <template #default="scope">
             {{ formatFormGroup(scope.row.form_group) }}
@@ -106,6 +110,16 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <div v-if="sortedRows.length > VISITORS_PAGE_SIZE" class="visitors-pagination">
+        <el-pagination
+          v-model:current-page="page"
+          background
+          layout="prev, pager, next"
+          :page-size="VISITORS_PAGE_SIZE"
+          :total="sortedRows.length"
+        />
+      </div>
     </el-card>
 
     <!-- MANUAL TRACK DIALOG -->
@@ -308,12 +322,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Delete, Edit, Location } from '@element-plus/icons-vue'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
 import { focusFirstField } from '../features/focus.js'
+import { VISITORS_PAGE_SIZE, filterByFormGroups, lastPage, pageRows, sortRows } from '../features/visitors-table.js'
 import { loadFormGroups } from '../services/form-groups.js'
 import {
   FORM_GROUP_MAX_LENGTH,
@@ -343,7 +358,6 @@ const keyLoading = ref(false)
 const formBusy = computed(() => uploading.value || addingKey.value || keyLoading.value)
 const formRef = ref(null)
 const formCardRef = ref(null)
-const tableRef = ref(null)
 const fileInputRef = ref(null)
 const selectedFile = ref(null)
 const imagePreview = ref(null)
@@ -397,10 +411,6 @@ const formGroupFilters = computed(() =>
   getFormGroupOptions(visitors.value, null).map((value) => ({ text: value, value })),
 )
 
-function filterByFormGroup(value, row) {
-  return (row.form_group || '').trim().toLowerCase() === value.toLowerCase()
-}
-
 function isFormGroupError(err) {
   const data = err.response?.data
   if (err.response?.status !== 400 || !data) return false
@@ -438,6 +448,41 @@ const filtered = computed(() => {
 
   return list
 })
+
+/* TABLE: column filter and sort on the whole list, then one page */
+const formGroupFilter = ref([])
+const sortState = ref({ prop: null, order: null })
+const page = ref(1)
+
+const sortedRows = computed(() => sortRows(filterByFormGroups(filtered.value, formGroupFilter.value), sortState.value))
+const pagedRows = computed(() => pageRows(sortedRows.value, page.value))
+
+// A new search, column filter or sort starts again from the first page
+watch([q, qName, qGrade, formGroupFilter, sortState], () => {
+  page.value = 1
+})
+// After a reload or a delete the list can get shorter: stay on the last page that still has rows
+watch(
+  () => sortedRows.value.length,
+  (total) => {
+    page.value = Math.min(page.value, lastPage(total))
+  },
+)
+
+function onSortChange({ prop, order }) {
+  sortState.value = { prop, order }
+}
+
+function onFilterChange(filters) {
+  if ('form_group' in filters) formGroupFilter.value = filters.form_group ?? []
+}
+
+const rowClassName = ({ row }) => (form.value.id != null && row.id === form.value.id ? 'current-row' : '')
+
+// Clicking the open visitor again keeps unsaved edits
+function onRowClick(row) {
+  if (row.id !== form.value.id) selectRow(row)
+}
 
 /* IMAGE URL: resolve relative paths to backend */
 const BACKEND_BASE = import.meta.env.VITE_BACKEND_URL || ''
@@ -482,7 +527,6 @@ async function refresh() {
 
 /* ROW SELECT → EDIT */
 function selectRow(row) {
-  if (!row) return
   // a key typed for one visitor must never be added to another
   if (row.id !== form.value.id) newKey.value = ''
   clearFileSelection()
@@ -506,12 +550,10 @@ function selectRow(row) {
 
 const isNarrow = () => window.matchMedia('(max-width: 900px)').matches
 
-// The keyboard path to the edit panel. setCurrentRow emits current-change, which runs selectRow
-// for a new row; the guard covers the row that is still highlighted after Reset emptied the form.
-// Then focus moves into the panel: with a scroll on wide screens, where the panel can be above
-// the view; without one below 900px, where selectRow already scrolls the panel smoothly.
+// The keyboard path to the edit panel: open the row as a click does, then move focus into the
+// panel. With a scroll on wide screens, where the panel can be above the view; without one below
+// 900px, where selectRow already scrolls the panel smoothly.
 async function editRow(row) {
-  tableRef.value?.setCurrentRow(row)
   if (form.value.id !== row.id) selectRow(row)
   await nextTick()
   focusFirstField(formCardRef.value?.$el, { preventScroll: isNarrow() })
@@ -709,6 +751,32 @@ function reset() {
 <style scoped>
 .visitors-grid {
   grid-template-columns: minmax(0, 1fr) var(--il-side-panel-width);
+}
+.visitors-pagination {
+  display: flex;
+  margin-top: var(--il-space-4);
+  /* With the edit panel beside the table (about 900 to 1110px) the card is narrower than the pager:
+     smaller buttons below 440px, and the pager scrolls inside the card rather than being cut off. */
+  container-type: inline-size;
+  overflow-x: auto;
+}
+
+/* right-aligned by its margin, not justify-content: an overflow then goes to the right, where it can scroll */
+.visitors-pagination :deep(.el-pagination) {
+  margin-left: auto;
+}
+
+@container (max-width: 440px) {
+  .visitors-pagination :deep(.el-pagination) {
+    --el-pagination-button-width: var(--el-pagination-button-width-small);
+    --el-pagination-button-height: var(--el-pagination-button-height-small);
+  }
+
+  .visitors-pagination :deep(.el-pagination.is-background .btn-prev),
+  .visitors-pagination :deep(.el-pagination.is-background .btn-next),
+  .visitors-pagination :deep(.el-pagination.is-background .el-pager li) {
+    margin: 0 calc(var(--il-space-1) / 2);
+  }
 }
 .search-row {
   display: grid;
