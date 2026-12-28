@@ -15,7 +15,7 @@ Expected:
   - `Welcome animation` (GIF);
   - `Goodbye animation` (GIF).
 - **Each asset card:**
-  - a preview, the `Accepted: ...` formats, and `Updated: ...` if the asset was changed;
+  - a preview, the `Accepted: ...` formats, and `Updated: 21/09/2026, 17:41:22` (day first, 24-hour clock, whatever the browser language) if the asset was changed;
   - a `Custom` (green) or `Default` (grey) tag on the title line, at the same height on every card, however long the description;
   - `Upload`, and a `Reset` button that is disabled for default assets.
 - **Below the cards:** `Animation Duration`, with `Welcome animation (seconds)` and `Goodbye animation (seconds)`.
@@ -59,10 +59,16 @@ Expected:
 Data: read-only
 Pre: on Settings
 1. In the Welcome field, use the arrows and type values below 1.8 and above 60.
+2. Type `2,5` and press Tab.
+3. Type letters, or clear the field, and press Tab.
+4. Optional: set the browser language to German (Chrome Settings → Languages, move German to the top, relaunch) and open Settings again.
 
 Expected:
 - **Range:** values stay between 1.8 and 60.
-- **Steps:** the arrows step by 0.1 and the value shows one decimal.
+- **Steps:** the arrows step by 0.1 and the value shows one decimal with a dot (`1.8`, `60.0`).
+- **Comma:** `2,5` becomes `2.5`.
+- **Letters or empty:** letters are dropped; an empty field goes back to `1.8` on Tab, so nothing saves as 0.
+- **German browser:** the fields still show `1.8`, not `1,8`.
 
 ### SET-06 Save timings
 Data: writes

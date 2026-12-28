@@ -35,12 +35,12 @@
         </el-table-column>
         <el-table-column label="Created" width="150">
           <template #default="scope">
-            {{ formatDate(scope.row.created_at) }}
+            {{ formatDateTime(scope.row.created_at) }}
           </template>
         </el-table-column>
         <el-table-column label="Updated" width="150">
           <template #default="scope">
-            {{ formatDate(scope.row.updated_at) }}
+            {{ formatDateTime(scope.row.updated_at) }}
           </template>
         </el-table-column>
         <!-- stays in view when the table scrolls sideways. Edit does what a row click does, for
@@ -173,6 +173,7 @@ import { ElMessage } from 'element-plus'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
 import { focusFirstField } from '../features/focus.js'
+import { formatDateTime } from '../features/format.js'
 
 /* STATE */
 const users = ref([])
@@ -221,12 +222,6 @@ async function refresh() {
   } catch {
     ElMessage.error('Failed to load users')
   }
-}
-
-/* FORMAT DATE */
-function formatDate(str) {
-  if (!str) return ''
-  return new Date(str).toLocaleString('en-GB') // 25/09/2026, 14:19:56, as in the UI kit
 }
 
 /* ROW SELECT → EDIT */

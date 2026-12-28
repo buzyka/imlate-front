@@ -75,7 +75,7 @@
 
         <el-table-column label="Updated" width="150">
           <template #default="scope">
-            {{ formatDate(scope.row.updated_at) }}
+            {{ formatDateTime(scope.row.updated_at) }}
           </template>
         </el-table-column>
 
@@ -328,6 +328,7 @@ import { Delete, Edit, Location } from '@element-plus/icons-vue'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
 import { focusFirstField } from '../features/focus.js'
+import { formatDateTime } from '../features/format.js'
 import { VISITORS_PAGE_SIZE, filterByFormGroups, lastPage, pageRows, sortRows } from '../features/visitors-table.js'
 import { loadFormGroups } from '../services/form-groups.js'
 import {
@@ -501,12 +502,6 @@ const noImageSrc =
       '<text x="40" y="46" text-anchor="middle" fill="#999" font-size="11" font-family="sans-serif">No image</text>' +
       '</svg>',
   )
-
-/* FORMAT DATE */
-function formatDate(str) {
-  if (!str || str.startsWith('0001')) return ''
-  return new Date(str).toLocaleString('en-GB') // 25/09/2026, 14:19:56, as in the UI kit
-}
 
 /* LOAD VISITORS */
 onMounted(() => {

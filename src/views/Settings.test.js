@@ -109,6 +109,52 @@ test('Settings: cancelling the Reset confirm keeps the asset', async () => {
   assert.equal(resetThemeAsset.mock.calls.length, 0)
 })
 
+test('Settings: Updated shows the day-first date, and nothing for a zero date', async () => {
+  const updatedAt = new Date(2026, 8, 21, 17, 41, 22).toISOString()
+  fetchTheme.mockResolvedValue({
+    ...theme,
+    assets: {
+      ...theme.assets,
+      logo_background: { ...asset(true), updated_at: updatedAt },
+      favicon: { ...asset(false), updated_at: '0001-01-01T00:00:00Z' },
+    },
+  })
+  const wrapper = await mountSettings()
+
+  assert.match(assetCard(wrapper, 'Logo background').text(), /Updated: 21\/09\/2026, 17:41:22/)
+  assert.doesNotMatch(assetCard(wrapper, 'Favicon').text(), /Updated/)
+})
+
+test('Settings: the timing fields are text inputs that show the seconds with a dot and read a comma', async () => {
+  const wrapper = await mountSettings()
+  const inputs = wrapper.findAll('.el-input-number input')
+
+  assert.deepEqual(
+    inputs.map((input) => [input.attributes('type'), input.element.value]),
+    [
+      ['text', '2.5'],
+      ['text', '1.8'],
+    ],
+  )
+
+  await inputs[0].setValue('3,2')
+  await inputs[0].trigger('change')
+  await button(wrapper, 'Save timings').trigger('click')
+  await flushPromises()
+  assert.equal(saveThemeSettings.mock.calls[0][0].welcome_duration_ms, 3200)
+})
+
+test('Settings: an emptied timing field goes back to the minimum, so it never saves as 0', async () => {
+  const wrapper = await mountSettings()
+  const welcome = wrapper.find('.el-input-number input')
+
+  await welcome.setValue('')
+  await welcome.trigger('change')
+  await button(wrapper, 'Save timings').trigger('click')
+  await flushPromises()
+  assert.equal(saveThemeSettings.mock.calls[0][0].welcome_duration_ms, 1800)
+})
+
 test('Settings: Save timings sends the durations in milliseconds', async () => {
   const wrapper = await mountSettings()
 
