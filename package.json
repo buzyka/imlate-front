@@ -49,6 +49,12 @@
   "overrides": {
     "htmlparser2": {
       "domutils": "^4.1.0"
+    },
+    "editorconfig": {
+      "minimatch": "^11.0.1"
+    },
+    "js-beautify": {
+      "glob": "^15.0.17"
     }
   }
 }
