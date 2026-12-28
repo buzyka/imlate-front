@@ -77,10 +77,8 @@ test('Profile: the strength validator rejects a weak password', async () => {
   await button(wrapper, 'Change Password').trigger('click')
   await flushPromises()
 
-  assert.deepEqual(await submitPassword(wrapper, 'short', 'short'), ['Password must be at least 8 characters'])
-  assert.deepEqual(await submitPassword(wrapper, 'lowercase1', 'lowercase1'), [
-    'Password must contain at least one uppercase letter',
-  ])
+  assert.deepEqual(await submitPassword(wrapper, 'short', 'short'), ['At least 8 characters'])
+  assert.deepEqual(await submitPassword(wrapper, 'lowercase1', 'lowercase1'), ['Must contain an uppercase letter'])
   assert.equal(api.put.mock.calls.length, 0)
 })
 

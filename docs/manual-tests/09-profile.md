@@ -24,10 +24,10 @@ Pre: on Profile, `Change Password` clicked
 Expected:
 - **Empty fields:** `Password is required` and `Password confirmation is required`.
 - **Step 2 messages:**
-  - `Password must be at least 8 characters`;
-  - `Password must contain at least one uppercase letter`;
-  - `Password must contain at least one lowercase letter`;
-  - `Password must contain at least one digit`.
+  - `At least 8 characters`;
+  - `Must contain an uppercase letter`;
+  - `Must contain a lowercase letter`;
+  - `Must contain a digit`.
 - **Step 3:** `Passwords do not match`.
 - **Requests:** none are sent.
 

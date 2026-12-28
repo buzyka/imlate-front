@@ -4,9 +4,15 @@ path: src
 
 ## Last sync
 
-date: 2026-12-22T00:00:00Z
+date: 2026-12-28T00:00:00Z
 
 ### Updated in this project
+
+2026-12-28, copy synced with the app (task 24):
+- Attendance legend: the `Absent` hint reads `dash` (absent cells show `—`), in `ReportsScreen.jsx` and the `Legend` prompt.
+- Profile password errors use the Validation wording of `readme.md`, as Admin Users does: `At least 8 characters`.
+- Reports filters (task 21): `FilterBar` aligns its items to the top, and in the Reports screen the grade mode tag and the `Clear the form group filter...` hint sit under the grade select, the `Clear the grade filter...` hint under the form group select, as in the app.
+- `_ds_bundle.js` updated for the changed modules (`ReportsScreen`, `ProfileScreen`, `FilterBar`: code and `sourceHashes`).
 
 2026-12-22, synced by hand with the redesign branch (task 18):
 - Fire alarm: `Topbar` takes `alarm` and `actions`; the UI kit shell shows the Fire Alarm button, the duration dialog and the red alarm bar with its banner. Documented in `readme.md` as the one state use of `danger`.

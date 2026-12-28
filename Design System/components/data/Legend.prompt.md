@@ -5,7 +5,7 @@ Required whenever a grid encodes meaning in cell colour rather than text — a t
   { label: 'Signed in', swatch: 'var(--el-color-success-light-9)', border: 'var(--el-color-success-light-5)', hint: 'still in the building' },
   { label: 'Completed', swatch: 'var(--el-fill-color-light)' },
   { label: 'Late arrival', swatch: 'var(--el-color-warning-light-9)', border: 'var(--el-color-warning-light-5)' },
-  { label: 'Absent', hint: 'blank cell' }
+  { label: 'Absent', hint: 'dash' }
 ]} />
 ```
 

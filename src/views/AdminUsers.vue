@@ -174,6 +174,7 @@ import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
 import { focusFirstField } from '../features/focus.js'
 import { formatDateTime } from '../features/format.js'
+import { confirmPasswordValidator, validatePasswordStrength } from '../features/password-rules.js'
 
 /* STATE */
 const users = ref([])
@@ -199,7 +200,7 @@ const formRules = {
   username: [{ required: true, message: 'Username is required', trigger: 'blur' }],
   password: [
     { required: true, message: 'Password is required', trigger: 'blur' },
-    { min: 6, message: 'Password must be at least 6 characters', trigger: 'blur' },
+    { min: 6, message: 'At least 6 characters', trigger: 'blur' },
   ],
   name: [{ required: true, message: 'Name is required', trigger: 'blur' }],
   surname: [{ required: true, message: 'Surname is required', trigger: 'blur' }],
@@ -321,29 +322,14 @@ const savingPassword = ref(false)
 const passwordFormRef = ref(null)
 const passwordForm = ref({ password: '', confirmPassword: '' })
 
-const validateStrength = (_rule, value, callback) => {
-  if (!value) return callback(new Error('Password is required'))
-  if (value.length < 8) return callback(new Error('At least 8 characters'))
-  if (!/[a-z]/.test(value)) return callback(new Error('Must contain a lowercase letter'))
-  if (!/[A-Z]/.test(value)) return callback(new Error('Must contain an uppercase letter'))
-  if (!/[0-9]/.test(value)) return callback(new Error('Must contain a digit'))
-  callback()
-}
-
-const validateConfirm = (_rule, value, callback) => {
-  if (!value) return callback(new Error('Password confirmation is required'))
-  if (value !== passwordForm.value.password) return callback(new Error('Passwords do not match'))
-  callback()
-}
-
 const passwordRules = {
   password: [
     { required: true, message: 'Password is required', trigger: 'blur' },
-    { validator: validateStrength, trigger: 'blur' },
+    { validator: validatePasswordStrength, trigger: 'blur' },
   ],
   confirmPassword: [
     { required: true, message: 'Password confirmation is required', trigger: 'blur' },
-    { validator: validateConfirm, trigger: 'blur' },
+    { validator: confirmPasswordValidator(() => passwordForm.value.password), trigger: 'blur' },
   ],
 }
 

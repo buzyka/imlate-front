@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"ImLateDesignSystem_9c9b6f","components":[{"name":"Avatar","sourcePath":"components/core/Avatar.jsx"},{"name":"AVATAR_PLACEHOLDER","sourcePath":"components/core/Avatar.jsx"},{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Card","sourcePath":"components/core/Card.jsx"},{"name":"CardSubtitle","sourcePath":"components/core/Card.jsx"},{"name":"Divider","sourcePath":"components/core/Divider.jsx"},{"name":"Icon","sourcePath":"components/core/Icon.jsx"},{"name":"Tag","sourcePath":"components/core/Tag.jsx"},{"name":"DataTable","sourcePath":"components/data/DataTable.jsx"},{"name":"KpiStat","sourcePath":"components/data/KpiStat.jsx"},{"name":"Legend","sourcePath":"components/data/Legend.jsx"},{"name":"MiniBar","sourcePath":"components/data/MiniBar.jsx"},{"name":"Pagination","sourcePath":"components/data/Pagination.jsx"},{"name":"PivotGrid","sourcePath":"components/data/PivotGrid.jsx"},{"name":"SkeletonItem","sourcePath":"components/data/Skeleton.jsx"},{"name":"Skeleton","sourcePath":"components/data/Skeleton.jsx"},{"name":"StatusTag","sourcePath":"components/data/StatusTag.jsx"},{"name":"SIGN_STATUS_ORDER","sourcePath":"components/data/StatusTag.jsx"},{"name":"TableToolbar","sourcePath":"components/data/TableToolbar.jsx"},{"name":"Dialog","sourcePath":"components/feedback/Dialog.jsx"},{"name":"ConfirmDialog","sourcePath":"components/feedback/Dialog.jsx"},{"name":"Message","sourcePath":"components/feedback/Message.jsx"},{"name":"MessageStack","sourcePath":"components/feedback/Message.jsx"},{"name":"Popover","sourcePath":"components/feedback/Popover.jsx"},{"name":"DateRangePicker","sourcePath":"components/forms/DateRangePicker.jsx"},{"name":"DATE_PRESETS","sourcePath":"components/forms/DateRangePicker.jsx"},{"name":"FileUploadRow","sourcePath":"components/forms/FileUploadRow.jsx"},{"name":"FormField","sourcePath":"components/forms/FormField.jsx"},{"name":"FormActions","sourcePath":"components/forms/FormField.jsx"},{"name":"Input","sourcePath":"components/forms/Input.jsx"},{"name":"InputNumber","sourcePath":"components/forms/InputNumber.jsx"},{"name":"SegmentedControl","sourcePath":"components/forms/SegmentedControl.jsx"},{"name":"Select","sourcePath":"components/forms/Select.jsx"},{"name":"Switch","sourcePath":"components/forms/Switch.jsx"},{"name":"Textarea","sourcePath":"components/forms/Textarea.jsx"},{"name":"PageHeader","sourcePath":"components/navigation/PageHeader.jsx"},{"name":"SectionTitle","sourcePath":"components/navigation/PageHeader.jsx"},{"name":"SidebarMenu","sourcePath":"components/navigation/SidebarMenu.jsx"},{"name":"SidebarFooterButton","sourcePath":"components/navigation/SidebarMenu.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Topbar","sourcePath":"components/navigation/Topbar.jsx"},{"name":"ActionChoiceCard","sourcePath":"components/patterns/ActionChoiceCard.jsx"},{"name":"AssetSlotCard","sourcePath":"components/patterns/AssetSlotCard.jsx"},{"name":"FeatureCard","sourcePath":"components/patterns/FeatureCard.jsx"},{"name":"FilterBar","sourcePath":"components/patterns/FilterBar.jsx"},{"name":"FilterItem","sourcePath":"components/patterns/FilterBar.jsx"},{"name":"FilterChip","sourcePath":"components/patterns/FilterChip.jsx"},{"name":"HelpPanel","sourcePath":"components/patterns/HelpPanel.jsx"},{"name":"PillButton","sourcePath":"components/patterns/PillButton.jsx"}],"sourceHashes":{"components/core/Avatar.jsx":"6de5b3232e1f","components/core/Button.jsx":"7dae53d84d56","components/core/Card.jsx":"b63fd9fb3fc8","components/core/Divider.jsx":"564ced184dff","components/core/Icon.jsx":"d4ce599dc096","components/core/Tag.jsx":"2e18e5bd195d","components/data/DataTable.jsx":"07c2f3f6a092","components/data/KpiStat.jsx":"f1e0681fc866","components/data/Legend.jsx":"d353c612dccf","components/data/MiniBar.jsx":"6b060b3949ef","components/data/Pagination.jsx":"5d18971dda04","components/data/PivotGrid.jsx":"2ee9d7142157","components/data/Skeleton.jsx":"7ce9e27d4379","components/data/StatusTag.jsx":"1b0965a31612","components/data/TableToolbar.jsx":"7538041c4b5c","components/feedback/Dialog.jsx":"c41a898f2410","components/feedback/Message.jsx":"a3ccecec35df","components/feedback/Popover.jsx":"e4270ce2e7c5","components/forms/DateRangePicker.jsx":"b00240a2cee8","components/forms/FileUploadRow.jsx":"2ab90e4f9452","components/forms/FormField.jsx":"c7adeea59672","components/forms/Input.jsx":"46be790a569a","components/forms/InputNumber.jsx":"364745385a1d","components/forms/SegmentedControl.jsx":"dc9535958550","components/forms/Select.jsx":"a9f1947bcd4d","components/forms/Switch.jsx":"cfad45f206dd","components/forms/Textarea.jsx":"d456cb319c8d","components/navigation/PageHeader.jsx":"9a4d0ea04c62","components/navigation/SidebarMenu.jsx":"46f87ff6ad8a","components/navigation/Tabs.jsx":"776a37e29ae0","components/navigation/Topbar.jsx":"8d2d197ec134","components/patterns/ActionChoiceCard.jsx":"bcd5e8ee5b76","components/patterns/AssetSlotCard.jsx":"df36198ff50b","components/patterns/FeatureCard.jsx":"b6fffc0597f5","components/patterns/FilterBar.jsx":"bb302f317808","components/patterns/FilterChip.jsx":"58ea70eeb0a3","components/patterns/HelpPanel.jsx":"1e7633995427","components/patterns/PillButton.jsx":"f9a157bd0ee1","ui_kits/admin/AdminUsersScreen.jsx":"5bf7b7f9b1d8","ui_kits/admin/AppShell.jsx":"9931ba3388f2","ui_kits/admin/DashboardScreen.jsx":"854992107403","ui_kits/admin/LoginScreen.jsx":"c116c0dc003a","ui_kits/admin/ProfileScreen.jsx":"644f759bff8c","ui_kits/admin/ReportsScreen.jsx":"9d6362041531","ui_kits/admin/SettingsScreen.jsx":"9bc4768a00ca","ui_kits/admin/VisitorsScreen.jsx":"3b603ff8800a","ui_kits/admin/data.js":"6ceb394f4602"},"inlinedExternals":[],"unexposedExports":[{"name":"formatRange","sourcePath":"components/forms/DateRangePicker.jsx"}]} */
+/* @ds-bundle: {"format":4,"namespace":"ImLateDesignSystem_9c9b6f","components":[{"name":"Avatar","sourcePath":"components/core/Avatar.jsx"},{"name":"AVATAR_PLACEHOLDER","sourcePath":"components/core/Avatar.jsx"},{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Card","sourcePath":"components/core/Card.jsx"},{"name":"CardSubtitle","sourcePath":"components/core/Card.jsx"},{"name":"Divider","sourcePath":"components/core/Divider.jsx"},{"name":"Icon","sourcePath":"components/core/Icon.jsx"},{"name":"Tag","sourcePath":"components/core/Tag.jsx"},{"name":"DataTable","sourcePath":"components/data/DataTable.jsx"},{"name":"KpiStat","sourcePath":"components/data/KpiStat.jsx"},{"name":"Legend","sourcePath":"components/data/Legend.jsx"},{"name":"MiniBar","sourcePath":"components/data/MiniBar.jsx"},{"name":"Pagination","sourcePath":"components/data/Pagination.jsx"},{"name":"PivotGrid","sourcePath":"components/data/PivotGrid.jsx"},{"name":"SkeletonItem","sourcePath":"components/data/Skeleton.jsx"},{"name":"Skeleton","sourcePath":"components/data/Skeleton.jsx"},{"name":"StatusTag","sourcePath":"components/data/StatusTag.jsx"},{"name":"SIGN_STATUS_ORDER","sourcePath":"components/data/StatusTag.jsx"},{"name":"TableToolbar","sourcePath":"components/data/TableToolbar.jsx"},{"name":"Dialog","sourcePath":"components/feedback/Dialog.jsx"},{"name":"ConfirmDialog","sourcePath":"components/feedback/Dialog.jsx"},{"name":"Message","sourcePath":"components/feedback/Message.jsx"},{"name":"MessageStack","sourcePath":"components/feedback/Message.jsx"},{"name":"Popover","sourcePath":"components/feedback/Popover.jsx"},{"name":"DateRangePicker","sourcePath":"components/forms/DateRangePicker.jsx"},{"name":"DATE_PRESETS","sourcePath":"components/forms/DateRangePicker.jsx"},{"name":"FileUploadRow","sourcePath":"components/forms/FileUploadRow.jsx"},{"name":"FormField","sourcePath":"components/forms/FormField.jsx"},{"name":"FormActions","sourcePath":"components/forms/FormField.jsx"},{"name":"Input","sourcePath":"components/forms/Input.jsx"},{"name":"InputNumber","sourcePath":"components/forms/InputNumber.jsx"},{"name":"SegmentedControl","sourcePath":"components/forms/SegmentedControl.jsx"},{"name":"Select","sourcePath":"components/forms/Select.jsx"},{"name":"Switch","sourcePath":"components/forms/Switch.jsx"},{"name":"Textarea","sourcePath":"components/forms/Textarea.jsx"},{"name":"PageHeader","sourcePath":"components/navigation/PageHeader.jsx"},{"name":"SectionTitle","sourcePath":"components/navigation/PageHeader.jsx"},{"name":"SidebarMenu","sourcePath":"components/navigation/SidebarMenu.jsx"},{"name":"SidebarFooterButton","sourcePath":"components/navigation/SidebarMenu.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Topbar","sourcePath":"components/navigation/Topbar.jsx"},{"name":"ActionChoiceCard","sourcePath":"components/patterns/ActionChoiceCard.jsx"},{"name":"AssetSlotCard","sourcePath":"components/patterns/AssetSlotCard.jsx"},{"name":"FeatureCard","sourcePath":"components/patterns/FeatureCard.jsx"},{"name":"FilterBar","sourcePath":"components/patterns/FilterBar.jsx"},{"name":"FilterItem","sourcePath":"components/patterns/FilterBar.jsx"},{"name":"FilterChip","sourcePath":"components/patterns/FilterChip.jsx"},{"name":"HelpPanel","sourcePath":"components/patterns/HelpPanel.jsx"},{"name":"PillButton","sourcePath":"components/patterns/PillButton.jsx"}],"sourceHashes":{"components/core/Avatar.jsx":"6de5b3232e1f","components/core/Button.jsx":"7dae53d84d56","components/core/Card.jsx":"b63fd9fb3fc8","components/core/Divider.jsx":"564ced184dff","components/core/Icon.jsx":"d4ce599dc096","components/core/Tag.jsx":"2e18e5bd195d","components/data/DataTable.jsx":"07c2f3f6a092","components/data/KpiStat.jsx":"f1e0681fc866","components/data/Legend.jsx":"d353c612dccf","components/data/MiniBar.jsx":"6b060b3949ef","components/data/Pagination.jsx":"5d18971dda04","components/data/PivotGrid.jsx":"2ee9d7142157","components/data/Skeleton.jsx":"7ce9e27d4379","components/data/StatusTag.jsx":"1b0965a31612","components/data/TableToolbar.jsx":"7538041c4b5c","components/feedback/Dialog.jsx":"c41a898f2410","components/feedback/Message.jsx":"a3ccecec35df","components/feedback/Popover.jsx":"e4270ce2e7c5","components/forms/DateRangePicker.jsx":"b00240a2cee8","components/forms/FileUploadRow.jsx":"2ab90e4f9452","components/forms/FormField.jsx":"c7adeea59672","components/forms/Input.jsx":"46be790a569a","components/forms/InputNumber.jsx":"364745385a1d","components/forms/SegmentedControl.jsx":"dc9535958550","components/forms/Select.jsx":"a9f1947bcd4d","components/forms/Switch.jsx":"cfad45f206dd","components/forms/Textarea.jsx":"d456cb319c8d","components/navigation/PageHeader.jsx":"9a4d0ea04c62","components/navigation/SidebarMenu.jsx":"46f87ff6ad8a","components/navigation/Tabs.jsx":"776a37e29ae0","components/navigation/Topbar.jsx":"8d2d197ec134","components/patterns/ActionChoiceCard.jsx":"bcd5e8ee5b76","components/patterns/AssetSlotCard.jsx":"df36198ff50b","components/patterns/FeatureCard.jsx":"b6fffc0597f5","components/patterns/FilterBar.jsx":"450c0631ff0f","components/patterns/FilterChip.jsx":"58ea70eeb0a3","components/patterns/HelpPanel.jsx":"1e7633995427","components/patterns/PillButton.jsx":"f9a157bd0ee1","ui_kits/admin/AdminUsersScreen.jsx":"5bf7b7f9b1d8","ui_kits/admin/AppShell.jsx":"9931ba3388f2","ui_kits/admin/DashboardScreen.jsx":"854992107403","ui_kits/admin/LoginScreen.jsx":"c116c0dc003a","ui_kits/admin/ProfileScreen.jsx":"f41338cde9ea","ui_kits/admin/ReportsScreen.jsx":"bb0a4c275a2c","ui_kits/admin/SettingsScreen.jsx":"9bc4768a00ca","ui_kits/admin/VisitorsScreen.jsx":"3b603ff8800a","ui_kits/admin/data.js":"6ceb394f4602"},"inlinedExternals":[],"unexposedExports":[{"name":"formatRange","sourcePath":"components/forms/DateRangePicker.jsx"}]} */
 
 (() => {
 
@@ -2785,6 +2785,7 @@ Object.assign(__ds_scope, { FeatureCard });
 
 // components/patterns/FilterBar.jsx
 try { (() => {
+// Items align to the top: a tag or hint under one control must not move the others down.
 function FilterBar({
   children,
   style
@@ -2794,7 +2795,7 @@ function FilterBar({
       display: 'flex',
       gap: 12,
       flexWrap: 'wrap',
-      alignItems: 'center',
+      alignItems: 'flex-start',
       ...style
     }
   }, children);
@@ -3844,7 +3845,7 @@ function ProfileScreen({
     password: '',
     confirm: ''
   });
-  const err = pw.password && pw.password.length < 8 ? 'Password must be at least 8 characters' : '';
+  const err = pw.password && pw.password.length < 8 ? 'At least 8 characters' : '';
   const [tried, setTried] = React.useState(false);
   const cerr = tried && !pw.confirm ? 'Password confirmation is required' : pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
   const close = () => {
@@ -4050,7 +4051,7 @@ const LEGEND = [{
   hint: 'after 09:00'
 }, {
   label: 'Absent',
-  hint: 'blank cell'
+  hint: 'dash'
 }, {
   label: 'Weekend / not yet',
   swatch: 'var(--el-fill-color-lighter)'
@@ -4090,7 +4091,18 @@ function ReportsScreen({
   }, [draft.type]);
 
   /* Grade and form group are mutually exclusive: "6 A" already implies grade 6. */
-  const filterHint = draft.formGroups.length ? 'Clear the form group filter to filter by grade' : draft.grades.length ? 'Clear the grade filter to filter by form group' : '';
+  const gradeHint = draft.formGroups.length ? 'Clear the form group filter to filter by grade' : '';
+  const formGroupHint = draft.grades.length ? 'Clear the grade filter to filter by form group' : '';
+  const STACK = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 4
+  };
+  const HINT = {
+    fontSize: 'var(--il-fs-meta)',
+    color: 'var(--el-text-color-secondary)'
+  };
   const set = patch => setDraft(d => ({
     ...d,
     ...patch
@@ -4326,7 +4338,9 @@ function ReportsScreen({
     placeholder: "Status",
     options: STATUS_OPTS,
     iconBase: IB
-  })), /*#__PURE__*/React.createElement(FilterItem, null, /*#__PURE__*/React.createElement(Select, {
+  })), /*#__PURE__*/React.createElement(FilterItem, null, /*#__PURE__*/React.createElement("div", {
+    style: STACK
+  }, /*#__PURE__*/React.createElement(Select, {
     multiple: true,
     value: draft.grades,
     onChange: v => set({
@@ -4335,8 +4349,19 @@ function ReportsScreen({
     disabled: draft.type !== true || draft.formGroups.length > 0,
     placeholder: "Select grade(s)",
     options: GRADES,
-    iconBase: IB
-  })), /*#__PURE__*/React.createElement(FilterItem, null, /*#__PURE__*/React.createElement(Select, {
+    iconBase: IB,
+    style: {
+      alignSelf: 'stretch'
+    }
+  }), draft.grades.length === 1 && /*#__PURE__*/React.createElement(Tag, {
+    type: "success"
+  }, "Single grade mode"), draft.grades.length > 1 && /*#__PURE__*/React.createElement(Tag, {
+    type: "warning"
+  }, "Multi grade mode"), gradeHint && /*#__PURE__*/React.createElement("span", {
+    style: HINT
+  }, gradeHint))), /*#__PURE__*/React.createElement(FilterItem, null, /*#__PURE__*/React.createElement("div", {
+    style: STACK
+  }, /*#__PURE__*/React.createElement(Select, {
     multiple: true,
     clearable: true,
     value: draft.formGroups,
@@ -4349,8 +4374,13 @@ function ReportsScreen({
       label: fg,
       value: fg
     })),
-    iconBase: IB
-  })), report === 'fire' && /*#__PURE__*/React.createElement(FilterItem, null, /*#__PURE__*/React.createElement(Input, {
+    iconBase: IB,
+    style: {
+      alignSelf: 'stretch'
+    }
+  }), formGroupHint && /*#__PURE__*/React.createElement("span", {
+    style: HINT
+  }, formGroupHint))), report === 'fire' && /*#__PURE__*/React.createElement(FilterItem, null, /*#__PURE__*/React.createElement(Input, {
     value: draft.surname,
     onChange: v => set({
       surname: v
@@ -4359,17 +4389,7 @@ function ReportsScreen({
     prefixIcon: "search",
     clearable: true,
     iconBase: IB
-  })), draft.grades.length === 1 && /*#__PURE__*/React.createElement(Tag, {
-    type: "success"
-  }, "Single grade mode"), draft.grades.length > 1 && /*#__PURE__*/React.createElement(Tag, {
-    type: "warning"
-  }, "Multi grade mode"), filterHint && /*#__PURE__*/React.createElement("span", {
-    style: {
-      flexBasis: '100%',
-      fontSize: 'var(--il-fs-meta)',
-      color: 'var(--el-text-color-secondary)'
-    }
-  }, filterHint)), report === 'attendance' && /*#__PURE__*/React.createElement("div", {
+  }))), report === 'attendance' && /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 12,

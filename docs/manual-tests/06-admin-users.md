@@ -34,7 +34,7 @@ Pre: Create mode
 
 Expected:
 - **Empty fields:** `Username is required`, `Password is required`, `Name is required` and `Surname is required`. No request is sent.
-- **Short password:** `Password must be at least 6 characters`.
+- **Short password:** `At least 6 characters`.
 
 ### ADM-04 Create a user
 Data: writes

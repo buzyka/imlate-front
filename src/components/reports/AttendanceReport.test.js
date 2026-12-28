@@ -100,6 +100,7 @@ test('requests the applied range and filters; KPIs from the summary with the sav
   assert.match(wrapper.find('.kpi-row').text(), /5 of 5 working days elapsed/)
   assert.match(wrapper.find('.kpi-row').text(), /After 08:45/)
   assert.match(wrapper.find('.legend').text(), /Late arrivalafter 08:45/)
+  assert.match(wrapper.find('.legend').text(), /Absentdash/)
   assert.match(wrapper.find('.section-heading').text(), /Attendance 2026-08-31 to 2026-09-06/)
   assert.equal(wrapper.find('.table-toolbar-count').text(), '42 rows')
   assert.match(wrapper.find('.pagination-info').text(), /42 visitors × 7 days/)
