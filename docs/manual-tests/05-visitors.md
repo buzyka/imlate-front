@@ -12,7 +12,7 @@ Pre: signed in
 1. Open Visitors.
 
 Expected:
-- **Header:** the card is titled `Visitors`, with three search fields: `Search by name or surname`, `Search by name` and `Search by grade`.
+- **Header:** the card is titled `Visitors`, with three search fields: `Search by name or surname`, `Search by name` and `Search by grade`. They sit in one row at 1440px and wrap to two rows at 900px and one per row at 700px. Between about 900 and 1110px the edit panel still sits beside the table, so the card is narrow and the fields stack one per row. No placeholder is cut off at any width.
 - **Columns:** avatar (or a grey `No image` circle), ID, Name, Surname, RFID Count, Student (`Yes` or `No`), Grade, Form group, Updated (as `25/09/2026, 14:19:56`), then a round grey Edit button, a blue track button and a red delete button per row, side by side in one pinned column.
 - **Narrow table:** at 1440px the table scrolls sideways inside its card; the Edit, track and delete buttons stay pinned on the right. With no visitors it reads `No data found`.
 - **Pages:** 20 rows per page, with a pager (`prev`, page numbers, `next`) at the bottom right of the card. No pager when 20 or fewer visitors match. Between about 900 and 1110px (edit panel beside the table) the pager buttons are smaller and the whole pager stays inside the card; at 901px it scrolls sideways inside the card. Nothing is cut off at any width.

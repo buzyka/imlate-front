@@ -43,29 +43,42 @@
           </el-select>
         </FilterItem>
 
+        <!-- the grade mode tag and each hint sit under the control they describe -->
         <FilterItem>
-          <el-select
-            v-model="draft.grades"
-            multiple
-            :disabled="isGradeDisabled"
-            placeholder="Select grade(s)"
-            aria-label="Grades"
-          >
-            <el-option v-for="g in grades" :key="g.value" :label="g.label" :value="g.value" />
-          </el-select>
+          <div class="filter-stack">
+            <el-select
+              v-model="draft.grades"
+              multiple
+              :disabled="isGradeDisabled"
+              placeholder="Select grade(s)"
+              aria-label="Grades"
+            >
+              <el-option v-for="g in grades" :key="g.value" :label="g.label" :value="g.value" />
+            </el-select>
+            <div v-if="draft.grades.length" class="grade-mode">
+              <el-tag v-if="draft.grades.length === 1" type="success">Single grade mode</el-tag>
+              <el-tag v-else type="warning">Multi grade mode</el-tag>
+            </div>
+            <span v-if="isGradeDisabledByFormGroup" class="filter-hint">
+              Clear the form group filter to filter by grade
+            </span>
+          </div>
         </FilterItem>
 
         <FilterItem>
-          <el-select
-            v-model="draft.formGroups"
-            multiple
-            clearable
-            :disabled="isFormGroupDisabled"
-            placeholder="All form groups"
-            aria-label="Form groups"
-          >
-            <el-option v-for="fg in formGroupOptions" :key="fg" :label="fg" :value="fg" />
-          </el-select>
+          <div class="filter-stack">
+            <el-select
+              v-model="draft.formGroups"
+              multiple
+              clearable
+              :disabled="isFormGroupDisabled"
+              placeholder="All form groups"
+              aria-label="Form groups"
+            >
+              <el-option v-for="fg in formGroupOptions" :key="fg" :label="fg" :value="fg" />
+            </el-select>
+            <span v-if="isFormGroupDisabled" class="filter-hint">Clear the grade filter to filter by form group</span>
+          </div>
         </FilterItem>
 
         <FilterItem>
@@ -79,11 +92,6 @@
             @keyup.enter="onApply"
           />
         </FilterItem>
-
-        <el-tag v-if="draft.grades.length === 1" type="success">Single grade mode</el-tag>
-        <el-tag v-else-if="draft.grades.length > 1" type="warning">Multi grade mode</el-tag>
-
-        <span v-if="filterHint" class="filter-hint">{{ filterHint }}</span>
       </FilterBar>
 
       <!-- RANGE (attendance only): a preset fills the picker; editing the picker switches to Custom -->
@@ -353,13 +361,6 @@ const isGradeDisabled = computed(() => draft.value.type !== true || isGradeDisab
 // staff can have a form group too, so this one is not tied to the visitor type
 const isFormGroupDisabled = computed(() => draft.value.grades.length > 0)
 
-// only one of the two can be blocked by the other at a time
-const filterHint = computed(() => {
-  if (isGradeDisabledByFormGroup.value) return 'Clear the form group filter to filter by grade'
-  if (isFormGroupDisabled.value) return 'Clear the grade filter to filter by form group'
-  return ''
-})
-
 // ===== DATA =====
 const visits = ref([])
 const statusCounts = ref({ signed_in: 0, signed_out: 0, not_signed: 0 })
@@ -531,8 +532,14 @@ const tableSkeletonColumns = [50, 120, 120, 110, 160, 90, 120]
   padding: var(--il-space-6) 0;
 }
 
+/* a FilterItem with a tag or a hint under its control (FilterBar aligns items to the top) */
+.filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--il-space-1);
+}
+
 .filter-hint {
-  flex-basis: 100%;
   font-size: var(--il-fs-meta);
   color: var(--el-text-color-secondary);
 }

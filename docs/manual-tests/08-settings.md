@@ -16,7 +16,7 @@ Expected:
   - `Goodbye animation` (GIF).
 - **Each asset card:**
   - a preview, the `Accepted: ...` formats, and `Updated: ...` if the asset was changed;
-  - a `Custom` (green) or `Default` (grey) tag;
+  - a `Custom` (green) or `Default` (grey) tag on the title line, at the same height on every card, however long the description;
   - `Upload`, and a `Reset` button that is disabled for default assets.
 - **Below the cards:** `Animation Duration`, with `Welcome animation (seconds)` and `Goodbye animation (seconds)`.
 - **Look:** matches the UI kit Settings screen (`ui_kits/admin/index.html#/settings`): a large `Settings` title, white cards with 16px rounded corners, previews on a soft blue-grey gradient. An asset card gets a soft shadow on hover and does not move.

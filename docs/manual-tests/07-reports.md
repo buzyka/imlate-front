@@ -56,9 +56,10 @@ Pre: `Visitor type` = Students (draft is enough)
 3. Clear the grades and pick a form group.
 
 Expected:
-- **One grade:** a green `Single grade mode` tag. `All form groups` is disabled, with the hint `Clear the grade filter to filter by form group`.
+- **One grade:** a green `Single grade mode` tag right under `Select grade(s)`. `All form groups` is disabled, with the hint `Clear the grade filter to filter by form group` right under it.
 - **Two grades:** the tag changes to amber `Multi grade mode`.
-- **Form group:** `Select grade(s)` is disabled, with the hint `Clear the form group filter to filter by grade`.
+- **Form group:** `Select grade(s)` is disabled, with the hint `Clear the form group filter to filter by grade` under it.
+- **Layout:** the other filters stay on the same line as before; the tag and hint only add height under their own control.
 - The mode tags describe the controls (draft); the chips only change after Apply (`Grade: 9`, `Grades: 9, 11`, `Form group: 6 A`).
 
 ### REP-05 Last name

@@ -153,7 +153,9 @@
               />
             </el-form-item>
 
-            <el-form-item class="form-actions">
+            <!-- The main form's label width: at the 160px of these labels the two buttons do not fit
+                 the 400px panel and wrap. This also lines them up with Update and Reset above. -->
+            <el-form-item class="form-actions" label-width="var(--il-form-label-width)">
               <el-button type="primary" :loading="savingPassword" @click="savePassword"> Save Password </el-button>
               <el-button @click="cancelPasswordChange">Cancel</el-button>
             </el-form-item>

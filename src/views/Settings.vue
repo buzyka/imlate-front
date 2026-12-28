@@ -299,11 +299,16 @@ onMounted(fetchTheme)
   --el-box-shadow-light: var(--il-shadow-card);
 }
 
+/* The tag sits on the title line: centred, it dropped lower on a card whose description wraps to three lines */
 .asset-card-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--il-space-3);
+}
+
+.asset-card-header .el-tag {
+  flex: none;
 }
 
 /* The one gradient the design system allows */

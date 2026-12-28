@@ -89,7 +89,7 @@ Pre: a user selected, `Change Password` clicked
 
 Expected:
 - **Title:** `Change Password for <username>`.
-- **Buttons:** `Save Password` and `Cancel` keep a 12px gap, also when they wrap onto two lines.
+- **Buttons:** `Save Password` and `Cancel` on one line with a 12px gap, starting at the same left edge as `Update` and `Reset` above.
 - **Step 2 messages:** `At least 8 characters`, `Must contain an uppercase letter`, `Must contain a lowercase letter` and `Must contain a digit`.
 - **Step 3:** `Passwords do not match`.
 - **Step 4:** `Password confirmation is required`.

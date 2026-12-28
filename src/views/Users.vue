@@ -778,9 +778,10 @@ function reset() {
     margin: 0 calc(var(--il-space-1) / 2);
   }
 }
+/* three across while each field keeps the filter width, then they wrap instead of cutting the placeholder */
 .search-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--il-filter-item-width), 1fr));
   gap: var(--il-space-4);
   margin-bottom: var(--il-space-3);
 }
