@@ -12,6 +12,7 @@ Expected:
 - **Menu items:** in this order, text only, no icons.
 - **Routes:** each opens its screen (`/users`, `/admin-users`, `/reports`, `/settings`). The logo opens the Dashboard (`/`).
 - **Active item:** blue text and a 2px blue line on its right edge. No item is active on the Dashboard or Profile.
+- **Links:** each item is a link: hovering shows its URL in the browser status bar, and Cmd/Ctrl+click opens the screen in a new tab.
 - **Errors:** none in the console.
 
 ### SHELL-02 Page frame
@@ -25,7 +26,8 @@ Expected:
 - **Scrolling:**
   - the page itself never scrolls, only the content area below the topbar;
   - there is no second vertical scrollbar;
-  - a screen that fits in the window does not scroll.
+  - a screen that fits in the window does not scroll;
+  - scroll down on a long screen (Visitors), then open another screen from the menu: it opens at the top.
 
 ### SHELL-03 Topbar
 Data: read-only
@@ -83,7 +85,7 @@ Expected:
   - the sidebar and topbar stay in place;
   - two-column screens (Visitors, Admin Users) stack into one column at 900px and below;
   - Reports filters wrap.
-- **Overflow:** no content is hidden under the sidebar. A horizontal scrollbar is a finding, except the known Dashboard one (see 04-dashboard).
+- **Overflow:** no content is hidden under the sidebar. A horizontal scrollbar on the page is a finding (wide tables and the attendance grid scroll inside their own frame).
 
 ### SHELL-08 Keyboard
 Data: read-only
@@ -91,5 +93,6 @@ Pre: signed in
 1. Press Tab from the top of the page.
 
 Expected:
-- Focus moves through the logo, the menu items, Help, Fire Alarm, the user name, Logout, and then the page content, with a visible focus ring.
-- Known issue: the menu items are skipped today. Report it only if it changes.
+- Focus moves through the logo, the four menu items, Help, Fire Alarm, the user name, Logout, and then the page content, with a visible focus ring.
+- **Menu items and Help:** a 2px blue ring inside the item. Enter on a menu item opens its screen.
+- **Clicking** a menu item with the mouse shows no ring.

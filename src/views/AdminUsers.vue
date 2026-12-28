@@ -9,6 +9,7 @@
       <el-input v-model="q" placeholder="Search by name, surname or username" clearable class="search" />
 
       <el-table
+        ref="tableRef"
         class="modern-table"
         :data="filtered"
         border
@@ -42,9 +43,18 @@
             {{ formatDate(scope.row.updated_at) }}
           </template>
         </el-table-column>
-        <!-- stays in view when the table scrolls sideways -->
-        <el-table-column label="Actions" width="82" align="center" fixed="right">
+        <!-- stays in view when the table scrolls sideways. Edit does what a row click does, for
+             keyboard users: a table row cannot take focus -->
+        <!-- two 24px circles, the 12px gap between buttons and the cell's 12px side paddings -->
+        <el-table-column label="Actions" width="92" align="center" fixed="right">
           <template #default="scope">
+            <el-button
+              size="small"
+              :icon="Edit"
+              circle
+              :aria-label="`Edit ${scope.row.username}`"
+              @click.stop="editRow(scope.row)"
+            />
             <el-button
               size="small"
               type="danger"
@@ -155,17 +165,19 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { Delete } from '@element-plus/icons-vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
+import { Delete, Edit } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
+import { focusFirstField } from '../features/focus.js'
 
 /* STATE */
 const users = ref([])
 const q = ref('')
 const saving = ref(false)
 const formRef = ref(null)
+const tableRef = ref(null)
 
 /* FORM */
 const emptyForm = () => ({
@@ -229,6 +241,16 @@ function selectRow(row) {
   }
   showPasswordForm.value = false
   resetPasswordForm()
+}
+
+// The keyboard path to the edit panel. setCurrentRow emits current-change, which runs selectRow
+// for a new row; the guard covers the row that is still highlighted after Reset emptied the form.
+// Focus then moves into the form and scrolls it into view if needed.
+async function editRow(row) {
+  tableRef.value?.setCurrentRow(row)
+  if (form.value.id !== row.id) selectRow(row)
+  await nextTick()
+  focusFirstField(formRef.value?.$el)
 }
 
 /* SAVE (CREATE / UPDATE) */

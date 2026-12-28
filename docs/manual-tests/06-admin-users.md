@@ -11,7 +11,7 @@ Pre: signed in
 
 Expected:
 - **Table:** a card titled `Admin Users` with the search field `Search by name, surname or username`.
-- **Columns:** Username, Name, Surname, Role, Active, Created, Updated (dates as `25/09/2026, 14:19:56`), Actions (a round red delete button). At 1440px the table scrolls sideways inside its card and Actions stays pinned on the right.
+- **Columns:** Username, Name, Surname, Role, Active, Created, Updated (dates as `25/09/2026, 14:19:56`), Actions (a round grey Edit button and a round red delete button). At 1440px the table scrolls sideways inside its card and Actions stays pinned on the right.
 - **Role tag:** blue for `admin`, grey for `terminal`.
 - **Active tag:** green `Yes` or grey `No`.
 - **Right panel:** titled `Create User`, with Role `Admin` and Active on by default. The form labels are right-aligned next to the fields.
@@ -54,9 +54,20 @@ Pre: on Admin Users
 1. Click a row.
 
 Expected:
-- **Panel:** filled with the user's details, with the password field empty.
+- **Panel:** filled with the user's details. There is no password field in Edit mode; the password changes through `Change Password`.
 - **Primary button:** reads `Update`.
 - **Below a divider:** an orange `Change Password` button.
+
+### ADM-05a The Edit button opens a row with the keyboard
+Data: read-only
+Pre: on Admin Users
+1. Press Tab until a row's Edit button (pencil) has the focus ring, then press Enter.
+2. With the window short enough for the page to scroll, scroll down to the last row and press Enter on its Edit button.
+
+Expected:
+- The row is highlighted and the form shows it, as after a click (ADM-05).
+- **Step 2:** the page scrolls so the focused field is visible.
+- Focus moves to Name (Username is read-only in Edit mode) with its focus ring. Nothing is saved.
 
 ### ADM-06 Edit a user
 Data: writes
@@ -111,6 +122,7 @@ Pre: on Admin Users
 
 Expected:
 - **Confirm dialog:** titled `Confirm Delete`, reading `Delete user "<username>"? This cannot be undone.`, with a red Delete button and Cancel.
+- **Focus:** the dialog opens without focus on Delete, so pressing Enter right away does not delete.
 - **After Cancel:** nothing is deleted.
 
 ### ADM-11 Delete a user

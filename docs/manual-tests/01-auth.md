@@ -10,6 +10,7 @@ Pre: logged out, on `/admin/login`
 3. Click Login.
 
 Expected:
+- **Step 1:** the Username field shows the indigo focus ring without being clicked.
 - Login turns enabled once both fields have text, and shows a spinner while it waits.
 - The app opens the Dashboard (`/admin/`) with the sidebar and topbar.
 - The topbar shows the user's name and surname (or the username if those are empty).
@@ -28,7 +29,7 @@ Pre: logged out
 1. Enter a valid username and a wrong password, then click Login.
 
 Expected:
-- An error message: `Incorrect username or password. Please try again.`
+- An error message: `Incorrect username or password.`
 - You stay on the login page and the fields keep their values.
 
 ### AUTH-04 Empty fields cannot be submitted
@@ -58,8 +59,8 @@ Pre: signed in
 
 Expected:
 - The browser opens `/admin/login`.
-- The three `localStorage` keys are gone.
-- The Back button does not show a signed-in screen; protected routes redirect to login.
+- The four `localStorage` keys (`access_token`, `refresh_token`, `access_expires_at`, `user`) are gone.
+- **Back:** the browser Back button does not show the previous screen or its data, not even for a moment from the browser cache; it lands on the login page (`/admin/login?redirect=...`). Protected routes opened directly redirect to login too.
 
 ### AUTH-07 Signed-in user is kept away from the login page
 Data: read-only

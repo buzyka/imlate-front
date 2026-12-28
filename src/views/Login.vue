@@ -29,7 +29,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, onMounted } from 'vue'
+import { reactive, ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
 import { ElMessage } from 'element-plus'
@@ -37,7 +37,10 @@ import { loginErrorMessage, sanitizeRedirect } from '../features/auth-session.js
 
 const usernameInput = ref()
 
-onMounted(() => {
+// After a tick: Element Plus attaches the input's focus listener after mount, and a focus before that
+// leaves the field focused without its focus ring.
+onMounted(async () => {
+  await nextTick()
   usernameInput.value?.focus()
 })
 

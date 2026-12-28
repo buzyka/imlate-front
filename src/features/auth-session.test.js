@@ -423,11 +423,11 @@ test('sanitizeRedirect rejects external and protocol-relative targets', () => {
   assert.equal(sanitizeRedirect(undefined), '/')
 })
 
-test('loginErrorMessage: credentials errors get the long-form message', () => {
+test('loginErrorMessage: credentials errors get the fixed message', () => {
   for (const status of [401, 403]) {
     assert.equal(
       loginErrorMessage({ response: { status, data: { message: 'bad' } } }),
-      'Incorrect username or password. Please try again.',
+      'Incorrect username or password.',
     )
   }
 })

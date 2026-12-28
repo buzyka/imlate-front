@@ -1,13 +1,15 @@
 {
   "extends": ["stylelint-config-recommended-vue"],
   "rules": {
-    "color-no-hex": [true, { "severity": "warning" }]
+    "color-no-hex": true,
+    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla"]
   },
   "overrides": [
     {
       "files": ["src/assets/styles/tokens/**/*.css"],
       "rules": {
-        "color-no-hex": null
+        "color-no-hex": null,
+        "function-disallowed-list": null
       }
     }
   ]
