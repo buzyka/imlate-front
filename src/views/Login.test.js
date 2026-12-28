@@ -5,7 +5,7 @@ import { defineComponent } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import ElementPlus from 'element-plus'
+import ElementPlus, { ElFormItem } from 'element-plus'
 import Login from './Login.vue'
 import { useAuthStore } from '../stores/auth.js'
 
@@ -58,6 +58,46 @@ test('Login stays disabled until both fields are filled', async () => {
   await password.trigger('keyup', { key: 'Enter' })
   await flushPromises()
   assert.equal(login.mock.calls.length, 0)
+})
+
+// the messages of the invalid fields (read from the form items: happy-dom does not render them)
+const errors = (wrapper) =>
+  wrapper
+    .findAllComponents(ElFormItem)
+    .filter((item) => item.vm.validateState === 'error')
+    .map((item) => item.vm.validateMessage)
+
+test('Login: leaving the untouched fields shows no required errors', async () => {
+  const { wrapper } = await mountLogin()
+  const { username, password } = inputs(wrapper)
+
+  for (const input of [username, password, username, password]) {
+    input.element.focus()
+    input.element.blur()
+  }
+  await flushPromises()
+
+  assert.deepEqual(errors(wrapper), [])
+})
+
+test('Login: a field typed in and cleared shows its required error until it has text again', async () => {
+  const { wrapper } = await mountLogin()
+  const { username, password } = inputs(wrapper)
+
+  await username.setValue('admin')
+  await username.setValue('')
+  username.element.blur()
+  await flushPromises()
+  assert.deepEqual(errors(wrapper), ['Username is required'])
+
+  await password.setValue('secret')
+  await password.setValue('')
+  await flushPromises()
+  assert.deepEqual(errors(wrapper), ['Username is required', 'Password is required'])
+
+  await username.setValue('admin')
+  await flushPromises()
+  assert.deepEqual(errors(wrapper), ['Password is required'])
 })
 
 test('Enter in the password field submits and goes to the dashboard', async () => {
