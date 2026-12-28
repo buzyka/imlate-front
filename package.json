@@ -38,7 +38,7 @@
     "eslint-plugin-vue": "^10.13.0",
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
-    "knip": "^6.56.2",
+    "knip": "^6.57.0",
     "postcss-html": "^1.8.1",
     "prettier": "^3.10.3",
     "stylelint": "^17.16.0",
