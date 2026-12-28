@@ -45,5 +45,10 @@
     "stylelint-config-recommended-vue": "^1.6.1",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "htmlparser2": {
+      "domutils": "^4.1.0"
+    }
   }
 }
