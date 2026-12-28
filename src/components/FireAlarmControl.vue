@@ -3,6 +3,7 @@
     size="small"
     type="danger"
     :plain="!store.enabled"
+    class="fire-alarm-btn"
     :class="{ 'fire-alarm-btn--active': store.enabled }"
     :loading="store.loading"
     @click="onClick"
@@ -63,6 +64,17 @@ async function confirmActivate() {
   border-color: var(--el-color-danger-dark-2);
   color: var(--el-color-white);
   box-shadow: var(--il-shadow-inset-pressed);
+}
+/* Element Plus draws a light red ring on the pale plain button; use the shared focus outline */
+.fire-alarm-btn:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: 1px;
+}
+/* blue disappears on the red alarm topbar (1.04:1); white is what the topbar already uses for contrast.
+   No offset: the ring sits on the dark button edge (4.36:1) instead of a strip of topbar red. */
+.fire-alarm-btn--active:focus-visible {
+  outline-color: var(--el-color-white);
+  outline-offset: 0;
 }
 .fire-alarm-hint {
   margin: 0 0 var(--il-space-3);

@@ -43,6 +43,8 @@ test('renders the Fire Alarm button as plain danger while the alarm is off', () 
   expect(button.text()).toBe('Fire Alarm')
   expect(button.classes()).toContain('el-button--danger')
   expect(button.classes()).toContain('is-plain')
+  // the hook for the shared focus outline
+  expect(button.classes()).toContain('fire-alarm-btn')
 })
 
 test('opens the duration dialog with activation disabled until a duration is picked', async () => {
@@ -67,6 +69,7 @@ test('clicking the button while the alarm is on deactivates it without a dialog'
   await flushPromises()
 
   expect(wrapper.get('button').classes()).toContain('fire-alarm-btn--active')
+  expect(wrapper.get('button').classes()).toContain('fire-alarm-btn')
 
   await wrapper.get('button').trigger('click')
   await flushPromises()
