@@ -29,11 +29,7 @@
         <!-- 40px avatar + the cell's 12px side paddings, or the cell shows an ellipsis -->
         <el-table-column label="" width="64">
           <template #default="scope">
-            <el-image
-              :src="scope.row.image ? imageUrl(scope.row.image) : noImageSrc"
-              class="visitor-avatar"
-              fit="cover"
-            />
+            <el-image :src="visitorImageSrc(scope.row.image)" class="visitor-avatar" fit="cover" />
           </template>
         </el-table-column>
 
@@ -131,24 +127,24 @@
       :close-on-click-modal="false"
     >
       <template v-if="trackRow">
-        <div class="track-dialog-shell">
-          <div class="track-hero">
-            <el-image :src="trackRow.image ? imageUrl(trackRow.image) : noImageSrc" class="track-avatar" fit="cover" />
-            <div class="track-hero-copy">
+        <div class="dialog-shell">
+          <div class="dialog-hero">
+            <el-image :src="visitorImageSrc(trackRow.image)" class="dialog-avatar" fit="cover" />
+            <div class="dialog-hero-copy">
               <!-- wrapped, or the grid stretches the tag to the full width -->
               <div>
                 <el-tag :type="trackDialogCopy.intent" effect="dark" round>
                   {{ trackDialogCopy.badge }}
                 </el-tag>
               </div>
-              <div class="track-visitor-name">{{ trackRow.name }} {{ trackRow.surname }}</div>
+              <div class="dialog-name">{{ trackRow.name }} {{ trackRow.surname }}</div>
               <div class="track-visitor-title">{{ trackDialogCopy.title }}</div>
               <p class="track-visitor-hint">{{ trackDialogCopy.hint }}</p>
             </div>
           </div>
 
-          <div class="track-section">
-            <div class="track-section-label">Action</div>
+          <div class="dialog-section">
+            <div class="dialog-section-label">Action</div>
             <div class="track-action-grid">
               <button
                 v-for="option in trackActionOptions"
@@ -165,9 +161,9 @@
             </div>
           </div>
 
-          <div class="track-section">
+          <div class="dialog-section">
             <div class="track-section-head">
-              <div class="track-section-label">Reason</div>
+              <div class="dialog-section-label">Reason</div>
               <span class="track-required">Required</span>
             </div>
             <p class="track-reason-help">
@@ -205,11 +201,7 @@
         </div>
       </template>
 
-      <el-image
-        :src="imagePreview || (form.image ? imageUrl(form.image) : noImageSrc)"
-        class="form-avatar"
-        fit="cover"
-      />
+      <el-image :src="imagePreview || visitorImageSrc(form.image)" class="form-avatar" fit="cover" />
 
       <div v-if="form.id && !isImported" class="upload-row">
         <input ref="fileInputRef" type="file" accept="image/*" hidden @change="onFileSelected" />
@@ -329,6 +321,7 @@ import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
 import { focusFirstField } from '../features/focus.js'
 import { formatDateTime } from '../features/format.js'
+import { visitorImageSrc } from '../features/visitor-image.js'
 import { VISITORS_PAGE_SIZE, filterByFormGroups, lastPage, pageRows, sortRows } from '../features/visitors-table.js'
 import { loadFormGroups } from '../services/form-groups.js'
 import {
@@ -484,24 +477,6 @@ const rowClassName = ({ row }) => (form.value.id != null && row.id === form.valu
 function onRowClick(row) {
   if (row.id !== form.value.id) selectRow(row)
 }
-
-/* IMAGE URL: resolve relative paths to backend */
-const BACKEND_BASE = import.meta.env.VITE_BACKEND_URL || ''
-function imageUrl(path) {
-  if (!path) return ''
-  if (path.startsWith('http')) return path
-  return BACKEND_BASE + path
-}
-
-/* NO-IMAGE PLACEHOLDER (inline SVG data URI). Its fills stay literal: CSS variables do not resolve inside an image. */
-const noImageSrc =
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">' +
-      '<rect width="80" height="80" fill="#e0e0e0" rx="40"/>' +
-      '<text x="40" y="46" text-anchor="middle" fill="#999" font-size="11" font-family="sans-serif">No image</text>' +
-      '</svg>',
-  )
 
 /* LOAD VISITORS */
 onMounted(() => {
@@ -833,33 +808,7 @@ function reset() {
   line-height: var(--il-lh-snug);
 }
 
-/* Manual-track dialog (reference: patterns/ActionChoiceCard) */
-.track-dialog-shell {
-  display: grid;
-  gap: var(--il-space-6);
-}
-.track-hero {
-  display: flex;
-  align-items: center;
-  gap: var(--il-space-5);
-  padding: var(--il-space-1) var(--il-space-1) 0;
-}
-.track-avatar {
-  flex: 0 0 auto;
-  width: 88px;
-  height: 88px;
-  border-radius: var(--il-radius-avatar);
-}
-.track-hero-copy {
-  display: grid;
-  gap: var(--il-space-2);
-}
-.track-visitor-name {
-  font-size: var(--il-fs-h2);
-  font-weight: var(--il-fw-bold);
-  line-height: var(--il-lh-tight);
-  color: var(--il-text-dialog);
-}
+/* Manual-track dialog (reference: patterns/ActionChoiceCard); the hero is in global.css (.dialog-*) */
 .track-visitor-title {
   font-size: var(--il-fs-body);
   font-weight: var(--il-fw-semibold);
@@ -872,22 +821,11 @@ function reset() {
   line-height: var(--il-lh-body);
   color: var(--il-text-dialog-soft);
 }
-.track-section {
-  display: grid;
-  gap: 10px; /* no token: the kit uses this literal too */
-}
 .track-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--il-space-3);
-}
-.track-section-label {
-  font-size: var(--il-fs-help);
-  font-weight: var(--il-fw-bold);
-  letter-spacing: var(--il-tracking-label);
-  text-transform: uppercase;
-  color: var(--il-text-label);
 }
 .track-required {
   font-size: var(--il-fs-meta);
@@ -937,10 +875,6 @@ function reset() {
   box-shadow: var(--il-ring-danger);
 }
 @media (max-width: 700px) {
-  .track-hero {
-    align-items: flex-start;
-    flex-direction: column;
-  }
   .track-action-grid {
     grid-template-columns: 1fr;
   }

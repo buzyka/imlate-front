@@ -105,6 +105,59 @@ select {
   margin-left: 0;
 }
 
+/* Dialog hero, shared by Track Visit (Visitors) and Visitor Activity (Reports): the photo with the
+   visitor's name next to it, then labelled sections (UI kit patterns/ActionChoiceCard) */
+.dialog-shell {
+  display: grid;
+  gap: var(--il-space-6);
+}
+
+.dialog-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--il-space-5);
+  padding: var(--il-space-1) var(--il-space-1) 0;
+}
+
+.dialog-avatar {
+  flex: 0 0 auto;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--il-radius-avatar);
+}
+
+.dialog-hero-copy {
+  display: grid;
+  gap: var(--il-space-2);
+}
+
+.dialog-name {
+  font-size: var(--il-fs-h2);
+  font-weight: var(--il-fw-bold);
+  line-height: var(--il-lh-tight);
+  color: var(--il-text-dialog);
+}
+
+.dialog-section {
+  display: grid;
+  gap: 10px; /* no token: the kit uses this literal too */
+}
+
+.dialog-section-label {
+  font-size: var(--il-fs-help);
+  font-weight: var(--il-fw-bold);
+  letter-spacing: var(--il-tracking-label);
+  text-transform: uppercase;
+  color: var(--il-text-label);
+}
+
+@media (max-width: 700px) {
+  .dialog-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 /* Tables */
 .modern-table {
   border-radius: var(--il-radius-card);

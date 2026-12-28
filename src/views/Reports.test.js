@@ -503,3 +503,64 @@ test('Reports: PDF loads every page, prints them all, then removes the print tab
   delete window.print
   success.mockRestore()
 })
+
+test('Reports: a row click opens the visitor activity for the day of the row', async () => {
+  api.get.mockImplementation((url) =>
+    Promise.resolve({ data: url.endsWith('/tracks') ? { tracks: [] } : { late_after: '09:00' } }),
+  )
+  const wrapper = await mountReports()
+
+  await wrapper.findAll('.el-table__body tr')[2].find('td:nth-child(3)').trigger('click')
+  await flushPromises()
+
+  const dialog = wrapper.findComponent({ name: 'VisitorActivityDialog' })
+  assert.equal(dialog.props('modelValue'), true)
+  assert.equal(dialog.props('visitor').visitor_id, 3)
+  assert.equal(dialog.props('date'), '2026-12-22')
+  assert.deepEqual(api.get.mock.calls.at(-1), ['/visitors/3/tracks', { params: { date: '2026-12-22' } }])
+  assert.equal(wrapper.find('.dialog-name').text(), 'Name 3 Surname 3')
+})
+
+test('Reports: the name is a button, so the activity opens from the keyboard too', async () => {
+  api.get.mockResolvedValue({ data: { tracks: [] } })
+  const wrapper = await mountReports()
+
+  const name = wrapper.findAll('.activity-link')[0]
+  assert.equal(name.element.tagName, 'BUTTON')
+  assert.equal(name.text(), 'Name 1')
+  // the full name, so a screen reader tells rows with the same first name apart
+  assert.equal(name.attributes('aria-label'), 'Show activity for Name 1 Surname 1')
+  await name.trigger('click')
+  await flushPromises()
+
+  const dialog = wrapper.findComponent({ name: 'VisitorActivityDialog' })
+  assert.equal(dialog.props('visitor').visitor_id, 1)
+  // one request: the name's click is the row click, not a second one
+  assert.equal(api.get.mock.calls.filter(([url]) => url.endsWith('/tracks')).length, 1)
+})
+
+test('Reports: the row highlight follows the visitor opened by name', async () => {
+  api.get.mockResolvedValue({ data: { tracks: [] } })
+  const wrapper = await mountReports()
+  const rows = () => wrapper.findAll('.el-table__body tr')
+
+  await rows()[0].find('td:nth-child(3)').trigger('click')
+  await rows()[2].find('.activity-link').trigger('click')
+  await flushPromises()
+
+  assert.equal(rows()[0].classes().includes('current-row'), false)
+  assert.equal(rows()[2].classes().includes('current-row'), true)
+})
+
+test('Reports: selecting text in a row does not open the visitor activity', async () => {
+  api.get.mockResolvedValue({ data: { tracks: [] } })
+  const selection = vi.spyOn(window, 'getSelection').mockReturnValue({ toString: () => 'Surname 2' })
+  const wrapper = await mountReports()
+
+  await wrapper.findAll('.el-table__body tr')[1].find('td:nth-child(3)').trigger('click')
+  await flushPromises()
+  selection.mockRestore()
+
+  assert.equal(wrapper.findComponent({ name: 'VisitorActivityDialog' }).props('modelValue'), false)
+  assert.equal(api.get.mock.calls.filter(([url]) => url.endsWith('/tracks')).length, 0)
+})
