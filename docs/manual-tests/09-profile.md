@@ -11,6 +11,7 @@ Expected:
 - **Details card:** titled `My Profile`, showing Username, Name, Surname and Role for the signed-in account.
 - **Security card:** titled `Security`, with a `Change Password` button.
 - **Width:** the content is no wider than 560px.
+- **Look:** matches the UI kit Profile screen (`ui_kits/admin/index.html#/profile`): two white cards with 16px rounded corners and a soft shadow, labels right-aligned next to the fields, the details greyed out (read-only).
 - **Menu:** no menu item is active.
 
 ### PROF-02 Change password validation

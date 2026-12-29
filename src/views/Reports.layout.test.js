@@ -17,7 +17,7 @@ test('reports requests the report over POST, not the deprecated GET', () => {
 })
 
 test('form group filter sits after the grade filter', () => {
-  const filters = reportsViewSource.match(/<div class="filters">[\s\S]*?<\/el-skeleton>/)[0]
+  const filters = reportsViewSource.match(/<FilterBar[\s\S]*?<\/FilterBar>/)[0]
   const gradeAt = filters.indexOf('v-model="gradeFilter"')
   const formGroupAt = filters.indexOf('v-model="formGroupFilter"')
 

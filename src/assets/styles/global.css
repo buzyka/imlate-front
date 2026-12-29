@@ -63,24 +63,6 @@ select {
   color: var(--il-text-slate);
 }
 
-.subtitle {
-  font-size: var(--il-fs-meta);
-  color: var(--il-text-mute);
-  margin-top: 2px;
-}
-
-/* Filters */
-.filters {
-  display: flex;
-  gap: var(--il-space-3);
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.filter-item {
-  width: var(--il-filter-item-width);
-}
-
 /*
  * Inputs: input radius through the Element Plus variable, on the same selectors Element Plus sets it on.
  * Same specificity as Element Plus, so this wins only because global.css is imported after
@@ -93,36 +75,37 @@ select {
 }
 
 /*
- * The indigo rings replace Element Plus's inset border shadow. Element Plus sets that shadow on
- * several state selectors with higher specificity and has no variable for an outer ring,
- * so !important is still needed here.
+ * At rest inputs and selects keep Element Plus's 1px inset border (--el-border-color), as in the
+ * UI kit. On hover and focus the indigo rings replace it. Element Plus sets the border shadow on
+ * several state selectors with higher specificity and has no variable for an outer ring, so
+ * !important is still needed for the two rings. Disabled fields and fields in a form item with
+ * a validation error keep Element Plus's own border.
  */
-.el-input__wrapper {
+.el-input__wrapper,
+.el-select__wrapper {
   transition: all var(--il-dur-base) var(--il-ease);
-  box-shadow: none !important;
 }
 
-.el-input__wrapper:hover {
+.el-input:not(.is-disabled) .el-input__wrapper:not(.el-form-item.is-error *):hover,
+.el-select__wrapper:not(.is-disabled, .el-form-item.is-error *):hover {
   box-shadow: var(--il-ring-input-hover) !important;
 }
 
-.el-input__wrapper.is-focus {
+.el-input__wrapper.is-focus:not(.el-form-item.is-error *),
+.el-select__wrapper.is-focused:not(.el-form-item.is-error *) {
   box-shadow: var(--il-ring-input-focus) !important;
 }
 
-/* Section title above a table card */
-.section-title {
-  font-size: var(--il-fs-section);
-  font-weight: var(--il-fw-semibold);
-  color: var(--il-text-slate);
-  margin: 6px 0;
+/* Button rows in forms: a gap instead of Element Plus's left margin, so a button that wraps keeps its spacing */
+.form-actions .el-form-item__content {
+  gap: var(--il-space-3);
+}
+
+.form-actions .el-button + .el-button {
+  margin-left: 0;
 }
 
 /* Tables */
-.table-card {
-  padding: var(--il-space-1);
-}
-
 .modern-table {
   border-radius: var(--il-radius-card);
   overflow: hidden;
@@ -138,13 +121,7 @@ select {
   background: var(--il-surface-row-hover) !important;
 }
 
-/* Status tags */
-.status-tag {
-  border-radius: var(--il-radius-tag);
-  padding: var(--il-space-1) 10px;
-}
-
-/* Whole-row status washes in reports. Not used yet: task 12 applies them through the table's row-class-name. */
+/* Whole-row status washes in the Fire report (row-class-name in Reports.vue) */
 .signed-in-row {
   background: var(--il-row-signed-in) !important;
 }

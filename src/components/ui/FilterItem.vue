@@ -12,7 +12,6 @@ defineProps({
 </script>
 
 <style scoped>
-/* own name: the global .filter-item (old markup) would otherwise also apply */
 .filter-bar-item {
   width: var(--il-filter-item-width);
 }
