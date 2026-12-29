@@ -1,0 +1,94 @@
+# App shell
+
+The sidebar, topbar, Help popover and page frame shown on every signed-in screen.
+
+### SHELL-01 Menu navigates to every screen (smoke)
+Data: read-only
+Pre: signed in
+1. Click Visitors, Admin Users, Reports and Settings in turn.
+2. Click the logo.
+
+Expected:
+- **Menu items:** in this order, text only, no icons.
+- **Routes:** each opens its screen (`/users`, `/admin-users`, `/reports`, `/settings`). The logo opens the Dashboard (`/`).
+- **Active item:** blue text and a 2px blue line on its right edge. No item is active on the Dashboard or Profile.
+- **Errors:** none in the console.
+
+### SHELL-02 Page frame
+Data: read-only
+Pre: signed in, 1440×900
+1. Open each screen.
+
+Expected:
+- **Dashboard:** white.
+- **Visitors, Admin Users, Reports, Settings and Profile:** sit on the grey wash, with 20px between the content and the sidebar and topbar.
+- **Scrolling:**
+  - the page itself never scrolls, only the content area below the topbar;
+  - there is no second vertical scrollbar;
+  - a screen that fits in the window does not scroll.
+
+### SHELL-03 Topbar
+Data: read-only
+Pre: signed in
+1. Look at the topbar.
+2. Click the user name.
+
+Expected:
+- **Size:** the bar is 36px tall, with a hairline bottom border.
+- **Contents:** Fire Alarm, the user name and Logout, on the right, 12px apart.
+- **User name:** opens Profile (`/profile`).
+
+### SHELL-04 Help popover opens with versions and links (smoke)
+Data: read-only
+Pre: signed in
+1. Click Help at the bottom of the sidebar.
+2. Hover each link tile.
+3. Click outside the popover.
+
+Expected:
+- **Popover:** 320px wide, opens to the right of Help.
+- **Text:** `About ImLate`, then the description `Student attendance and visitor registration system. ...`.
+- **Versions:** `UI version: <x>` and `Server: <y>`. While the server version loads, it shows `loading...`.
+- **Link tiles:** two, `Documentation` and `Getting Started`, each with an icon. Each opens imlate.buzyka.com in a new tab.
+- **Tile hover:** a blue border and a soft shadow.
+- **Closing:** clicking outside closes the popover.
+
+### SHELL-05 Help when the server version fails
+Data: read-only
+Pre: signed in, the backend's `/version` failing (DevTools → Network → block the request URL)
+1. Open Help.
+
+Expected:
+- `Server: unavailable`.
+- No error toast.
+
+### SHELL-06 Matches the UI kit
+Data: read-only
+Pre: signed in, 1440×900, UI kit open in a second window at the same size
+1. Compare the sidebar, topbar and Help popover with the kit.
+
+Expected:
+- **Sidebar:** 180px wide, logo full width, 56px menu items, Help at the bottom.
+- **Topbar:** 36px tall.
+- **Fonts and colours:** the system sans-serif font everywhere, including buttons and inputs. Grey text tones and the blue are the same as the kit's.
+
+### SHELL-07 Narrow screens
+Data: read-only
+Pre: signed in
+1. Resize the window to 900px, 768px and 700px wide, and open each screen.
+
+Expected:
+- **Layout:**
+  - the sidebar and topbar stay in place;
+  - two-column screens (Visitors, Admin Users) stack into one column at 900px and below;
+  - Reports filters wrap.
+- **Overflow:** no content is hidden under the sidebar. A horizontal scrollbar is a finding, except the known Dashboard one (see 04-dashboard).
+
+### SHELL-08 Keyboard
+Data: read-only
+Pre: signed in
+1. Press Tab from the top of the page.
+
+Expected:
+- Focus moves through the logo, the menu items, Help, Fire Alarm, the user name, Logout, and then the page content, with a visible focus ring.
+- Known issue: the menu items are skipped today. Report it only if it changes.

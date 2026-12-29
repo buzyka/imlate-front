@@ -1,5 +1,5 @@
 <template>
-  <div class="settings-page">
+  <div class="page settings-page">
     <el-card class="settings-card">
       <template #header>
         <div class="settings-header">
@@ -252,8 +252,7 @@ onMounted(fetchTheme)
 
 <style scoped>
 .settings-page {
-  display: grid;
-  gap: 20px;
+  gap: var(--il-space-6);
 }
 
 .settings-card :deep(.el-card__header) {
