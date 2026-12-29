@@ -202,7 +202,7 @@ Pre: on Visitors
 2. Click Cancel.
 
 Expected:
-- **Confirm dialog:** reads `Delete visitor "<name> <surname>"?`, with Delete and Cancel.
+- **Confirm dialog:** titled `Confirm Delete`, reads `Delete visitor "<name> <surname>"?`, with Delete and Cancel.
 - **After Cancel:** nothing is deleted.
 
 ### VIS-19 Delete a visitor

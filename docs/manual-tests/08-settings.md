@@ -51,7 +51,7 @@ Pre: SET-03 done
 3. Click Reset again and confirm.
 
 Expected:
-- **Confirmation:** titled `Confirm reset`, reading `Reset logo background to the default asset?`. Cancel changes nothing.
+- **Confirmation:** titled `Confirm Reset`, reading `Reset logo background to the default asset?`. Cancel changes nothing.
 - **After confirming:** the message is `Asset reset`, the default preview returns, the tag becomes `Default` and Reset is disabled.
 
 ### SET-05 Timing limits

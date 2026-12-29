@@ -3,6 +3,9 @@
 --il-navy:#1b2a4a;--il-navy-light:#253a63;--il-navy-05:rgba(27,42,74,.05);--il-navy-10:rgba(27,42,74,.1);
 --il-orange:#f5a623;--il-orange-dark:#e8961e;
 
+/* ── Element Plus base ── */
+--el-color-white:#ffffff;
+
 /* ── Element Plus primary (interaction blue) ── */
 --el-color-primary:#409eff;
 --el-color-primary-light-3:#79bbff;--el-color-primary-light-5:#a0cfff;--el-color-primary-light-7:#c6e2ff;
@@ -29,6 +32,7 @@
 /* ── Fills & surfaces ───────────────── */
 --el-fill-color-darker:#e6e8eb;--el-fill-color-dark:#ebedf0;--el-fill-color:#f0f2f5;
 --el-fill-color-light:#f5f7fa;--el-fill-color-lighter:#fafafa;--el-fill-color-blank:#ffffff;
+/* --el-bg-color-overlay is reference only, not applied: the app keeps Element Plus's opaque #ffffff, so overlays are not translucent. */
 --el-bg-color:#ffffff;--el-bg-color-page:#f2f3f5;--el-bg-color-overlay:rgba(255,255,255,.8);
 --il-surface-page:#f6f8fc;--il-surface-card:#ffffff;--il-surface-table-head:#f8fafc;--il-surface-row-hover:#f1f5f9;
 --il-surface-soft:#f7f8fa;--il-surface-asset:linear-gradient(135deg,#f7f9fc 0%,#eef3f9 100%);

@@ -191,7 +191,7 @@ async function onFileSelected(slot, event) {
 
 async function resetAsset(slot) {
   try {
-    await ElMessageBox.confirm(`Reset ${slot.replaceAll('_', ' ')} to the default asset?`, 'Confirm reset', {
+    await ElMessageBox.confirm(`Reset ${slot.replaceAll('_', ' ')} to the default asset?`, 'Confirm Reset', {
       type: 'warning',
       confirmButtonText: 'Reset',
       cancelButtonText: 'Cancel',

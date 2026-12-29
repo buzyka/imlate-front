@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"ImLateDesignSystem_9c9b6f","components":[{"name":"Avatar","sourcePath":"components/core/Avatar.jsx"},{"name":"AVATAR_PLACEHOLDER","sourcePath":"components/core/Avatar.jsx"},{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Card","sourcePath":"components/core/Card.jsx"},{"name":"CardSubtitle","sourcePath":"components/core/Card.jsx"},{"name":"Divider","sourcePath":"components/core/Divider.jsx"},{"name":"Icon","sourcePath":"components/core/Icon.jsx"},{"name":"Tag","sourcePath":"components/core/Tag.jsx"},{"name":"DataTable","sourcePath":"components/data/DataTable.jsx"},{"name":"KpiStat","sourcePath":"components/data/KpiStat.jsx"},{"name":"Legend","sourcePath":"components/data/Legend.jsx"},{"name":"MiniBar","sourcePath":"components/data/MiniBar.jsx"},{"name":"Pagination","sourcePath":"components/data/Pagination.jsx"},{"name":"PivotGrid","sourcePath":"components/data/PivotGrid.jsx"},{"name":"SkeletonItem","sourcePath":"components/data/Skeleton.jsx"},{"name":"Skeleton","sourcePath":"components/data/Skeleton.jsx"},{"name":"StatusTag","sourcePath":"components/data/StatusTag.jsx"},{"name":"SIGN_STATUS_ORDER","sourcePath":"components/data/StatusTag.jsx"},{"name":"TableToolbar","sourcePath":"components/data/TableToolbar.jsx"},{"name":"Dialog","sourcePath":"components/feedback/Dialog.jsx"},{"name":"ConfirmDialog","sourcePath":"components/feedback/Dialog.jsx"},{"name":"Message","sourcePath":"components/feedback/Message.jsx"},{"name":"MessageStack","sourcePath":"components/feedback/Message.jsx"},{"name":"Popover","sourcePath":"components/feedback/Popover.jsx"},{"name":"DateRangePicker","sourcePath":"components/forms/DateRangePicker.jsx"},{"name":"DATE_PRESETS","sourcePath":"components/forms/DateRangePicker.jsx"},{"name":"FileUploadRow","sourcePath":"components/forms/FileUploadRow.jsx"},{"name":"FormField","sourcePath":"components/forms/FormField.jsx"},{"name":"FormActions","sourcePath":"components/forms/FormField.jsx"},{"name":"Input","sourcePath":"components/forms/Input.jsx"},{"name":"InputNumber","sourcePath":"components/forms/InputNumber.jsx"},{"name":"SegmentedControl","sourcePath":"components/forms/SegmentedControl.jsx"},{"name":"Select","sourcePath":"components/forms/Select.jsx"},{"name":"Switch","sourcePath":"components/forms/Switch.jsx"},{"name":"Textarea","sourcePath":"components/forms/Textarea.jsx"},{"name":"PageHeader","sourcePath":"components/navigation/PageHeader.jsx"},{"name":"SectionTitle","sourcePath":"components/navigation/PageHeader.jsx"},{"name":"SidebarMenu","sourcePath":"components/navigation/SidebarMenu.jsx"},{"name":"SidebarFooterButton","sourcePath":"components/navigation/SidebarMenu.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Topbar","sourcePath":"components/navigation/Topbar.jsx"},{"name":"ActionChoiceCard","sourcePath":"components/patterns/ActionChoiceCard.jsx"},{"name":"AssetSlotCard","sourcePath":"components/patterns/AssetSlotCard.jsx"},{"name":"FeatureCard","sourcePath":"components/patterns/FeatureCard.jsx"},{"name":"FilterBar","sourcePath":"components/patterns/FilterBar.jsx"},{"name":"FilterItem","sourcePath":"components/patterns/FilterBar.jsx"},{"name":"FilterChip","sourcePath":"components/patterns/FilterChip.jsx"},{"name":"HelpPanel","sourcePath":"components/patterns/HelpPanel.jsx"},{"name":"PillButton","sourcePath":"components/patterns/PillButton.jsx"}],"sourceHashes":{"components/core/Avatar.jsx":"6de5b3232e1f","components/core/Button.jsx":"7dae53d84d56","components/core/Card.jsx":"b63fd9fb3fc8","components/core/Divider.jsx":"564ced184dff","components/core/Icon.jsx":"d4ce599dc096","components/core/Tag.jsx":"2e18e5bd195d","components/data/DataTable.jsx":"ac14cf02ede7","components/data/KpiStat.jsx":"f1e0681fc866","components/data/Legend.jsx":"d353c612dccf","components/data/MiniBar.jsx":"6b060b3949ef","components/data/Pagination.jsx":"5d18971dda04","components/data/PivotGrid.jsx":"9a97cb4e2846","components/data/Skeleton.jsx":"7ce9e27d4379","components/data/StatusTag.jsx":"1b0965a31612","components/data/TableToolbar.jsx":"7538041c4b5c","components/feedback/Dialog.jsx":"c41a898f2410","components/feedback/Message.jsx":"a3ccecec35df","components/feedback/Popover.jsx":"e4270ce2e7c5","components/forms/DateRangePicker.jsx":"87213688dc88","components/forms/FileUploadRow.jsx":"2ab90e4f9452","components/forms/FormField.jsx":"c7adeea59672","components/forms/Input.jsx":"46be790a569a","components/forms/InputNumber.jsx":"364745385a1d","components/forms/SegmentedControl.jsx":"dc9535958550","components/forms/Select.jsx":"a9f1947bcd4d","components/forms/Switch.jsx":"cfad45f206dd","components/forms/Textarea.jsx":"d456cb319c8d","components/navigation/PageHeader.jsx":"9a4d0ea04c62","components/navigation/SidebarMenu.jsx":"46f87ff6ad8a","components/navigation/Tabs.jsx":"776a37e29ae0","components/navigation/Topbar.jsx":"a4fe63ba7a33","components/patterns/ActionChoiceCard.jsx":"57dbbcb2b2e3","components/patterns/AssetSlotCard.jsx":"df36198ff50b","components/patterns/FeatureCard.jsx":"b6fffc0597f5","components/patterns/FilterBar.jsx":"bb302f317808","components/patterns/FilterChip.jsx":"58ea70eeb0a3","components/patterns/HelpPanel.jsx":"1e7633995427","components/patterns/PillButton.jsx":"f9a157bd0ee1","ui_kits/admin/AdminUsersScreen.jsx":"85b8c7e38d55","ui_kits/admin/AppShell.jsx":"5800b72cd493","ui_kits/admin/DashboardScreen.jsx":"854992107403","ui_kits/admin/LoginScreen.jsx":"c116c0dc003a","ui_kits/admin/ProfileScreen.jsx":"0fe38906ecfb","ui_kits/admin/ReportsScreen.jsx":"8061e04213f6","ui_kits/admin/SettingsScreen.jsx":"6a9e4d7b5b9a","ui_kits/admin/VisitorsScreen.jsx":"20bfcbd4c428","ui_kits/admin/data.js":"47003018b6f0"},"inlinedExternals":[],"unexposedExports":[{"name":"formatRange","sourcePath":"components/forms/DateRangePicker.jsx"}]} */
+/* @ds-bundle: {"format":4,"namespace":"ImLateDesignSystem_9c9b6f","components":[{"name":"Avatar","sourcePath":"components/core/Avatar.jsx"},{"name":"AVATAR_PLACEHOLDER","sourcePath":"components/core/Avatar.jsx"},{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Card","sourcePath":"components/core/Card.jsx"},{"name":"CardSubtitle","sourcePath":"components/core/Card.jsx"},{"name":"Divider","sourcePath":"components/core/Divider.jsx"},{"name":"Icon","sourcePath":"components/core/Icon.jsx"},{"name":"Tag","sourcePath":"components/core/Tag.jsx"},{"name":"DataTable","sourcePath":"components/data/DataTable.jsx"},{"name":"KpiStat","sourcePath":"components/data/KpiStat.jsx"},{"name":"Legend","sourcePath":"components/data/Legend.jsx"},{"name":"MiniBar","sourcePath":"components/data/MiniBar.jsx"},{"name":"Pagination","sourcePath":"components/data/Pagination.jsx"},{"name":"PivotGrid","sourcePath":"components/data/PivotGrid.jsx"},{"name":"SkeletonItem","sourcePath":"components/data/Skeleton.jsx"},{"name":"Skeleton","sourcePath":"components/data/Skeleton.jsx"},{"name":"StatusTag","sourcePath":"components/data/StatusTag.jsx"},{"name":"SIGN_STATUS_ORDER","sourcePath":"components/data/StatusTag.jsx"},{"name":"TableToolbar","sourcePath":"components/data/TableToolbar.jsx"},{"name":"Dialog","sourcePath":"components/feedback/Dialog.jsx"},{"name":"ConfirmDialog","sourcePath":"components/feedback/Dialog.jsx"},{"name":"Message","sourcePath":"components/feedback/Message.jsx"},{"name":"MessageStack","sourcePath":"components/feedback/Message.jsx"},{"name":"Popover","sourcePath":"components/feedback/Popover.jsx"},{"name":"DateRangePicker","sourcePath":"components/forms/DateRangePicker.jsx"},{"name":"DATE_PRESETS","sourcePath":"components/forms/DateRangePicker.jsx"},{"name":"FileUploadRow","sourcePath":"components/forms/FileUploadRow.jsx"},{"name":"FormField","sourcePath":"components/forms/FormField.jsx"},{"name":"FormActions","sourcePath":"components/forms/FormField.jsx"},{"name":"Input","sourcePath":"components/forms/Input.jsx"},{"name":"InputNumber","sourcePath":"components/forms/InputNumber.jsx"},{"name":"SegmentedControl","sourcePath":"components/forms/SegmentedControl.jsx"},{"name":"Select","sourcePath":"components/forms/Select.jsx"},{"name":"Switch","sourcePath":"components/forms/Switch.jsx"},{"name":"Textarea","sourcePath":"components/forms/Textarea.jsx"},{"name":"PageHeader","sourcePath":"components/navigation/PageHeader.jsx"},{"name":"SectionTitle","sourcePath":"components/navigation/PageHeader.jsx"},{"name":"SidebarMenu","sourcePath":"components/navigation/SidebarMenu.jsx"},{"name":"SidebarFooterButton","sourcePath":"components/navigation/SidebarMenu.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Topbar","sourcePath":"components/navigation/Topbar.jsx"},{"name":"ActionChoiceCard","sourcePath":"components/patterns/ActionChoiceCard.jsx"},{"name":"AssetSlotCard","sourcePath":"components/patterns/AssetSlotCard.jsx"},{"name":"FeatureCard","sourcePath":"components/patterns/FeatureCard.jsx"},{"name":"FilterBar","sourcePath":"components/patterns/FilterBar.jsx"},{"name":"FilterItem","sourcePath":"components/patterns/FilterBar.jsx"},{"name":"FilterChip","sourcePath":"components/patterns/FilterChip.jsx"},{"name":"HelpPanel","sourcePath":"components/patterns/HelpPanel.jsx"},{"name":"PillButton","sourcePath":"components/patterns/PillButton.jsx"}],"sourceHashes":{"components/core/Avatar.jsx":"6de5b3232e1f","components/core/Button.jsx":"7dae53d84d56","components/core/Card.jsx":"b63fd9fb3fc8","components/core/Divider.jsx":"564ced184dff","components/core/Icon.jsx":"d4ce599dc096","components/core/Tag.jsx":"2e18e5bd195d","components/data/DataTable.jsx":"07c2f3f6a092","components/data/KpiStat.jsx":"f1e0681fc866","components/data/Legend.jsx":"d353c612dccf","components/data/MiniBar.jsx":"6b060b3949ef","components/data/Pagination.jsx":"5d18971dda04","components/data/PivotGrid.jsx":"2ee9d7142157","components/data/Skeleton.jsx":"7ce9e27d4379","components/data/StatusTag.jsx":"1b0965a31612","components/data/TableToolbar.jsx":"7538041c4b5c","components/feedback/Dialog.jsx":"c41a898f2410","components/feedback/Message.jsx":"a3ccecec35df","components/feedback/Popover.jsx":"e4270ce2e7c5","components/forms/DateRangePicker.jsx":"b00240a2cee8","components/forms/FileUploadRow.jsx":"2ab90e4f9452","components/forms/FormField.jsx":"c7adeea59672","components/forms/Input.jsx":"46be790a569a","components/forms/InputNumber.jsx":"364745385a1d","components/forms/SegmentedControl.jsx":"dc9535958550","components/forms/Select.jsx":"a9f1947bcd4d","components/forms/Switch.jsx":"cfad45f206dd","components/forms/Textarea.jsx":"d456cb319c8d","components/navigation/PageHeader.jsx":"9a4d0ea04c62","components/navigation/SidebarMenu.jsx":"46f87ff6ad8a","components/navigation/Tabs.jsx":"776a37e29ae0","components/navigation/Topbar.jsx":"8d2d197ec134","components/patterns/ActionChoiceCard.jsx":"bcd5e8ee5b76","components/patterns/AssetSlotCard.jsx":"df36198ff50b","components/patterns/FeatureCard.jsx":"b6fffc0597f5","components/patterns/FilterBar.jsx":"bb302f317808","components/patterns/FilterChip.jsx":"58ea70eeb0a3","components/patterns/HelpPanel.jsx":"1e7633995427","components/patterns/PillButton.jsx":"f9a157bd0ee1","ui_kits/admin/AdminUsersScreen.jsx":"5bf7b7f9b1d8","ui_kits/admin/AppShell.jsx":"9931ba3388f2","ui_kits/admin/DashboardScreen.jsx":"854992107403","ui_kits/admin/LoginScreen.jsx":"c116c0dc003a","ui_kits/admin/ProfileScreen.jsx":"644f759bff8c","ui_kits/admin/ReportsScreen.jsx":"9d6362041531","ui_kits/admin/SettingsScreen.jsx":"9bc4768a00ca","ui_kits/admin/VisitorsScreen.jsx":"3b603ff8800a","ui_kits/admin/data.js":"6ceb394f4602"},"inlinedExternals":[],"unexposedExports":[{"name":"formatRange","sourcePath":"components/forms/DateRangePicker.jsx"}]} */
 
 (() => {
 
@@ -436,7 +436,7 @@ function DataTable({
       textAlign: c.align || 'left',
       padding: '10px 12px',
       background: 'var(--il-surface-table-head)',
-      color: '#475569',
+      color: 'var(--il-text-table-head)',
       fontWeight: 'var(--il-fw-semibold)',
       borderBottom: '1px solid var(--el-border-color-lighter)',
       borderRight: i < columns.length - 1 ? '1px solid var(--el-border-color-lighter)' : 'none',
@@ -809,7 +809,7 @@ function PivotGrid({
       textAlign: c.align || 'left',
       verticalAlign: 'middle',
       background: 'var(--il-surface-table-head)',
-      color: '#475569',
+      color: 'var(--il-text-table-head)',
       fontWeight: 'var(--il-fw-semibold)',
       borderBottom: '1px solid var(--el-border-color-lighter)',
       borderRight: i === fixed.length - 1 ? '1px solid var(--el-border-color)' : 'none',
@@ -852,7 +852,7 @@ function PivotGrid({
     style: {
       fontSize: 13,
       fontWeight: 600,
-      color: col.muted ? 'var(--el-text-color-secondary)' : '#475569',
+      color: col.muted ? 'var(--el-text-color-secondary)' : 'var(--il-text-table-head)',
       lineHeight: 1.3
     }
   }, col.label))), totalColumn && /*#__PURE__*/React.createElement("th", {
@@ -868,7 +868,7 @@ function PivotGrid({
       boxSizing: 'border-box',
       textAlign: 'right',
       background: 'var(--il-surface-table-head)',
-      color: '#475569',
+      color: 'var(--il-text-table-head)',
       fontWeight: 'var(--il-fw-semibold)',
       borderBottom: '1px solid var(--el-border-color-lighter)',
       borderLeft: '1px solid var(--el-border-color)',
@@ -1406,7 +1406,7 @@ function DateRangePicker({
   from,
   to,
   onChange,
-  placeholder = 'Start date  —  End date',
+  placeholder = 'Start date  to  End date',
   clearable = true,
   iconBase,
   style
@@ -1446,7 +1446,7 @@ function DateRangePicker({
     setPreview(null);
     setOpen(false);
   };
-  const label = from && to ? `${iso(from)}  —  ${iso(to)}` : '';
+  const label = from && to ? `${iso(from)}  to  ${iso(to)}` : '';
   const cell = c => {
     const inRange = start && end && c.date >= start && c.date <= end;
     const isEnd = same(c.date, start) || same(c.date, end);
@@ -1659,7 +1659,7 @@ const DATE_PRESETS = {
 const formatRange = ({
   from,
   to
-}) => from && to ? `${iso(from)} — ${iso(to)}` : '';
+}) => from && to ? `${iso(from)} to ${iso(to)}` : '';
 
 /* Exposed on the component so it is reachable through the design-system namespace
    (only capitalised exports land on window.<Namespace>). */
@@ -2555,6 +2555,8 @@ function Topbar({
   userName,
   onProfile,
   onLogout,
+  alarm = false,
+  actions,
   children,
   style
 }) {
@@ -2566,8 +2568,8 @@ function Topbar({
       height: 'var(--il-header-height)',
       padding: '0 12px',
       boxSizing: 'border-box',
-      borderBottom: '1px solid var(--il-border-hairline)',
-      background: '#fff',
+      borderBottom: '1px solid ' + (alarm ? 'var(--el-color-danger-dark-2)' : 'var(--il-border-hairline)'),
+      background: alarm ? 'var(--el-color-danger)' : 'var(--el-bg-color)',
       position: 'sticky',
       top: 0,
       zIndex: 10,
@@ -2578,10 +2580,13 @@ function Topbar({
     style: {
       flex: 1
     }
-  }), userName && /*#__PURE__*/React.createElement(__ds_scope.Button, {
+  }), actions, userName && /*#__PURE__*/React.createElement(__ds_scope.Button, {
     size: "small",
     text: true,
-    onClick: onProfile
+    onClick: onProfile,
+    style: alarm ? {
+      color: 'var(--el-color-white)'
+    } : undefined
   }, userName), /*#__PURE__*/React.createElement(__ds_scope.Button, {
     size: "small",
     onClick: onLogout
@@ -2626,7 +2631,7 @@ function ActionChoiceCard({
   }, /*#__PURE__*/React.createElement("strong", {
     style: {
       fontSize: 'var(--el-font-size-medium)',
-      color: '#111827'
+      color: 'var(--il-text-strong)'
     }
   }, badge), /*#__PURE__*/React.createElement("span", {
     style: {
@@ -3067,7 +3072,16 @@ function AdminUsersScreen({
     setShowPw(false);
   };
   const pwError = pw.password && pw.password.length < 8 ? 'At least 8 characters' : pw.password && !/[A-Z]/.test(pw.password) ? 'Must contain an uppercase letter' : '';
-  const confirmError = pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
+  const [pwTried, setPwTried] = React.useState(false);
+  const confirmError = pwTried && !pw.confirm ? 'Password confirmation is required' : pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
+  const closePw = () => {
+    setShowPw(false);
+    setPwTried(false);
+    setPw({
+      password: '',
+      confirm: ''
+    });
+  };
   return /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
@@ -3272,21 +3286,15 @@ function AdminUsersScreen({
   }, /*#__PURE__*/React.createElement(Button, {
     type: "primary",
     onClick: () => {
+      if (!pw.password || !pw.confirm || pwError || pw.confirm !== pw.password) {
+        setPwTried(true);
+        return;
+      }
       notify('success', 'Password updated successfully');
-      setShowPw(false);
-      setPw({
-        password: '',
-        confirm: ''
-      });
+      closePw();
     }
   }, "Save Password"), /*#__PURE__*/React.createElement(Button, {
-    onClick: () => {
-      setShowPw(false);
-      setPw({
-        password: '',
-        confirm: ''
-      });
-    }
+    onClick: closePw
   }, "Cancel"))))), /*#__PURE__*/React.createElement(ConfirmDialog, {
     open: !!confirmRow,
     title: "Confirm Delete",
@@ -3316,7 +3324,10 @@ const {
   Popover,
   HelpPanel,
   MessageStack,
-  Icon
+  Icon,
+  Button,
+  Dialog,
+  Select
 } = window.ImLateDesignSystem_9c9b6f;
 const IB = '../../assets/icons';
 const MENU = [{
@@ -3332,6 +3343,105 @@ const MENU = [{
   index: '/settings',
   label: 'Settings'
 }];
+const ALARM_DURATIONS = [{
+  label: '1 hour',
+  value: 3600
+}, {
+  label: '2 hours',
+  value: 7200
+}, {
+  label: '3 hours',
+  value: 10800
+}, {
+  label: '5 hours',
+  value: 18000
+}];
+
+/* Fire alarm: building-wide state, so it lives in the topbar on every screen.
+   Off: plain danger button. On: pressed dark-red button, red bar, banner on the left. */
+function FireAlarmControl({
+  active,
+  onActivate,
+  onDeactivate
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [duration, setDuration] = React.useState(null);
+  const pressed = {
+    background: 'var(--el-color-danger-dark-2)',
+    borderColor: 'var(--el-color-danger-dark-2)',
+    color: 'var(--el-color-white)',
+    boxShadow: 'var(--il-shadow-inset-pressed)'
+  };
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Button, {
+    size: "small",
+    type: "danger",
+    plain: !active,
+    style: active ? pressed : undefined,
+    onClick: () => {
+      if (active) {
+        onDeactivate();
+        return;
+      }
+      setDuration(null);
+      setOpen(true);
+    }
+  }, "Fire Alarm"), /*#__PURE__*/React.createElement(Dialog, {
+    open: open,
+    title: "Select Fire Alarm Duration",
+    width: 420,
+    onClose: () => setOpen(false),
+    iconBase: IB,
+    footer: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Button, {
+      onClick: () => setOpen(false)
+    }, "Cancel"), /*#__PURE__*/React.createElement(Button, {
+      type: "danger",
+      disabled: duration === null,
+      onClick: () => {
+        onActivate(duration);
+        setOpen(false);
+      }
+    }, "Activate Fire Alarm"))
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: '0 0 12px',
+      fontSize: 'var(--il-fs-help)',
+      color: 'var(--el-text-color-regular)'
+    }
+  }, "Choose how long the alarm mode should stay active."), /*#__PURE__*/React.createElement(Select, {
+    value: duration,
+    onChange: setDuration,
+    placeholder: "Select duration",
+    options: ALARM_DURATIONS,
+    iconBase: IB,
+    style: {
+      width: '100%'
+    }
+  })));
+}
+function AlarmBanner() {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6,
+      minWidth: 0,
+      color: 'var(--el-color-white)',
+      fontSize: 'var(--il-fs-help)',
+      fontWeight: 'var(--il-fw-semibold)'
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "warning-filled",
+    size: 14,
+    base: IB,
+    color: "var(--el-color-white)"
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis'
+    }
+  }, "Fire alarm is active"));
+}
 
 /* Deep link: #/reports, #/users, … opens that screen directly (skips the login step). */
 const hashRoute = () => {
@@ -3358,6 +3468,7 @@ function App() {
     window.location.hash = r;
   };
   const [help, setHelp] = React.useState(false);
+  const [alarm, setAlarm] = React.useState(false);
   const [messages, setMessages] = React.useState([]);
   const notify = (type, text) => {
     const id = Date.now() + Math.random();
@@ -3443,12 +3554,25 @@ function App() {
     }
   }, /*#__PURE__*/React.createElement(Topbar, {
     userName: userName,
+    alarm: alarm,
     onProfile: () => go('/profile'),
     onLogout: () => {
       setAuthed(false);
       setHelp(false);
-    }
-  }), /*#__PURE__*/React.createElement("main", {
+      setAlarm(false);
+    },
+    actions: /*#__PURE__*/React.createElement(FireAlarmControl, {
+      active: alarm,
+      onActivate: () => {
+        setAlarm(true);
+        notify('success', 'Fire alarm activated');
+      },
+      onDeactivate: () => {
+        setAlarm(false);
+        notify('success', 'Fire alarm deactivated');
+      }
+    })
+  }, alarm && /*#__PURE__*/React.createElement(AlarmBanner, null)), /*#__PURE__*/React.createElement("main", {
     style: {
       minHeight: 0,
       flex: 1,
@@ -3721,13 +3845,22 @@ function ProfileScreen({
     confirm: ''
   });
   const err = pw.password && pw.password.length < 8 ? 'Password must be at least 8 characters' : '';
-  const cerr = pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
+  const [tried, setTried] = React.useState(false);
+  const cerr = tried && !pw.confirm ? 'Password confirmation is required' : pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
+  const close = () => {
+    setShow(false);
+    setTried(false);
+    setPw({
+      password: '',
+      confirm: ''
+    });
+  };
   return /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gap: 16,
-      maxWidth: 'var(--il-form-max)',
-      padding: 20,
+      maxWidth: 'calc(var(--il-form-max) + 2 * var(--il-page-padding))',
+      padding: 'var(--il-page-padding)',
       background: 'var(--il-surface-page)',
       minHeight: '100%',
       animation: 'il-fade-up var(--il-dur-enter) var(--il-ease)'
@@ -3798,21 +3931,15 @@ function ProfileScreen({
   }, /*#__PURE__*/React.createElement(Button, {
     type: "primary",
     onClick: () => {
+      if (!pw.password || !pw.confirm || err || pw.confirm !== pw.password) {
+        setTried(true);
+        return;
+      }
       notify('success', 'Password updated successfully');
-      setShow(false);
-      setPw({
-        password: '',
-        confirm: ''
-      });
+      close();
     }
   }, "Save"), /*#__PURE__*/React.createElement(Button, {
-    onClick: () => {
-      setShow(false);
-      setPw({
-        password: '',
-        confirm: ''
-      });
-    }
+    onClick: close
   }, "Cancel")))));
 }
 Object.assign(window, {
@@ -3853,7 +3980,7 @@ const iso = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 
 const formatRange = DateRangePicker.format || (({
   from,
   to
-}) => from && to ? `${iso(from)} — ${iso(to)}` : '');
+}) => from && to ? `${iso(from)} to ${iso(to)}` : '');
 const PRESETS = DATE_PRESETS || DateRangePicker.PRESETS;
 const GRADES = Array.from({
   length: 12
@@ -3881,6 +4008,15 @@ const STATUS_OPTS = [{
   label: 'Not signed',
   value: 'not_signed'
 }];
+/* Form groups come from the visitors themselves; staff can have one too. A group with a grade above 0
+   is a student group, so the options follow the visitor type (the filter itself stays enabled). */
+const FORM_GROUP_GRADE = {};
+window.IL_DATA.visitors.concat(window.IL_DATA.attendance).forEach(v => {
+  if (v.form_group) FORM_GROUP_GRADE[v.form_group] = Math.max(FORM_GROUP_GRADE[v.form_group] || 0, v.grade || 0);
+});
+const formGroupOptions = type => Object.keys(FORM_GROUP_GRADE).filter(fg => type === null || FORM_GROUP_GRADE[fg] > 0 === type).sort((a, b) => a.localeCompare(b, 'en', {
+  numeric: true
+}));
 const SIGN_ORDER = {
   signed_in: 1,
   signed_out: 2,
@@ -3923,10 +4059,11 @@ const EMPTY = {
   type: null,
   status: null,
   grades: [],
+  formGroups: [],
   surname: '',
   range: PRESETS.week()
 };
-const sameFilters = (a, b) => a.type === b.type && a.status === b.status && a.surname.trim() === b.surname.trim() && a.grades.join(',') === b.grades.join(',') && formatRange(a.range) === formatRange(b.range);
+const sameFilters = (a, b) => a.type === b.type && a.status === b.status && a.surname.trim() === b.surname.trim() && a.grades.join(',') === b.grades.join(',') && a.formGroups.join(',') === b.formGroups.join(',') && formatRange(a.range) === formatRange(b.range);
 function ReportsScreen({
   notify
 }) {
@@ -3944,11 +4081,16 @@ function ReportsScreen({
     return () => clearTimeout(t);
   }, [report, applied, page]);
   React.useEffect(() => {
-    if (draft.type !== true && draft.grades.length) setDraft(d => ({
+    const available = formGroupOptions(draft.type);
+    setDraft(d => ({
       ...d,
-      grades: []
+      grades: d.type === true ? d.grades : [],
+      formGroups: d.formGroups.filter(fg => available.includes(fg))
     }));
   }, [draft.type]);
+
+  /* Grade and form group are mutually exclusive: "6 A" already implies grade 6. */
+  const filterHint = draft.formGroups.length ? 'Clear the form group filter to filter by grade' : draft.grades.length ? 'Clear the grade filter to filter by form group' : '';
   const set = patch => setDraft(d => ({
     ...d,
     ...patch
@@ -3967,8 +4109,8 @@ function ReportsScreen({
   const clearOne = key => {
     const next = {
       ...applied,
-      ...(key === 'grades' ? {
-        grades: []
+      ...(key === 'grades' || key === 'formGroups' ? {
+        [key]: []
       } : key === 'range' ? {
         range: EMPTY.range
       } : {
@@ -4004,6 +4146,11 @@ function ReportsScreen({
     label: applied.grades.length > 1 ? 'Grades' : 'Grade',
     value: applied.grades.slice().sort((a, b) => a - b).join(', ')
   });
+  if (applied.formGroups.length) chips.push({
+    key: 'formGroups',
+    label: applied.formGroups.length > 1 ? 'Form groups' : 'Form group',
+    value: applied.formGroups.join(', ')
+  });
   if (report === 'fire' && applied.surname.trim()) chips.push({
     key: 'surname',
     label: 'Last name',
@@ -4016,7 +4163,7 @@ function ReportsScreen({
   });
 
   /* ── row sets ── */
-  const base = list => list.filter(v => applied.type === null || v.is_student === applied.type).filter(v => applied.grades.length === 0 || applied.grades.includes(v.grade));
+  const base = list => list.filter(v => applied.type === null || v.is_student === applied.type).filter(v => applied.grades.length === 0 || applied.grades.includes(v.grade)).filter(v => applied.formGroups.length === 0 || applied.formGroups.includes(v.form_group));
   const searched = list => {
     const q = query.trim().toLowerCase();
     if (!q) return list;
@@ -4041,6 +4188,12 @@ function ReportsScreen({
     label: 'Surname',
     prop: 'surname',
     sortable: true
+  }, {
+    label: 'Form group',
+    prop: 'form_group',
+    width: 130,
+    sortable: true,
+    render: r => r.form_group || '—'
   }, {
     label: 'Last activity',
     prop: 'visit_date',
@@ -4093,7 +4246,7 @@ function ReportsScreen({
     if (c.state === 'active') {
       return {
         tint: CELL_TINT.active,
-        title: row.surname + ' — signed in ' + c.checkInLabel + ', still in the building',
+        title: row.surname + ', signed in ' + c.checkInLabel + ', still in the building',
         content: /*#__PURE__*/React.createElement("span", {
           style: {
             display: 'inline-flex',
@@ -4115,7 +4268,7 @@ function ReportsScreen({
     if (c.state === 'complete' || c.state === 'late') {
       return {
         tint: CELL_TINT[c.state],
-        title: row.surname + ' — ' + c.checkInLabel + ' to ' + c.checkOutLabel + (c.state === 'late' ? ' (late arrival)' : ''),
+        title: row.surname + ', ' + c.checkInLabel + ' to ' + c.checkOutLabel + (c.state === 'late' ? ' (late arrival)' : ''),
         content: /*#__PURE__*/React.createElement("span", {
           style: {
             fontWeight: c.state === 'late' ? 600 : 400,
@@ -4132,7 +4285,7 @@ function ReportsScreen({
     }
     return {
       tint: 'transparent',
-      title: row.surname + ' — no check-in recorded',
+      title: row.surname + ', no check-in recorded',
       content: /*#__PURE__*/React.createElement("span", {
         style: {
           color: 'var(--el-text-color-disabled)'
@@ -4142,7 +4295,7 @@ function ReportsScreen({
   };
   const rowHours = row => dayColumns.reduce((a, col) => a + (cellOf(row, col).hours || 0), 0);
   const dayPresent = col => attRows.filter(p => ['complete', 'late', 'active'].includes(cellOf(p, col).state)).length;
-  /* A day with nothing recorded yet is not a day of zero attendance — weekends and
+  /* A day with nothing recorded yet is not a day of zero attendance: weekends and
      future dates both report "—" rather than asserting a count. */
   const columnElapsed = col => !col.muted && attRows.length > 0 && attRows.some(p => cellOf(p, col).state !== 'future');
   const elapsedColumns = dayColumns.filter(columnElapsed);
@@ -4179,9 +4332,23 @@ function ReportsScreen({
     onChange: v => set({
       grades: v
     }),
-    disabled: draft.type !== true,
+    disabled: draft.type !== true || draft.formGroups.length > 0,
     placeholder: "Select grade(s)",
     options: GRADES,
+    iconBase: IB
+  })), /*#__PURE__*/React.createElement(FilterItem, null, /*#__PURE__*/React.createElement(Select, {
+    multiple: true,
+    clearable: true,
+    value: draft.formGroups,
+    onChange: v => set({
+      formGroups: v
+    }),
+    disabled: draft.grades.length > 0,
+    placeholder: "All form groups",
+    options: formGroupOptions(draft.type).map(fg => ({
+      label: fg,
+      value: fg
+    })),
     iconBase: IB
   })), report === 'fire' && /*#__PURE__*/React.createElement(FilterItem, null, /*#__PURE__*/React.createElement(Input, {
     value: draft.surname,
@@ -4196,7 +4363,13 @@ function ReportsScreen({
     type: "success"
   }, "Single grade mode"), draft.grades.length > 1 && /*#__PURE__*/React.createElement(Tag, {
     type: "warning"
-  }, "Multi grade mode")), report === 'attendance' && /*#__PURE__*/React.createElement("div", {
+  }, "Multi grade mode"), filterHint && /*#__PURE__*/React.createElement("span", {
+    style: {
+      flexBasis: '100%',
+      fontSize: 'var(--il-fs-meta)',
+      color: 'var(--el-text-color-secondary)'
+    }
+  }, filterHint)), report === 'attendance' && /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 12,
@@ -4257,7 +4430,7 @@ function ReportsScreen({
       fontSize: 'var(--il-fs-meta)',
       color: 'var(--el-text-color-placeholder)'
     }
-  }, "No filters \u2014 showing all visitors") : chips.map(c => /*#__PURE__*/React.createElement(FilterChip, {
+  }, "No filters applied. Showing all visitors.") : chips.map(c => /*#__PURE__*/React.createElement(FilterChip, {
     key: c.key,
     label: c.label,
     value: c.value,
@@ -4327,8 +4500,8 @@ function ReportsScreen({
     count: rows.length,
     countLabel: rows.length === 1 ? 'row' : 'rows',
     iconBase: IB,
-    onExportCsv: () => notify && notify('success', 'Export started — CSV'),
-    onExportPdf: () => notify && notify('success', 'Export started — PDF')
+    onExportCsv: () => notify && notify('success', 'Export started: CSV'),
+    onExportPdf: () => notify && notify('success', 'Export started: PDF')
   }), report === 'attendance' && !loading && /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
@@ -4349,7 +4522,7 @@ function ReportsScreen({
       fontSize: 'var(--il-fs-meta)',
       color: 'var(--el-text-color-secondary)'
     }
-  }, "Totals cover ", elapsedColumns.length, " of ", workdays.length, " working days \u2014 the rest have not occurred yet"), capped && /*#__PURE__*/React.createElement("span", {
+  }, "Totals cover ", elapsedColumns.length, " of ", workdays.length, " working days. The rest have not occurred yet."), capped && /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 'var(--il-fs-meta)',
       color: 'var(--el-color-warning)'
@@ -4364,7 +4537,7 @@ function ReportsScreen({
     }
   }, /*#__PURE__*/React.createElement(Skeleton, {
     rows: 6,
-    columns: report === 'fire' ? [50, 120, 120, 160, 90, 120] : [50, 210, 62, 62, 62, 62, 62, 62, 62]
+    columns: report === 'fire' ? [50, 120, 120, 110, 160, 90, 120] : [50, 210, 62, 62, 62, 62, 62, 62, 62]
   })) : report === 'attendance' ? /*#__PURE__*/React.createElement(PivotGrid, {
     rows: attRows,
     rowKey: r => r.id,
@@ -4497,7 +4670,8 @@ const {
   AssetSlotCard,
   Divider,
   FormField,
-  InputNumber
+  InputNumber,
+  ConfirmDialog
 } = window.ImLateDesignSystem_9c9b6f;
 const IB = '../../assets/icons';
 function SettingsScreen({
@@ -4506,6 +4680,7 @@ function SettingsScreen({
   const [tab, setTab] = React.useState('theme');
   const [welcome, setWelcome] = React.useState(1.8);
   const [goodbye, setGoodbye] = React.useState(1.8);
+  const [resetSlot, setResetSlot] = React.useState(null);
   const slots = window.IL_DATA.themeSlots;
   const theme = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -4522,8 +4697,19 @@ function SettingsScreen({
     isCustom: s.is_custom,
     updatedAt: s.updated_at,
     onUpload: () => notify('success', 'Asset uploaded'),
-    onReset: () => notify('success', 'Asset reset')
-  }))), /*#__PURE__*/React.createElement(Divider, null), /*#__PURE__*/React.createElement(Card, {
+    onReset: () => setResetSlot(s.key)
+  }))), /*#__PURE__*/React.createElement(ConfirmDialog, {
+    open: !!resetSlot,
+    title: "Confirm Reset",
+    confirmLabel: "Reset",
+    iconBase: IB,
+    message: 'Reset ' + (resetSlot || '').replace(/_/g, ' ') + ' to the default asset?',
+    onCancel: () => setResetSlot(null),
+    onConfirm: () => {
+      setResetSlot(null);
+      notify('success', 'Asset reset');
+    }
+  }), /*#__PURE__*/React.createElement(Divider, null), /*#__PURE__*/React.createElement(Card, {
     shadow: "never",
     header: /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", {
       style: {
@@ -4629,6 +4815,16 @@ function fmt(str) {
   if (!str) return '';
   return new Date(str).toLocaleString('en-GB');
 }
+const FORM_GROUP_MAX = 32;
+const norm = v => (v || '').trim();
+/* Mirrors the app's notice under the autocomplete: new value, or a near-duplicate of an existing one. */
+const formGroupNotice = (value, existing) => {
+  const v = norm(value);
+  if (!v || !existing.length) return '';
+  const match = existing.find(fg => fg.toLowerCase() === v.toLowerCase());
+  if (!match) return 'New form group';
+  return match !== v ? 'Similar to existing "' + match + '"' : '';
+};
 function VisitorsScreen({
   notify
 }) {
@@ -4643,6 +4839,7 @@ function VisitorsScreen({
     surname: '',
     is_student: false,
     grade: 0,
+    form_group: '',
     keys: []
   });
   const [newKey, setNewKey] = React.useState('');
@@ -4665,6 +4862,8 @@ function VisitorsScreen({
       surname: row.surname,
       is_student: row.is_student,
       grade: row.grade || 0,
+      form_group: row.form_group || '',
+      imported: row.imported_from_isams,
       keys: [...row.keys]
     });
   };
@@ -4676,6 +4875,7 @@ function VisitorsScreen({
       surname: '',
       is_student: false,
       grade: 0,
+      form_group: '',
       keys: []
     });
     setNewKey('');
@@ -4711,6 +4911,9 @@ function VisitorsScreen({
     if (current && current.id === confirmRow.id) reset();
     setConfirmRow(null);
   };
+  const formGroups = [...new Set(rows.map(r => r.form_group).filter(Boolean))].sort();
+  const fgError = norm(form.form_group).length > FORM_GROUP_MAX ? 'Max ' + FORM_GROUP_MAX + ' characters' : '';
+  const fgNotice = formGroupNotice(form.form_group, formGroups);
   const trackMeta = action === 'sign_in' ? {
     badge: 'Sign In',
     intent: 'success',
@@ -4809,6 +5012,10 @@ function VisitorsScreen({
       width: 68,
       render: r => r.is_student ? r.grade : ''
     }, {
+      label: 'Form group',
+      width: 100,
+      render: r => r.form_group || '—'
+    }, {
       label: 'Updated',
       width: 150,
       render: r => fmt(r.updated_at)
@@ -4897,7 +5104,26 @@ function VisitorsScreen({
     })),
     min: 0,
     iconBase: IB
-  })), form.id && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(FormField, {
+  })), /*#__PURE__*/React.createElement(FormField, {
+    label: "Form group",
+    error: fgError
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: form.form_group,
+    onChange: v => setForm(f => ({
+      ...f,
+      form_group: v
+    })),
+    disabled: !!form.imported,
+    clearable: true,
+    iconBase: IB
+  }), !fgError && fgNotice && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 4,
+      fontSize: 'var(--il-fs-meta)',
+      lineHeight: 1.4,
+      color: 'var(--el-color-warning)'
+    }
+  }, fgNotice)), form.id && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(FormField, {
     label: "RFID Add"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -4991,7 +5217,7 @@ function VisitorsScreen({
     style: {
       fontSize: 14,
       fontWeight: 600,
-      color: '#111827'
+      color: 'var(--il-text-strong)'
     }
   }, trackMeta.title), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -5011,7 +5237,7 @@ function VisitorsScreen({
       fontWeight: 700,
       letterSpacing: 'var(--il-tracking-label)',
       textTransform: 'uppercase',
-      color: '#374151'
+      color: 'var(--il-text-label)'
     }
   }, "Action"), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -5049,13 +5275,13 @@ function VisitorsScreen({
       fontWeight: 700,
       letterSpacing: 'var(--il-tracking-label)',
       textTransform: 'uppercase',
-      color: '#374151'
+      color: 'var(--il-text-label)'
     }
   }, "Reason"), /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 12,
       fontWeight: 600,
-      color: '#dc2626'
+      color: 'var(--il-text-required)'
     }
   }, "Required")), /*#__PURE__*/React.createElement("p", {
     style: {
@@ -5071,7 +5297,7 @@ function VisitorsScreen({
     placeholder: trackMeta.ph
   })))), /*#__PURE__*/React.createElement(ConfirmDialog, {
     open: !!confirmRow,
-    title: "Confirm",
+    title: "Confirm Delete",
     intent: "warning",
     iconBase: IB,
     message: confirmRow ? 'Delete visitor "' + confirmRow.name + ' ' + confirmRow.surname + '"?' : '',
@@ -5094,6 +5320,7 @@ window.IL_DATA = {
     surname: 'Lovelace',
     is_student: true,
     grade: 9,
+    form_group: '9 B',
     keys: ['A3F91B02', '7C21D4E8'],
     image: '',
     updated_at: '2026-09-02T08:41:00Z',
@@ -5105,6 +5332,7 @@ window.IL_DATA = {
     surname: 'Hopper',
     is_student: false,
     grade: null,
+    form_group: '7 A',
     keys: ['91FE2C77'],
     image: '',
     updated_at: '2026-09-02T07:58:00Z',
@@ -5116,6 +5344,7 @@ window.IL_DATA = {
     surname: 'Turing',
     is_student: true,
     grade: 11,
+    form_group: '11 A',
     keys: [],
     image: '',
     updated_at: '2026-09-01T16:02:00Z',
@@ -5127,6 +5356,7 @@ window.IL_DATA = {
     surname: 'Johnson',
     is_student: true,
     grade: 7,
+    form_group: '7 A',
     keys: ['B0D5A311'],
     image: '',
     updated_at: '2026-09-02T08:12:00Z',
@@ -5138,6 +5368,7 @@ window.IL_DATA = {
     surname: 'Berners-Lee',
     is_student: false,
     grade: null,
+    form_group: null,
     keys: ['44C8E90A', '2B77F103'],
     image: '',
     updated_at: '2026-09-02T06:30:00Z',
@@ -5149,6 +5380,7 @@ window.IL_DATA = {
     surname: 'Perlman',
     is_student: true,
     grade: 12,
+    form_group: '12 C',
     keys: ['D91C2E45'],
     image: '',
     updated_at: '2026-08-29T14:20:00Z',
@@ -5198,6 +5430,7 @@ window.IL_DATA = {
     surname: 'Lovelace',
     is_student: true,
     grade: 9,
+    form_group: '9 B',
     check_in: '08:41',
     check_out: '15:32',
     hours: 6.85,
@@ -5210,6 +5443,7 @@ window.IL_DATA = {
     surname: 'Johnson',
     is_student: true,
     grade: 7,
+    form_group: '7 A',
     check_in: '08:12',
     check_out: '15:30',
     hours: 7.3,
@@ -5222,6 +5456,7 @@ window.IL_DATA = {
     surname: 'Perlman',
     is_student: true,
     grade: 12,
+    form_group: '12 C',
     check_in: '09:14',
     check_out: '15:28',
     hours: 6.23,
@@ -5234,6 +5469,7 @@ window.IL_DATA = {
     surname: 'Turing',
     is_student: true,
     grade: 11,
+    form_group: '11 A',
     check_in: '09:02',
     check_out: '12:40',
     hours: 3.63,
@@ -5246,6 +5482,7 @@ window.IL_DATA = {
     surname: 'Hopper',
     is_student: false,
     grade: null,
+    form_group: '7 A',
     check_in: '07:58',
     check_out: '16:44',
     hours: 8.77,
@@ -5258,6 +5495,7 @@ window.IL_DATA = {
     surname: 'Berners-Lee',
     is_student: false,
     grade: null,
+    form_group: null,
     check_in: '',
     check_out: '',
     hours: 0,
@@ -5270,6 +5508,7 @@ window.IL_DATA = {
     surname: 'Liskov',
     is_student: false,
     grade: null,
+    form_group: 'Staff',
     check_in: '08:26',
     check_out: '17:05',
     hours: 8.65,
@@ -5282,6 +5521,7 @@ window.IL_DATA = {
     surname: 'Hamilton',
     is_student: true,
     grade: 10,
+    form_group: '10 B',
     check_in: '09:31',
     check_out: '15:29',
     hours: 5.97,

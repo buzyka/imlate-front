@@ -18,7 +18,7 @@ function notifyTransientRefreshError() {
   const now = Date.now()
   if (now - lastTransientToastAt < TRANSIENT_TOAST_INTERVAL_MS) return
   lastTransientToastAt = now
-  ElMessage.warning({ message: 'Connection problem. Retrying…', grouping: true })
+  ElMessage.warning({ message: 'Connection problem. Retrying...', grouping: true })
 }
 
 // /refresh and /logout go through plain axios so they bypass the interceptors below

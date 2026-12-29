@@ -17,9 +17,10 @@ The redesign separates those concerns into four horizontal bands. The band order
 ├────────────────────────────────────────────────────────────────────────────┤     + switcher
 │ ┃Fire List┃  Attendance Report                                            │     + filters
 │ ────────────────────────────────────────────────────────────────────────── │
-│ [Visitor type ▾] [Status ▾] [Select grade(s) ▾] [🔍 Last name ⌫]  (Tag)    │
+│ [Visitor type ▾] [Status ▾] [Select grade(s) ▾] [All form groups ▾]        │
+│ [🔍 Last name ⌫]  (Tag)  Clear the grade filter to filter by form group    │
 │ ── attendance only ─────────────────────────────────────────────────────── │
-│ [ Day │ Week │ Month │ Custom ]  [📅 2026-08-31 — 2026-09-06 ⌫]           │
+│ [ Day │ Week │ Month │ Custom ]  [📅 2026-08-31 to 2026-09-06 ⌫]          │
 │ ────────────────────────────────────────────────────────────────────────── │
 │ APPLIED  (Visitor type: Students ×) (Grades: 9, 11 ×)   Reset  [Apply]     │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -56,12 +57,12 @@ Everything sits in the existing page frame: 180px sidebar, 36px topbar, 20px pag
 
 The tab bar is the only element in the card that changes the *shape* of what follows, so it sits above the hairline rule the filter panel starts from — the switcher is structure, the filters are parameters.
 
-**Filter panel.** Base filters are shared by both reports and keep their identity, order and 220px width: Visitor type, Status, Grade(s) (disabled until Visitor type is Students, exactly as today). Then per report:
+**Filter panel.** Base filters are shared by both reports and keep their identity, order and 220px width: Visitor type, Status, Grade(s) (disabled until Visitor type is Students, exactly as today), Form group(s) (multi-select, placeholder `All form groups`, never disabled by the visitor type because staff can have a form group too, but its options follow the type: a group with a grade above 0 is a student group, and selected groups that do not fit a newly chosen type are dropped). Grade(s) and form group(s) exclude each other, since a form group already implies its grade: while one has a value the other is disabled, and a meta-size hint on its own line under the filters says which to clear, `Clear the grade filter to filter by form group` or `Clear the form group filter to filter by grade`. Then per report:
 
 - **Fire List** adds **Last name** — a 220px `Input` with a search prefix icon and the standard clear affordance, in the same row as the selects.
 - **Attendance Report** adds a second row: a `SegmentedControl` of `Day / Week / Month / Custom` beside a 260px `DateRangePicker`. Choosing a preset fills the picker; touching the picker flips the segment to *Custom*. The two controls are one filter with two entry points, so they share a row and sit apart from the base filters.
 
-Filter state that carries across a switch (visitor type, status, grades) is preserved; filter state that does not apply to the incoming report is retained in memory but neither shown nor applied. Switching back restores it.
+Filter state that carries across a switch (visitor type, status, grades, form groups) is preserved; filter state that does not apply to the incoming report is retained in memory but neither shown nor applied. Switching back restores it.
 
 ### Band 1, footer — applied state and explicit actions
 
@@ -76,7 +77,7 @@ This is the one place the redesign departs from the shipped app's behaviour, and
 - **Reset** returns both to defaults and clears the results search.
 - Chips describe the **applied** state, never the draft — that is their whole value.
 - Removing a chip applies immediately. Deletion is unambiguous; there is nothing to preview.
-- When nothing is applied: *"No filters — showing all visitors"* in placeholder grey.
+- When nothing is applied: *"No filters applied. Showing all visitors."* in placeholder grey.
 
 ### Band 2 — summary
 
@@ -87,11 +88,11 @@ Three `KpiStat` tiles. The counters are report-specific and are the answer to th
 
 ### Band 3 — the grid
 
-`SectionTitle` labels the grid and carries the active range: *"Fire list"* or *"Attendance 2026-08-31 — 2026-09-06"*. Below it, one card with `bodyStyle={{padding:0}}` holding a `TableToolbar` on a hairline, then the `DataTable` in 4px padding.
+`SectionTitle` labels the grid and carries the active range: *"Fire list"* or *"Attendance 2026-08-31 to 2026-09-06"*. Below it, one card with `bodyStyle={{padding:0}}` holding a `TableToolbar` on a hairline, then the `DataTable` in 4px padding.
 
 **Toolbar** — search-within-results (240px, search prefix, clearable), row count, then `CSV` and `PDF` export buttons as small default buttons. The search narrows rows already returned; it is explicitly *not* a filter and never produces a chip.
 
-**Fire List columns** are unchanged from the current page: `#`, Name, Surname, Last activity, Student, Status — with the same sortable columns, the same status→colour mapping, and the same whole-row washes (mint / amber / slate).
+**Fire List columns** are unchanged from the current page: `#`, Name, Surname, Form group (`—` when empty), Last activity, Student, Status, with the same sortable columns, the same status→colour mapping, and the same whole-row washes (mint / amber / slate).
 
 **Attendance is a matrix (pivot grid), not an aggregate list.** One row per visitor, one column per day in the applied range:
 
@@ -128,7 +129,7 @@ Three `KpiStat` tiles. The counters are report-specific and are the answer to th
 | Absent | `—` in `--el-text-color-disabled` | none — stays blank |
 | Weekend / future | empty | `--el-fill-color-lighter` |
 
-Every cell carries a native `title` with the precise values (`Lovelace — 08:41 to 16:07`, `Lovelace — signed in 09:12, still in the building`), so the grid stays scannable without hiding the detail.
+Every cell carries a native `title` with the precise values (`Lovelace, 08:41 to 16:07`, `Lovelace, signed in 09:12, still in the building`), so the grid stays scannable without hiding the detail.
 
 Tints are `light-9` and `fill` tokens only. A saturated fill repeated across 31 columns is unreadable, and absence is never tinted — blank space is what makes a gap visible at a glance. A `Legend` sits on its own hairline row directly above the grid; a tinted grid without a key is not shippable.
 
@@ -150,7 +151,7 @@ No row washes on attendance: the cells already carry state, and the row-wash voc
 2. **One thing changes shape, one thing changes values.** Tabs change the shape of the page. Everything below changes values. Do not put a report switcher in the filter row, and do not put a filter in the tab bar.
 3. **Chips are the source of truth for "what am I looking at".** If a filter can affect results, it must produce a chip. A filter with no chip is a filter users will forget is on.
 4. **Preserve shared filter state across switches.** Re-picking Students and three grades after every tab change is the fastest way to make a workspace feel worse than two separate pages.
-5. **Export what is on screen.** CSV and PDF should honour applied filters, the results search and the current sort — not the unfiltered set. Label the confirmation toast so it is unambiguous: `Export started — CSV`.
+5. **Export what is on screen.** CSV and PDF should honour applied filters, the results search and the current sort — not the unfiltered set. Label the confirmation toast so it is unambiguous: `Export started: CSV`.
 6. **Keep the range and the presets adjacent.** They are one decision. Splitting them (presets above the fold, picker in a dropdown elsewhere) reliably produces users who never find the custom range.
 7. **Don't add a third summary row per report.** Three KPIs is the ceiling; beyond that the band competes with the grid it is supposed to introduce.
 8. **Responsive.** Below 900px the filter row wraps (it already does — `FilterBar` is `flex-wrap`), the KPI grid drops to one column, and the tab bar stays horizontal. The attendance matrix always scrolls horizontally and keeps its two sticky columns; do not stack cells into a card list. This is a desktop reporting tool.

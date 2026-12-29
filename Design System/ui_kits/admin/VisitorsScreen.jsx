@@ -9,13 +9,24 @@ function fmt(str) {
   return new Date(str).toLocaleString('en-GB');
 }
 
+const FORM_GROUP_MAX = 32;
+const norm = (v) => (v || '').trim();
+/* Mirrors the app's notice under the autocomplete: new value, or a near-duplicate of an existing one. */
+const formGroupNotice = (value, existing) => {
+  const v = norm(value);
+  if (!v || !existing.length) return '';
+  const match = existing.find(fg => fg.toLowerCase() === v.toLowerCase());
+  if (!match) return 'New form group';
+  return match !== v ? 'Similar to existing "' + match + '"' : '';
+};
+
 function VisitorsScreen({ notify }) {
   const [rows, setRows] = React.useState(window.IL_DATA.visitors);
   const [q, setQ] = React.useState('');
   const [qName, setQName] = React.useState('');
   const [qGrade, setQGrade] = React.useState('');
   const [current, setCurrent] = React.useState(null);
-  const [form, setForm] = React.useState({ id: null, name: '', surname: '', is_student: false, grade: 0, keys: [] });
+  const [form, setForm] = React.useState({ id: null, name: '', surname: '', is_student: false, grade: 0, form_group: '', keys: [] });
   const [newKey, setNewKey] = React.useState('');
   const [trackRow, setTrackRow] = React.useState(null);
   const [action, setAction] = React.useState('sign_in');
@@ -32,9 +43,9 @@ function VisitorsScreen({ notify }) {
 
   const select = (row) => {
     setCurrent(row);
-    setForm({ id: row.id, name: row.name, surname: row.surname, is_student: row.is_student, grade: row.grade || 0, keys: [...row.keys] });
+    setForm({ id: row.id, name: row.name, surname: row.surname, is_student: row.is_student, grade: row.grade || 0, form_group: row.form_group || '', imported: row.imported_from_isams, keys: [...row.keys] });
   };
-  const reset = () => { setCurrent(null); setForm({ id: null, name: '', surname: '', is_student: false, grade: 0, keys: [] }); setNewKey(''); };
+  const reset = () => { setCurrent(null); setForm({ id: null, name: '', surname: '', is_student: false, grade: 0, form_group: '', keys: [] }); setNewKey(''); };
   const save = () => { notify('success', form.id ? 'Visitor updated' : 'Visitor created'); reset(); };
   const addKey = () => {
     if (!newKey.trim()) return;
@@ -53,6 +64,10 @@ function VisitorsScreen({ notify }) {
     if (current && current.id === confirmRow.id) reset();
     setConfirmRow(null);
   };
+
+  const formGroups = [...new Set(rows.map(r => r.form_group).filter(Boolean))].sort();
+  const fgError = norm(form.form_group).length > FORM_GROUP_MAX ? 'Max ' + FORM_GROUP_MAX + ' characters' : '';
+  const fgNotice = formGroupNotice(form.form_group, formGroups);
 
   const trackMeta = action === 'sign_in'
     ? { badge: 'Sign In', intent: 'success', title: 'Register arrival', hint: 'Use this when the visitor has arrived and needs a manual check-in.', submit: 'Sign In Visitor', ph: 'Example: Visitor arrived at reception and forgot to scan.' }
@@ -76,6 +91,7 @@ function VisitorsScreen({ notify }) {
             { label: 'RFID Count', width: 96, render: r => r.keys.length },
             { label: 'Student', width: 84, render: r => r.is_student ? <Tag type="success" size="small">Yes</Tag> : <Tag type="info" size="small">No</Tag> },
             { label: 'Grade', width: 68, render: r => r.is_student ? r.grade : '' },
+            { label: 'Form group', width: 100, render: r => r.form_group || '—' },
             { label: 'Updated', width: 150, render: r => fmt(r.updated_at) },
             { label: '', width: 56, align: 'center', render: r => (
               <Button type="primary" circle size="small" onClick={() => { setTrackRow(r); setAction('sign_in'); setReason(''); }}
@@ -95,6 +111,10 @@ function VisitorsScreen({ notify }) {
         <FormField label="Surname" required><Input value={form.surname} onChange={v => setForm(f => ({ ...f, surname: v }))} iconBase={IB} /></FormField>
         <FormField label="Is Student"><Switch checked={form.is_student} onChange={v => setForm(f => ({ ...f, is_student: v }))} /></FormField>
         {form.is_student && <FormField label="Grade"><InputNumber value={form.grade} onChange={v => setForm(f => ({ ...f, grade: v }))} min={0} iconBase={IB} /></FormField>}
+        <FormField label="Form group" error={fgError}>
+          <Input value={form.form_group} onChange={v => setForm(f => ({ ...f, form_group: v }))} disabled={!!form.imported} clearable iconBase={IB} />
+          {!fgError && fgNotice && <div style={{ marginTop: 4, fontSize: 'var(--il-fs-meta)', lineHeight: 1.4, color: 'var(--el-color-warning)' }}>{fgNotice}</div>}
+        </FormField>
         {form.id && (
           <>
             <FormField label="RFID Add">
@@ -127,12 +147,12 @@ function VisitorsScreen({ notify }) {
               <div style={{ display: 'grid', gap: 8 }}>
                 <div><Tag type={trackMeta.intent} effect="dark" round>{trackMeta.badge}</Tag></div>
                 <div style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.2, color: 'var(--il-text-dialog)' }}>{trackRow.name} {trackRow.surname}</div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: '#111827' }}>{trackMeta.title}</div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--il-text-strong)' }}>{trackMeta.title}</div>
                 <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--il-text-dialog-soft)' }}>{trackMeta.hint}</p>
               </div>
             </div>
             <div style={{ display: 'grid', gap: 10 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 'var(--il-tracking-label)', textTransform: 'uppercase', color: '#374151' }}>Action</div>
+              <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 'var(--il-tracking-label)', textTransform: 'uppercase', color: 'var(--il-text-label)' }}>Action</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 12 }}>
                 <ActionChoiceCard badge="Sign In" title="Register arrival" intent="success" active={action === 'sign_in'} onClick={() => setAction('sign_in')} />
                 <ActionChoiceCard badge="Sign Out" title="Register departure" intent="danger" active={action === 'sign_out'} onClick={() => setAction('sign_out')} />
@@ -140,8 +160,8 @@ function VisitorsScreen({ notify }) {
             </div>
             <div style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 'var(--il-tracking-label)', textTransform: 'uppercase', color: '#374151' }}>Reason</div>
-                <span style={{ fontSize: 12, fontWeight: 600, color: '#dc2626' }}>Required</span>
+                <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 'var(--il-tracking-label)', textTransform: 'uppercase', color: 'var(--il-text-label)' }}>Reason</div>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--il-text-required)' }}>Required</span>
               </div>
               <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--il-text-dialog-soft)' }}>Add a short note so other administrators understand why this visit was recorded manually.</p>
               <Textarea value={reason} onChange={setReason} rows={4} placeholder={trackMeta.ph} />
@@ -150,7 +170,7 @@ function VisitorsScreen({ notify }) {
         )}
       </Dialog>
 
-      <ConfirmDialog open={!!confirmRow} title="Confirm" intent="warning" iconBase={IB}
+      <ConfirmDialog open={!!confirmRow} title="Confirm Delete" intent="warning" iconBase={IB}
         message={confirmRow ? 'Delete visitor "' + confirmRow.name + ' ' + confirmRow.surname + '"?' : ''}
         confirmLabel="Delete" onConfirm={doDelete} onCancel={() => setConfirmRow(null)} />
     </div>

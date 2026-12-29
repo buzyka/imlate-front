@@ -54,6 +54,19 @@ export function computeExpiresAt(data, now) {
 }
 
 /** Accepts only in-app paths ("/reports"), never protocol-relative or absolute URLs. */
+/**
+ * Toast text for a failed login. Credentials errors get the one long-form message, a server
+ * message is passed through, anything else (network error, 5xx without a body) gets the
+ * generic failure, never the raw transport text such as "Network Error".
+ */
+export function loginErrorMessage(error) {
+  const status = error?.response?.status
+  if (status === 401 || status === 403) return 'Incorrect username or password. Please try again.'
+  const backendMessage = error?.response?.data?.message
+  if (typeof backendMessage === 'string' && backendMessage.trim()) return backendMessage
+  return 'Failed to log in'
+}
+
 export function sanitizeRedirect(value) {
   if (typeof value !== 'string') return '/'
   if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/'

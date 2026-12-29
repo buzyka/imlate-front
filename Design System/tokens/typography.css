@@ -1,5 +1,6 @@
 :root{
 /* No webfonts ship with ImLate — the admin runs on the Element Plus system stack. */
+/* --el-font-family is reference only, not applied: the app uses Element Plus's full stack, which also lists CJK families before sans-serif. */
 --el-font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; /* @kind font */
 --il-font-sans:var(--el-font-family);
 --il-font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;

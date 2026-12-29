@@ -1,5 +1,5 @@
 /**
- * Single-number summary tile for the Quick Stats counters (signed in / signed out / not signed).
+ * Single-number summary tile for the Reports counters (signed in / signed out / not signed).
  *
  */
 export interface KpiStatProps {

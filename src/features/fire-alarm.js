@@ -7,7 +7,7 @@ export const FIRE_ALARM_DURATIONS = Object.freeze([
 
 export const FIRE_ALARM_POLL_INTERVAL_MS = 10 * 60 * 1000
 
-export const FIRE_ALARM_BANNER_TEXT = 'Fire Alarm is active'
+export const FIRE_ALARM_BANNER_TEXT = 'Fire alarm is active'
 
 export function createDefaultFireAlarmState() {
   return {

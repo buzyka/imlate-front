@@ -23,7 +23,10 @@ function AdminUsersScreen({ notify }) {
   const reset = () => { setCurrent(null); setForm({ id: null, username: '', password: '', name: '', surname: '', role: 'admin', is_active: true }); setShowPw(false); };
   const pwError = pw.password && pw.password.length < 8 ? 'At least 8 characters'
     : pw.password && !/[A-Z]/.test(pw.password) ? 'Must contain an uppercase letter' : '';
-  const confirmError = pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
+  const [pwTried, setPwTried] = React.useState(false);
+  const confirmError = pwTried && !pw.confirm ? 'Password confirmation is required'
+    : pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';
+  const closePw = () => { setShowPw(false); setPwTried(false); setPw({ password: '', confirm: '' }); };
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) var(--il-side-panel-width-lg)', gap: 16, padding: 20, background: 'var(--il-surface-page)', minHeight: '100%', animation: 'il-fade-up var(--il-dur-enter) var(--il-ease)' }}>
@@ -75,8 +78,8 @@ function AdminUsersScreen({ notify }) {
                   <Input value={pw.confirm} onChange={v => setPw(p => ({ ...p, confirm: v }))} type="password" showPassword placeholder="Confirm new password" iconBase={IB} />
                 </FormField>
                 <FormActions labelWidth="var(--il-form-label-width-lg)">
-                  <Button type="primary" onClick={() => { notify('success', 'Password updated successfully'); setShowPw(false); setPw({ password: '', confirm: '' }); }}>Save Password</Button>
-                  <Button onClick={() => { setShowPw(false); setPw({ password: '', confirm: '' }); }}>Cancel</Button>
+                  <Button type="primary" onClick={() => { if (!pw.password || !pw.confirm || pwError || pw.confirm !== pw.password) { setPwTried(true); return; } notify('success', 'Password updated successfully'); closePw(); }}>Save Password</Button>
+                  <Button onClick={closePw}>Cancel</Button>
                 </FormActions>
               </>
             )}
