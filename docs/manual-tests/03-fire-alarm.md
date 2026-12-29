@@ -63,10 +63,12 @@ Pre: signed in
 1. In the DevTools console, run:
    `document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('fireAlarm').$patch({ enabled: true })`
 2. Check the bar at 1440px and at 560px wide.
-3. Reload the page to restore the real state.
+3. Press Tab until Fire Alarm has focus.
+4. Reload the page to restore the real state.
 
 Expected:
 - **Bar:** red, with `Fire alarm is active` in white, a white user name, and Logout readable.
+- **Step 3:** Fire Alarm shows a 2px white focus ring (blue would not show on the red bar).
 - **At 560px:** the text is cut off with `…` and does not wrap; the bar stays 36px tall.
 
 ### FIRE-07 Activation fails

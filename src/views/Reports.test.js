@@ -197,7 +197,7 @@ test('Reports: a failed load shows an error message', async () => {
   error.mockRestore()
 })
 
-test('Reports: grade and form group disable each other, with a hint under the filters', async () => {
+test('Reports: grade and form group disable each other, with the hint and mode tag under their own select', async () => {
   const wrapper = await mountReports()
   const disabled = (label) => wrapper.find(`.el-select [aria-label="${label}"]`).attributes('disabled') !== undefined
   wrapper.vm.draft.type = true
@@ -206,13 +206,27 @@ test('Reports: grade and form group disable each other, with a hint under the fi
   wrapper.vm.draft.grades = [9]
   await flushPromises()
   assert.equal(disabled('Form groups'), true)
-  assert.match(wrapper.find('.filter-hint').text(), /Clear the grade filter to filter by form group/)
+  const stackOf = (label) => wrapper.find(`.el-select [aria-label="${label}"]`).element.closest('.filter-stack')
+  assert.match(
+    stackOf('Form groups').querySelector('.filter-hint').textContent,
+    /Clear the grade filter to filter by form group/,
+  )
+  assert.equal(stackOf('Grades').querySelector('.grade-mode').textContent.trim(), 'Single grade mode')
+  assert.equal(wrapper.findAll('.filter-hint').length, 1)
+  wrapper.vm.draft.grades = [9, 11]
+  await flushPromises()
+  assert.equal(stackOf('Grades').querySelector('.grade-mode').textContent.trim(), 'Multi grade mode')
 
   wrapper.vm.draft.formGroups = ['9 A']
   wrapper.vm.draft.grades = []
   await flushPromises()
   assert.equal(disabled('Grades'), true)
-  assert.match(wrapper.find('.filter-hint').text(), /Clear the form group filter to filter by grade/)
+  assert.match(
+    stackOf('Grades').querySelector('.filter-hint').textContent,
+    /Clear the form group filter to filter by grade/,
+  )
+  assert.equal(stackOf('Grades').querySelector('.grade-mode'), null)
+  assert.equal(wrapper.findAll('.filter-hint').length, 1)
 })
 
 test('Reports: a failed load keeps the chips and the pager on what the rows were loaded with', async () => {

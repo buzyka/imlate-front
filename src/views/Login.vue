@@ -45,9 +45,12 @@ onMounted(async () => {
 })
 
 const form = reactive({ username: '', password: '' })
+// On change only, not on blur: tabbing through the untouched form shows no errors (the Login button is
+// disabled anyway). A field the user typed in and cleared shows its error at once; submit stays blocked
+// until both fields have text.
 const rules = {
-  username: [{ required: true, message: 'Username is required', trigger: ['blur', 'change'] }],
-  password: [{ required: true, message: 'Password is required', trigger: ['blur', 'change'] }],
+  username: [{ required: true, message: 'Username is required', trigger: 'change' }],
+  password: [{ required: true, message: 'Password is required', trigger: 'change' }],
 }
 const formRef = ref()
 const loading = ref(false)

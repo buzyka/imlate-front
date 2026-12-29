@@ -1,8 +1,9 @@
 import React from 'react';
 
+// Items align to the top: a tag or hint under one control must not move the others down.
 export function FilterBar({ children, style }) {
   return (
-    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', ...style }}>{children}</div>
+    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start', ...style }}>{children}</div>
   );
 }
 

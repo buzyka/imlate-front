@@ -56,9 +56,10 @@ Pre: `Visitor type` = Students (draft is enough)
 3. Clear the grades and pick a form group.
 
 Expected:
-- **One grade:** a green `Single grade mode` tag. `All form groups` is disabled, with the hint `Clear the grade filter to filter by form group`.
+- **One grade:** a green `Single grade mode` tag right under `Select grade(s)`. `All form groups` is disabled, with the hint `Clear the grade filter to filter by form group` right under it.
 - **Two grades:** the tag changes to amber `Multi grade mode`.
-- **Form group:** `Select grade(s)` is disabled, with the hint `Clear the form group filter to filter by grade`.
+- **Form group:** `Select grade(s)` is disabled, with the hint `Clear the form group filter to filter by grade` under it.
+- **Layout:** the other filters stay on the same line as before; the tag and hint only add height under their own control.
 - The mode tags describe the controls (draft); the chips only change after Apply (`Grade: 9`, `Grades: 9, 11`, `Form group: 6 A`).
 
 ### REP-05 Last name
@@ -191,7 +192,7 @@ Expected:
 - **Applied row:** a chip `Range: <Monday> to <Sunday>` (with `to`, no dash), plus any filters applied on the Fire list except Status.
 - **Counters:** `AVG HOURS / DAY` (blue number, hint `N of M working days elapsed`), `LATE ARRIVALS` (amber, hint `After 09:00` or the saved time) and `ABSENCES` (grey, hint `Working days with no check-in`).
 - **Title:** `Attendance <from> to <to>`.
-- **Matrix card:** the toolbar (search, `N rows`, CSV, PDF), then a legend row (`Signed in`, `Completed`, `Late arrival` with `after 09:00`, `Absent`, `Weekend / not yet`), then the grid.
+- **Matrix card:** the toolbar (search, `N rows`, CSV, PDF), then a legend row (`Signed in`, `Completed`, `Late arrival` with `after 09:00`, `Absent` with `dash`, `Weekend / not yet`), then the grid.
 - **Grid:** `#` and `Surname & First Name` frozen on the left (surname in bold), one column per day with the weekday above the day number (the month next to the first column and the 1st), `Total hrs` frozen on the right, and a `Present / day` footer.
 - **Below:** `N visitors × 7 days` and the pager.
 - **First load:** skeletons shaped like the counters and the grid.
@@ -220,7 +221,7 @@ Expected:
 - **Signed in, still inside (today only):** a green dot and `In` on a pale green cell (amber when they came late). Tooltip `..., signed in 09:12, still in the building`.
 - **A single scan on a past day:** the check-in time (`08:30`), never `In`. Tooltip `..., signed in 08:30, no sign-out recorded`.
 - **Hours but no sign-out (the last scan was a sign-in):** the hours, with the tooltip `..., signed in 09:30, no sign-out recorded`.
-- **Absent:** a grey `—` with no tint. Tooltip `..., no check-in recorded`.
+- **Absent:** a grey `—` with no tint. Tooltip `..., no check-in recorded`. The legend's `Absent` hint reads `dash`, matching the cell.
 - **Weekends and days that have not occurred yet:** empty, on a recessed grey. Never `0`.
 - **Days before the visitor was added:** empty with no tint.
 - No row tints: only the cells carry state.

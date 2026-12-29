@@ -11,7 +11,9 @@
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* The kit centres; with equal-height controls that is the same. A tag or hint under one control
+     (Reports grades) must not move the others down to its middle, so align to the top. */
+  align-items: flex-start;
   gap: var(--il-space-3);
 }
 </style>

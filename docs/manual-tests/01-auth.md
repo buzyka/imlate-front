@@ -35,12 +35,14 @@ Expected:
 ### AUTH-04 Empty fields cannot be submitted
 Data: read-only
 Pre: logged out
-1. Leave one or both fields empty and press Enter.
-2. Type in a field and then clear it.
+1. Without typing, click or Tab from Username to Password and back.
+2. Leave one or both fields empty and press Enter.
+3. Type in a field and then clear it.
 
 Expected:
+- **Untouched form:** no `required` errors while moving between the empty fields.
 - Login stays disabled and no request is sent.
-- A cleared field shows `Username is required` or `Password is required`.
+- A cleared field shows `Username is required` or `Password is required` as soon as it is empty; it goes away when you type again.
 
 ### AUTH-05 Deep link redirects through login
 Data: read-only

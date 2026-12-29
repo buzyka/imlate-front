@@ -35,12 +35,12 @@
         </el-table-column>
         <el-table-column label="Created" width="150">
           <template #default="scope">
-            {{ formatDate(scope.row.created_at) }}
+            {{ formatDateTime(scope.row.created_at) }}
           </template>
         </el-table-column>
         <el-table-column label="Updated" width="150">
           <template #default="scope">
-            {{ formatDate(scope.row.updated_at) }}
+            {{ formatDateTime(scope.row.updated_at) }}
           </template>
         </el-table-column>
         <!-- stays in view when the table scrolls sideways. Edit does what a row click does, for
@@ -153,7 +153,9 @@
               />
             </el-form-item>
 
-            <el-form-item class="form-actions">
+            <!-- The main form's label width: at the 160px of these labels the two buttons do not fit
+                 the 400px panel and wrap. This also lines them up with Update and Reset above. -->
+            <el-form-item class="form-actions" label-width="var(--il-form-label-width)">
               <el-button type="primary" :loading="savingPassword" @click="savePassword"> Save Password </el-button>
               <el-button @click="cancelPasswordChange">Cancel</el-button>
             </el-form-item>
@@ -171,6 +173,8 @@ import { ElMessage } from 'element-plus'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
 import { focusFirstField } from '../features/focus.js'
+import { formatDateTime } from '../features/format.js'
+import { confirmPasswordValidator, validatePasswordStrength } from '../features/password-rules.js'
 
 /* STATE */
 const users = ref([])
@@ -196,7 +200,7 @@ const formRules = {
   username: [{ required: true, message: 'Username is required', trigger: 'blur' }],
   password: [
     { required: true, message: 'Password is required', trigger: 'blur' },
-    { min: 6, message: 'Password must be at least 6 characters', trigger: 'blur' },
+    { min: 6, message: 'At least 6 characters', trigger: 'blur' },
   ],
   name: [{ required: true, message: 'Name is required', trigger: 'blur' }],
   surname: [{ required: true, message: 'Surname is required', trigger: 'blur' }],
@@ -219,12 +223,6 @@ async function refresh() {
   } catch {
     ElMessage.error('Failed to load users')
   }
-}
-
-/* FORMAT DATE */
-function formatDate(str) {
-  if (!str) return ''
-  return new Date(str).toLocaleString('en-GB') // 25/09/2026, 14:19:56, as in the UI kit
 }
 
 /* ROW SELECT → EDIT */
@@ -324,29 +322,14 @@ const savingPassword = ref(false)
 const passwordFormRef = ref(null)
 const passwordForm = ref({ password: '', confirmPassword: '' })
 
-const validateStrength = (_rule, value, callback) => {
-  if (!value) return callback(new Error('Password is required'))
-  if (value.length < 8) return callback(new Error('At least 8 characters'))
-  if (!/[a-z]/.test(value)) return callback(new Error('Must contain a lowercase letter'))
-  if (!/[A-Z]/.test(value)) return callback(new Error('Must contain an uppercase letter'))
-  if (!/[0-9]/.test(value)) return callback(new Error('Must contain a digit'))
-  callback()
-}
-
-const validateConfirm = (_rule, value, callback) => {
-  if (!value) return callback(new Error('Password confirmation is required'))
-  if (value !== passwordForm.value.password) return callback(new Error('Passwords do not match'))
-  callback()
-}
-
 const passwordRules = {
   password: [
     { required: true, message: 'Password is required', trigger: 'blur' },
-    { validator: validateStrength, trigger: 'blur' },
+    { validator: validatePasswordStrength, trigger: 'blur' },
   ],
   confirmPassword: [
     { required: true, message: 'Password confirmation is required', trigger: 'blur' },
-    { validator: validateConfirm, trigger: 'blur' },
+    { validator: confirmPasswordValidator(() => passwordForm.value.password), trigger: 'blur' },
   ],
 }
 

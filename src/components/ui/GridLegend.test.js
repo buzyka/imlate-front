@@ -14,7 +14,7 @@ test('shows a swatch, a label and the hint for each item', () => {
           border: 'var(--el-color-warning-light-5)',
           hint: 'after 09:00',
         },
-        { label: 'Absent', hint: 'blank cell' },
+        { label: 'Absent', hint: 'dash' },
         { label: 'Weekend / not yet', swatch: 'var(--el-fill-color-lighter)' },
       ],
     },

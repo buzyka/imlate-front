@@ -210,7 +210,7 @@ const legendItems = computed(() => [
     border: 'var(--el-color-warning-light-5)',
     hint: `after ${lateAfter.value}`,
   },
-  { label: 'Absent', hint: 'blank cell' },
+  { label: 'Absent', hint: 'dash' },
   { label: 'Weekend / not yet', swatch: 'var(--el-fill-color-lighter)' },
 ])
 

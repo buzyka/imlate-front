@@ -36,9 +36,7 @@
 
               <div class="asset-meta">
                 <span>Accepted: {{ slot.acceptLabel }}</span>
-                <span v-if="assetState(slot.key).updated_at"
-                  >Updated: {{ formatDate(assetState(slot.key).updated_at) }}</span
-                >
+                <span v-if="assetUpdated(slot.key)">Updated: {{ assetUpdated(slot.key) }}</span>
               </div>
 
               <input
@@ -85,6 +83,8 @@
                     :max="60"
                     :step="0.1"
                     :precision="1"
+                    v-bind="decimalInputProps"
+                    value-on-clear="min"
                     controls-position="right"
                   />
                 </el-form-item>
@@ -96,6 +96,8 @@
                     :max="60"
                     :step="0.1"
                     :precision="1"
+                    v-bind="decimalInputProps"
+                    value-on-clear="min"
                     controls-position="right"
                   />
                 </el-form-item>
@@ -126,6 +128,7 @@ import {
   saveThemeSettings,
   uploadThemeAsset,
 } from '../services/theme.js'
+import { decimalInputProps, formatDateTime } from '../features/format.js'
 import PageHeader from '../components/ui/PageHeader.vue'
 import LateThresholdCard from '../components/settings/LateThresholdCard.vue'
 
@@ -243,11 +246,9 @@ function setFileInputRef(slot, el) {
   if (el) fileInputs.value[slot] = el
 }
 
-function formatDate(value) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString()
+// empty when the asset was never changed (no date, or the backend's zero date)
+function assetUpdated(slot) {
+  return formatDateTime(assetState(slot).updated_at)
 }
 
 function msToSeconds(ms) {
@@ -299,11 +300,16 @@ onMounted(fetchTheme)
   --el-box-shadow-light: var(--il-shadow-card);
 }
 
+/* The tag sits on the title line: centred, it dropped lower on a card whose description wraps to three lines */
 .asset-card-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--il-space-3);
+}
+
+.asset-card-header .el-tag {
+  flex: none;
 }
 
 /* The one gradient the design system allows */

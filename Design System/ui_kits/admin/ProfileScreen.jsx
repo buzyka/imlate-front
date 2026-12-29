@@ -4,7 +4,7 @@ const IB = '../../assets/icons';
 function ProfileScreen({ userName, notify }) {
   const [show, setShow] = React.useState(false);
   const [pw, setPw] = React.useState({ password: '', confirm: '' });
-  const err = pw.password && pw.password.length < 8 ? 'Password must be at least 8 characters' : '';
+  const err = pw.password && pw.password.length < 8 ? 'At least 8 characters' : '';
   const [tried, setTried] = React.useState(false);
   const cerr = tried && !pw.confirm ? 'Password confirmation is required'
     : pw.confirm && pw.confirm !== pw.password ? 'Passwords do not match' : '';

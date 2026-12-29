@@ -39,7 +39,7 @@ const LEGEND = [
   { label: 'Signed in', swatch: 'var(--el-color-success-light-9)', border: 'var(--el-color-success-light-5)', hint: 'still in the building' },
   { label: 'Completed', swatch: 'var(--el-fill-color-light)', hint: 'hours present' },
   { label: 'Late arrival', swatch: 'var(--el-color-warning-light-9)', border: 'var(--el-color-warning-light-5)', hint: 'after 09:00' },
-  { label: 'Absent', hint: 'blank cell' },
+  { label: 'Absent', hint: 'dash' },
   { label: 'Weekend / not yet', swatch: 'var(--el-fill-color-lighter)' }
 ];
 
@@ -75,9 +75,12 @@ function ReportsScreen({ notify }) {
     }));
   }, [draft.type]);
 
-  /* Grade and form group are mutually exclusive: "6 A" already implies grade 6. */
-  const filterHint = draft.formGroups.length ? 'Clear the form group filter to filter by grade'
-    : draft.grades.length ? 'Clear the grade filter to filter by form group' : '';
+  /* Grade and form group are mutually exclusive: "6 A" already implies grade 6.
+     Each hint sits under the control it explains, the grade mode tag under the grade select. */
+  const gradeHint = draft.formGroups.length ? 'Clear the form group filter to filter by grade' : '';
+  const formGroupHint = draft.grades.length ? 'Clear the grade filter to filter by form group' : '';
+  const STACK = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 };
+  const HINT = { fontSize: 'var(--il-fs-meta)', color: 'var(--el-text-color-secondary)' };
 
   const set = (patch) => setDraft(d => ({ ...d, ...patch }));
   const apply = () => { setApplied(draft); setPage(1); };
@@ -215,19 +218,24 @@ function ReportsScreen({ notify }) {
           <Select value={draft.status} onChange={v => set({ status: v })} clearable placeholder="Status" options={STATUS_OPTS} iconBase={IB} />
         </FilterItem>
         <FilterItem>
-          <Select multiple value={draft.grades} onChange={v => set({ grades: v })} disabled={draft.type !== true || draft.formGroups.length > 0} placeholder="Select grade(s)" options={GRADES} iconBase={IB} />
+          <div style={STACK}>
+            <Select multiple value={draft.grades} onChange={v => set({ grades: v })} disabled={draft.type !== true || draft.formGroups.length > 0} placeholder="Select grade(s)" options={GRADES} iconBase={IB} style={{ alignSelf: 'stretch' }} />
+            {draft.grades.length === 1 && <Tag type="success">Single grade mode</Tag>}
+            {draft.grades.length > 1 && <Tag type="warning">Multi grade mode</Tag>}
+            {gradeHint && <span style={HINT}>{gradeHint}</span>}
+          </div>
         </FilterItem>
         <FilterItem>
-          <Select multiple clearable value={draft.formGroups} onChange={v => set({ formGroups: v })} disabled={draft.grades.length > 0} placeholder="All form groups" options={formGroupOptions(draft.type).map(fg => ({ label: fg, value: fg }))} iconBase={IB} />
+          <div style={STACK}>
+            <Select multiple clearable value={draft.formGroups} onChange={v => set({ formGroups: v })} disabled={draft.grades.length > 0} placeholder="All form groups" options={formGroupOptions(draft.type).map(fg => ({ label: fg, value: fg }))} iconBase={IB} style={{ alignSelf: 'stretch' }} />
+            {formGroupHint && <span style={HINT}>{formGroupHint}</span>}
+          </div>
         </FilterItem>
         {report === 'fire' && (
           <FilterItem>
             <Input value={draft.surname} onChange={v => set({ surname: v })} placeholder="Last name" prefixIcon="search" clearable iconBase={IB} />
           </FilterItem>
         )}
-        {draft.grades.length === 1 && <Tag type="success">Single grade mode</Tag>}
-        {draft.grades.length > 1 && <Tag type="warning">Multi grade mode</Tag>}
-        {filterHint && <span style={{ flexBasis: '100%', fontSize: 'var(--il-fs-meta)', color: 'var(--el-text-color-secondary)' }}>{filterHint}</span>}
       </FilterBar>
 
       {report === 'attendance' && (

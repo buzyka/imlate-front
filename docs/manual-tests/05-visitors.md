@@ -12,10 +12,11 @@ Pre: signed in
 1. Open Visitors.
 
 Expected:
-- **Header:** the card is titled `Visitors`, with three search fields: `Search by name or surname`, `Search by name` and `Search by grade`.
+- **Header:** the card is titled `Visitors`, with three search fields: `Search by name or surname`, `Search by name` and `Search by grade`. They sit in one row at 1440px and wrap to two rows at 900px and one per row at 700px. Between about 900 and 1110px the edit panel still sits beside the table, so the card is narrow and the fields stack one per row. No placeholder is cut off at any width.
 - **Columns:** avatar (or a grey `No image` circle), ID, Name, Surname, RFID Count, Student (`Yes` or `No`), Grade, Form group, Updated (as `25/09/2026, 14:19:56`), then a round grey Edit button, a blue track button and a red delete button per row, side by side in one pinned column.
 - **Narrow table:** at 1440px the table scrolls sideways inside its card; the Edit, track and delete buttons stay pinned on the right. With no visitors it reads `No data found`.
-- **Below 900px:** the edit panel moves under the table; clicking a row scrolls down to it.
+- **Pages:** 20 rows per page, with a pager (`prev`, page numbers, `next`) at the bottom right of the card. No pager when 20 or fewer visitors match. Between about 900 and 1110px (edit panel beside the table) the pager buttons are smaller and the whole pager stays inside the card; at 901px it scrolls sideways inside the card. Nothing is cut off at any width.
+- **Below 900px:** the edit panel moves under the page of 20 rows and the pager; clicking a row scrolls down to it.
 - **Right panel:** titled `Create Visitor`, with the form labels right-aligned next to the fields.
 - **Look:** matches the UI kit Visitors screen (`ui_kits/admin/index.html#/users`): two white cards with 16px rounded corners and a soft shadow on a light grey page, the table in a rounded frame with a light slate header, round avatars with no stray dots beside them.
 - **If loading fails:** an error message `Failed to load visitors`.
@@ -27,7 +28,7 @@ Pre: on Visitors
 2. Clear it with the X.
 
 Expected:
-- **Step 1:** only rows whose name, surname, grade and form group together contain every word, in any order, case-insensitive.
+- **Step 1:** only rows whose name, surname, grade and form group together contain every word, in any order, case-insensitive. The list starts again on page 1.
 - **Step 2:** clearing restores the full list.
 
 ### VIS-03 Name and grade search
@@ -47,7 +48,21 @@ Pre: on Visitors
 1. Open the filter on the Form group column and pick a group.
 
 Expected:
-- Only visitors in that group (matched case-insensitively) are shown.
+- Only visitors in that group (matched case-insensitively) are shown, from the whole list, not only the page that was open; the list starts again on page 1.
+
+### VIS-04a Paging
+Data: read-only
+Pre: on Visitors, more than 40 visitors
+1. Go to page 3 with the pager.
+2. Click the sort arrow on the Form group column.
+3. Open a visitor, go to another page, then back.
+4. Type a search that matches a handful of visitors.
+
+Expected:
+- **Step 1:** the 41st to 60th visitors in the list show; the table does not reload from the server.
+- **Step 2:** the whole list is sorted (visitors without a form group first when ascending) and the pager goes back to page 1.
+- **Step 3:** the panel keeps the visitor while you page; the row is highlighted again on its page. Clicking the open row again keeps unsaved edits.
+- **Step 4:** one page of results from the top, no pager.
 
 ## Edit panel
 
@@ -67,7 +82,7 @@ Pre: on Visitors
 1. Press Tab until a row's Edit button (pencil) has the focus ring, then press Enter.
 2. Do the same on an imported visitor's row.
 3. Type a key in `RFID Add` without adding it, then press Enter on another visitor's Edit button.
-4. Scroll far down the table and press Enter on a row's Edit button.
+4. Scroll to the bottom of the page of rows and press Enter on the last row's Edit button.
 
 Expected:
 - **Step 1:** the row is highlighted and the panel shows it, as after a click (VIS-05). Focus moves to the panel's first field (Name) with its focus ring. Nothing is saved.
@@ -95,7 +110,7 @@ Pre: on Visitors, panel in `Create Visitor` mode (click Reset if needed)
 Expected:
 - **Message:** `Visitor created`.
 - **Form:** resets to Create mode.
-- **List:** the new visitor appears with Student `Yes` and Grade 7.
+- **List:** stays on the same page; search for the new visitor (`QA`) to find it, with Student `Yes` and Grade 7.
 
 ### VIS-08 Create form validation
 Data: read-only
@@ -129,7 +144,7 @@ Pre: a `QA` visitor selected
 Expected:
 - **Message:** `Visitor updated`.
 - **Form:** resets to Create mode.
-- **List:** shows the new surname.
+- **List:** stays on the same page and shows the new surname.
 
 ### VIS-11 Reset
 Data: read-only

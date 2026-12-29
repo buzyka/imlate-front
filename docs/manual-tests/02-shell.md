@@ -95,4 +95,5 @@ Pre: signed in
 Expected:
 - Focus moves through the logo, the four menu items, Help, Fire Alarm, the user name, Logout, and then the page content, with a visible focus ring.
 - **Menu items and Help:** a 2px blue ring inside the item. Enter on a menu item opens its screen.
+- **Fire Alarm:** a 2px blue ring around the button, not Element Plus's faint light red one (white while the alarm is on, see FIRE-06).
 - **Clicking** a menu item with the mouse shows no ring.

@@ -69,6 +69,7 @@ import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../stores/auth.js'
 import api from '../services/api.js'
+import { confirmPasswordValidator, validatePasswordStrength } from '../features/password-rules.js'
 
 const auth = useAuthStore()
 
@@ -83,35 +84,6 @@ const passwordForm = reactive({
 })
 
 /* VALIDATION RULES */
-const validatePasswordStrength = (_rule, value, callback) => {
-  if (!value) {
-    return callback(new Error('Password is required'))
-  }
-  if (value.length < 8) {
-    return callback(new Error('Password must be at least 8 characters'))
-  }
-  if (!/[a-z]/.test(value)) {
-    return callback(new Error('Password must contain at least one lowercase letter'))
-  }
-  if (!/[A-Z]/.test(value)) {
-    return callback(new Error('Password must contain at least one uppercase letter'))
-  }
-  if (!/[0-9]/.test(value)) {
-    return callback(new Error('Password must contain at least one digit'))
-  }
-  callback()
-}
-
-const validateConfirmPassword = (_rule, value, callback) => {
-  if (!value) {
-    return callback(new Error('Password confirmation is required'))
-  }
-  if (value !== passwordForm.password) {
-    return callback(new Error('Passwords do not match'))
-  }
-  callback()
-}
-
 const passwordRules = {
   password: [
     { required: true, message: 'Password is required', trigger: 'blur' },
@@ -119,7 +91,7 @@ const passwordRules = {
   ],
   confirmPassword: [
     { required: true, message: 'Password confirmation is required', trigger: 'blur' },
-    { validator: validateConfirmPassword, trigger: 'blur' },
+    { validator: confirmPasswordValidator(() => passwordForm.password), trigger: 'blur' },
   ],
 }
 
