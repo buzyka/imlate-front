@@ -330,6 +330,23 @@ test('Reports: a range preset fills the picker; editing the picker switches to C
   assert.equal(wrapper.vm.rangePreset, 'week')
 })
 
+test('Reports: the two range inputs have their own names inside the Range group', async () => {
+  const wrapper = await mountReports()
+  await openAttendance(wrapper)
+
+  const group = wrapper.get('.range-row [role="group"]')
+  assert.equal(group.attributes('aria-label'), 'Range')
+  const inputs = group.findAll('input')
+  assert.deepEqual(
+    inputs.map((input) => input.attributes('placeholder')),
+    ['From', 'To'],
+  )
+  assert.ok(
+    inputs.every((input) => input.attributes('aria-label') === undefined),
+    'no shared aria-label hides the placeholders',
+  )
+})
+
 test('Reports: back on the Fire list, the header sort is gone and so is its order', async () => {
   const wrapper = await mountReports()
   wrapper.findComponent({ name: 'ElTable' }).vm.$emit('sort-change', { prop: 'surname', order: 'descending' })

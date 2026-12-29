@@ -210,7 +210,7 @@ Pre: on Reports
 1. Click the `Attendance Report` tab.
 
 Expected:
-- **Filters:** `All visitors`, `Select grade(s)`, `All form groups` and `Last name`, without `Status`. Below them a row with `Day / Week / Month / Custom` (`Week` selected) and a date range field showing this week, Monday to Sunday.
+- **Filters:** `All visitors`, `Select grade(s)`, `All form groups` and `Last name`, without `Status`. Below them a row with `Day / Week / Month / Custom` (`Week` selected) and a date range field showing this week, Monday to Sunday. A screen reader reads the range as a `Range` group with two fields, `From` and `To`.
 - **Applied row:** a chip `Range: <Monday> to <Sunday>` (with `to`, no dash), plus any filters applied on the Fire list except Status.
 - **Counters:** `AVG HOURS / DAY` (blue number, hint `N of M working days elapsed`), `LATE ARRIVALS` (amber, hint `After 09:00` or the saved time) and `ABSENCES` (grey, hint `Working days with no check-in`).
 - **Title:** `Attendance <from> to <to>`.
@@ -227,7 +227,7 @@ Pre: on the Attendance Report
 3. Click `Apply filters`.
 
 Expected:
-- **Step 1:** the date field changes to the whole month, then to today. `Unapplied changes` shows; the matrix does not reload yet.
+- **Step 1:** the date field changes to the whole month, then to today. `Unapplied changes` shows; the matrix does not reload yet. After `Apply filters` on `Day`, the counts read in the singular where they are one: `N visitors × 1 day` below the grid, `0 of 1 working day elapsed` (or `1 of 1 working day elapsed`) under `AVG HOURS / DAY`; a single visitor reads `1 visitor`.
 - **Step 2:** the calendars start the week on Monday (`Mon` in the first column), the same as the `Week` preset. The segmented control switches to `Custom`.
 - **Step 3:** the matrix reloads on page 1 with one column per day of the new range, and the Range chip and title follow.
 - `Reset` goes back to this week and `Week`. Removing the Range chip does the same.

@@ -134,3 +134,29 @@ test('the header turns red with the banner while the alarm is on', async () => {
   assert.ok(header().classes().includes('app-header--alarm'))
   assert.equal(wrapper.get('.alarm-banner').text(), FIRE_ALARM_BANNER_TEXT)
 })
+
+// happy-dom never finishes the popover's enter transition, so the test raises its show / hide events itself;
+// the popover really closing on Esc is checked in the browser (SHELL-04).
+test('Esc on Help closes it and keeps focus on Help; Esc elsewhere or once closed leaves Help alone', async () => {
+  const wrapper = await mountApp('/users')
+  const help = wrapper.get('.help-btn').element
+  const logout = wrapper.findAll('.app-header .el-button').at(-1).element
+  const popover = wrapper.findComponent({ name: 'ElPopover' })
+  const hide = vi.spyOn(popover.vm.$.exposed, 'hide') // what the template ref calls
+  const escapeOn = (el) => {
+    el.focus()
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  }
+
+  popover.vm.$emit('show')
+  escapeOn(logout)
+  assert.equal(hide.mock.calls.length, 0, 'Esc in another control is not for Help')
+
+  escapeOn(help)
+  assert.equal(hide.mock.calls.length, 1, 'Esc on Help closes it')
+  assert.ok(document.activeElement === help, 'focus stays on Help') // no assert.equal: diffing DOM nodes hangs
+
+  popover.vm.$emit('hide')
+  escapeOn(help)
+  assert.equal(hide.mock.calls.length, 1, 'Help is closed, Esc does nothing')
+})

@@ -46,6 +46,7 @@ Pre: signed in
 1. Click Help at the bottom of the sidebar.
 2. Hover each link tile.
 3. Click outside the popover.
+4. Open it again with Enter on Help and press Esc. Open it once more, Tab to Fire Alarm and press Esc.
 
 Expected:
 - **Popover:** 320px wide, opens to the right of Help.
@@ -53,7 +54,8 @@ Expected:
 - **Versions:** `UI version: <x>` and `Server: <y>`. While the server version loads, it shows `loading...`.
 - **Link tiles:** two, `Documentation` and `Getting Started`, each with an icon. Each opens imlate.buzyka.com in a new tab.
 - **Tile hover:** a blue border and a soft shadow.
-- **Closing:** clicking outside closes the popover.
+- **Closing:** clicking outside closes the popover. Esc on Help (or on a link tile) closes it too and keeps focus on Help, with its ring. Esc while focus is elsewhere (Fire Alarm) leaves Help open: it is for that control.
+- **Link tiles from the keyboard:** the popover sits at the end of the page, so Tab reaches the tiles only after the page content. A focused tile shows the 2px blue ring.
 
 ### SHELL-05 Help when the server version fails
 Data: read-only
@@ -83,6 +85,7 @@ Pre: signed in
 Expected:
 - **Layout:**
   - the sidebar and topbar stay in place;
+  - table headers wrap between words, never inside one: at 1000px and below the Fire list `Name` and `Surname` headers show the whole word with the sort arrows below; at 1000px the Fire list has no sideways scroll, below 900px it scrolls inside its frame;
   - two-column screens (Visitors, Admin Users) stack into one column at 900px and below;
   - Reports filters wrap.
 - **Overflow:** no content is hidden under the sidebar. A horizontal scrollbar on the page is a finding (wide tables and the attendance grid scroll inside their own frame).
@@ -95,5 +98,7 @@ Pre: signed in
 Expected:
 - Focus moves through the logo, the four menu items, Help, Fire Alarm, the user name, Logout, and then the page content, with a visible focus ring.
 - **Menu items and Help:** a 2px blue ring inside the item. Enter on a menu item opens its screen.
-- **Fire Alarm:** a 2px blue ring around the button, not Element Plus's faint light red one (white while the alarm is on, see FIRE-06).
+- **Logo:** a 2px blue ring inside the logo area, not the browser's default outline.
+- **Fire Alarm, the user name, Logout:** a 2px blue ring around the button, not Element Plus's faint light ring (all three white while the alarm is on, see FIRE-06). The same ring on every Element Plus button on the screens (for example `CSV`, `PDF`, `Apply filters`).
+- **Dialogs:** Tab to the close `×` of any dialog, including the confirm dialogs (for example the delete confirm on Visitors): a 2px blue ring around the icon.
 - **Clicking** a menu item with the mouse shows no ring.

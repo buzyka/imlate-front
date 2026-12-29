@@ -16,9 +16,16 @@
         </router-link>
       </nav>
       <div class="aside-spacer"></div>
-      <el-popover placement="right-end" :width="320" trigger="click" @show="fetchBackendVersion">
+      <el-popover
+        ref="helpPopover"
+        placement="right-end"
+        :width="320"
+        trigger="click"
+        @show="onHelpShow"
+        @hide="onHelpHide"
+      >
         <template #reference>
-          <button type="button" class="help-btn">
+          <button ref="helpButton" type="button" class="help-btn">
             <el-icon :size="16"><QuestionFilled /></el-icon>
             <span>Help</span>
           </button>
@@ -129,6 +136,29 @@ const uiVersion = import.meta.env.VITE_APP_VERSION
 const backendVersion = ref('')
 const backendVersionLoading = ref(false)
 
+// Esc closes Help (Element Plus popovers do not) and puts focus back on the Help button.
+const helpPopover = ref(null)
+const helpButton = ref(null)
+
+function closeHelpOnEscape(event) {
+  if (event.key !== 'Escape') return
+  // only when focus is on Help or in its panel: Esc in another control or dialog is not for Help
+  if (event.target !== helpButton.value && !event.target.closest?.('.help-panel')) return
+  helpPopover.value?.hide()
+  helpButton.value?.focus()
+}
+
+function onHelpShow() {
+  fetchBackendVersion()
+  document.addEventListener('keydown', closeHelpOnEscape)
+}
+
+function onHelpHide() {
+  document.removeEventListener('keydown', closeHelpOnEscape)
+}
+
+onUnmounted(onHelpHide)
+
 async function fetchBackendVersion() {
   backendVersionLoading.value = true
   try {
@@ -202,6 +232,11 @@ async function fetchBackendVersion() {
 .app-header--alarm :deep(.el-button.is-text) {
   color: var(--el-color-white);
 }
+/* blue on the red bar is 1.1:1, so keyboard focus is white here, as on Fire Alarm; .app-header doubled to
+   beat the global text-button ring in global.css */
+.app-header.app-header--alarm :deep(.el-button:focus-visible) {
+  outline-color: var(--el-color-white);
+}
 .app-header--alarm :deep(.el-button.is-text:hover) {
   background: var(--el-color-danger-dark-2);
   color: var(--el-color-white);
@@ -225,6 +260,10 @@ async function fetchBackendVersion() {
   display: flex;
   justify-content: center;
   text-decoration: none;
+}
+.menu-logo:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: -2px;
 }
 .menu-logo img {
   width: 100%;
@@ -336,5 +375,9 @@ async function fetchBackendVersion() {
 .help-link-card:hover {
   border-color: var(--el-color-primary);
   box-shadow: var(--il-shadow-link-hover);
+}
+.help-link-card:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: 2px;
 }
 </style>

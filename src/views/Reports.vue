@@ -102,18 +102,21 @@
           <el-radio-button value="month">Month</el-radio-button>
           <el-radio-button value="custom">Custom</el-radio-button>
         </el-radio-group>
-        <el-date-picker
-          v-model="draftRange"
-          type="daterange"
-          class="range-picker"
-          value-format="YYYY-MM-DD"
-          range-separator="to"
-          start-placeholder="From"
-          end-placeholder="To"
-          aria-label="Range"
-          :clearable="false"
-          unlink-panels
-        />
+        <!-- Element Plus puts the picker's aria-label on both inputs; the group names the range and
+             each input keeps its own name from the placeholder (From, To). -->
+        <div role="group" aria-label="Range">
+          <el-date-picker
+            v-model="draftRange"
+            type="daterange"
+            class="range-picker"
+            value-format="YYYY-MM-DD"
+            range-separator="to"
+            start-placeholder="From"
+            end-placeholder="To"
+            :clearable="false"
+            unlink-panels
+          />
+        </div>
       </div>
 
       <!-- APPLIED ROW: chips describe what the server filters on, never the draft -->
@@ -201,14 +204,17 @@
             @sort-change="onSortChange"
             @row-click="openActivity"
           >
-            <el-table-column label="#" width="70" align="center" fixed>
+            <el-table-column label="#" width="56" align="center" fixed>
               <template #default="scope">
                 {{ rowNumber(scope.row) }}
               </template>
             </el-table-column>
             <!-- a row click opens the visitor's activity. The name is the keyboard way in: its click (Enter, Space)
                  bubbles up as a row click, so the current-row highlight follows the visitor that was opened. -->
-            <el-table-column prop="name" label="Name" sortable="custom">
+            <!-- min-width: below 900px the table scrolls sideways; without it Name and Surname shrink to 80px
+                 and the header word is cut. 86px fits the bold word (60px + padding) with the sort arrows below, and stays within the
+                 86-87px both columns get at 1000px, so that width does not scroll. -->
+            <el-table-column prop="name" label="Name" min-width="86" sortable="custom">
               <template #default="scope">
                 <button
                   type="button"
@@ -220,7 +226,7 @@
                 </button>
               </template>
             </el-table-column>
-            <el-table-column prop="surname" label="Surname" sortable="custom" />
+            <el-table-column prop="surname" label="Surname" min-width="86" sortable="custom" />
             <el-table-column prop="form_group" label="Form group" width="130" sortable="custom">
               <template #default="scope">
                 {{ formatFormGroup(scope.row.form_group) }}
@@ -238,7 +244,7 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="Status" width="140">
+            <el-table-column label="Status" width="130">
               <template #default="scope">
                 <StatusTag :status="scope.row.sign_status" soft />
               </template>

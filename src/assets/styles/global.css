@@ -105,6 +105,26 @@ select {
   margin-left: 0;
 }
 
+/* Keyboard focus (SHELL-08): Element Plus buttons and the dialog close button get the app's 2px blue ring,
+   not Element Plus's faint light blue one (buttons) or none at all (dialog close). Mouse clicks show none. */
+.el-button:focus-visible,
+.el-button.is-text:not(.is-disabled):focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: 1px;
+}
+
+/* the close button is a 48px square in the dialog corner; the ring hugs the 16px icon instead */
+.el-dialog__headerbtn:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: -12px;
+}
+
+/* the same for the confirm dialogs (ElMessageBox), whose close button is a 40px square */
+.el-message-box__headerbtn:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: -8px;
+}
+
 /* Dialog hero, shared by Track Visit (Visitors) and Visitor Activity (Reports): the photo with the
    visitor's name next to it, then labelled sections (UI kit patterns/ActionChoiceCard) */
 .dialog-shell {
@@ -168,6 +188,11 @@ select {
   background: var(--il-surface-table-head) !important;
   color: var(--il-text-table-head);
   font-weight: var(--il-fw-semibold);
+}
+
+/* a narrow column wraps its header between words (the sort caret drops to the next line), never inside one */
+.el-table th .cell {
+  overflow-wrap: normal;
 }
 
 .el-table__row:hover td {
