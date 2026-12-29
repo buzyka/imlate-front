@@ -1,6 +1,6 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import { getStatusKey, getStatusOrder, getStatusRowClass, getStatusText, getStatusType } from './visit-status.js'
+import { getStatusRowClass, getStatusText, getStatusType } from './visit-status.js'
 
 test('maps each status to the fixed design-system colour and label', () => {
   assert.equal(getStatusType('signed_in'), 'success')
@@ -18,11 +18,7 @@ test('falls back to not signed for unknown or missing values', () => {
   }
 })
 
-test('orders signed in before signed out before not signed, unknown with not signed', () => {
-  assert.deepEqual(['signed_in', 'signed_out', 'not_signed', undefined, 'unknown'].map(getStatusOrder), [1, 2, 3, 3, 3])
-})
-
-test('gives the row wash and counter key of the status, unknown as not signed', () => {
+test('gives the row wash of the status, unknown as not signed', () => {
   const values = ['signed_in', 'signed_out', 'not_signed', undefined, 'unknown']
   assert.deepEqual(values.map(getStatusRowClass), [
     'signed-in-row',
@@ -31,5 +27,4 @@ test('gives the row wash and counter key of the status, unknown as not signed', 
     'not-signed-row',
     'not-signed-row',
   ])
-  assert.deepEqual(values.map(getStatusKey), ['signed_in', 'signed_out', 'not_signed', 'not_signed', 'not_signed'])
 })

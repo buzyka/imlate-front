@@ -1,6 +1,6 @@
 # Settings
 
-Route `/settings` (menu: Settings). Branding assets and animation timings for the public tracking page. Every change here is visible on the tracking screens in the building, so run the `writes` cases on a test backend only.
+Route `/settings` (menu: Settings). Branding assets and animation timings for the public tracking page, and the late-arrival time for the attendance report. Every change here is visible on the tracking screens in the building, so run the `writes` cases on a test backend only.
 
 ### SET-01 Settings loads (smoke)
 Data: read-only
@@ -8,7 +8,7 @@ Pre: signed in
 1. Open Settings.
 
 Expected:
-- **Header:** the card is titled `Settings`, with the text `Manage tracking page branding and animation timings.` and a `Refresh` button.
+- **Header:** the card is titled `Settings`, with the text `Manage tracking page branding, animation timings and the late arrival time.` and a `Refresh` button. Two tabs: `Theme` (selected) and `Attendance`.
 - **Theme tab:** four asset cards:
   - `Favicon` (PNG);
   - `Logo background` (PNG, JPEG, WEBP);
@@ -73,3 +73,23 @@ Pre: test backend
 Expected:
 - **Message:** `Animation timings saved`.
 - **After reload:** the new values are shown.
+
+### SET-07 Late arrival time
+Data: read-only
+Pre: on Settings
+1. Click the `Attendance` tab.
+
+Expected:
+- A card `Late arrival` with the text `The first sign-in of the day after this time counts as late in the attendance report.`, a `Late after` time field (`09:00` unless changed) and a `Save time` button.
+- **If loading fails:** an error message `Failed to load the late arrival time`; the field shows `09:00`.
+
+### SET-08 Save the late arrival time
+Data: writes
+Pre: on Settings → Attendance, on a test backend
+1. Set `Late after` to `09:15` and click `Save time`.
+2. Open Reports → Attendance Report.
+
+Expected:
+- **Step 1:** the message `Late arrival time saved`. After a reload of the page the field still shows `09:15`.
+- **Step 2:** the `Late arrivals` hint reads `After 09:15`, the legend reads `after 09:15`, and only first sign-ins after 09:15 are amber.
+- Set the time back to what it was afterwards.

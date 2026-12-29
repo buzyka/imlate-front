@@ -1,0 +1,115 @@
+/* Shared by the two Reports panels (Fire list in views/Reports.vue, components/reports/AttendanceReport.vue).
+   Scoped to .reports-page, the Reports root; the print rules sit under .print-report, which is
+   teleported to <body>. */
+
+/* KPI row: three counters for the whole report */
+.reports-page .kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--il-grid-gap);
+}
+
+/* Results card: the toolbar spans the card, the table sits 4px inside the border, and a wide grid
+   scrolls inside the card rather than widening the page */
+.reports-page .table-card {
+  --el-card-padding: 0;
+  min-width: 0;
+}
+
+.reports-page .table-wrap {
+  padding: var(--il-space-1);
+}
+
+.reports-page .reports-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--il-space-3);
+}
+
+/* Empty state inside a results table */
+.reports-page .table-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--il-space-2);
+  line-height: normal;
+  color: var(--el-text-color-regular);
+}
+
+.reports-page .table-empty-icon {
+  font-size: 22px; /* the UI kit's empty-state icon size */
+  color: var(--el-text-color-disabled);
+}
+
+.reports-page .table-empty-hint {
+  font-size: var(--il-fs-meta);
+  color: var(--el-text-color-secondary);
+}
+
+/* Skeletons, shaped like the content they stand for */
+.reports-page .skeleton-row {
+  display: flex;
+  gap: var(--il-space-3);
+}
+
+.reports-page .table-skeleton .skeleton-row {
+  padding: var(--il-space-3);
+}
+
+.reports-page .kpi-skeleton {
+  box-sizing: border-box; /* el-skeleton is width 100%: the padding must not add to it */
+  display: grid;
+  gap: var(--il-space-2);
+  padding: var(--il-space-4) var(--il-space-6);
+  background: var(--il-surface-card);
+  border: 1px solid var(--il-border-card);
+  border-radius: var(--il-radius-card);
+  box-shadow: var(--il-shadow-card);
+}
+
+.reports-page .skeleton-kpi-label {
+  width: 40%;
+}
+
+.reports-page .skeleton-kpi-value {
+  width: 30%;
+}
+
+.reports-page .skeleton-kpi-hint {
+  width: 60%;
+}
+
+/* Printed report (PDF): title, a line of filters, then the table */
+.print-report .print-title {
+  margin: 0 0 var(--il-space-1);
+  font-size: var(--il-fs-h2);
+}
+
+.print-report .print-meta {
+  margin: 0 0 var(--il-space-3);
+  font-size: var(--il-fs-meta);
+  color: var(--el-text-color-secondary);
+}
+
+.print-report .print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--el-font-size-extra-small);
+}
+
+.print-report .print-table th,
+.print-report .print-table td {
+  padding: var(--il-space-1) var(--il-space-2);
+  border: 1px solid var(--el-border-color-lighter);
+  text-align: left;
+}
+
+.print-report .print-table thead {
+  display: table-header-group; /* repeat the header on every printed page */
+}
+
+@media (max-width: 900px) {
+  .reports-page .kpi-row {
+    grid-template-columns: 1fr;
+  }
+}

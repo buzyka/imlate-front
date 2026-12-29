@@ -2,9 +2,14 @@
   <div class="page settings-page">
     <el-card class="card" shadow="never">
       <template #header>
-        <PageHeader title="Settings" subtitle="Manage tracking page branding and animation timings." size="page">
+        <PageHeader
+          title="Settings"
+          subtitle="Manage tracking page branding, animation timings and the late arrival time."
+          size="page"
+        >
           <template #actions>
-            <el-button :loading="loading" @click="fetchTheme">Refresh</el-button>
+            <!-- reloads the theme; the Attendance tab loads its own value -->
+            <el-button v-if="activeTab === 'theme'" :loading="loading" @click="fetchTheme">Refresh</el-button>
           </template>
         </PageHeader>
       </template>
@@ -99,6 +104,11 @@
             </el-form>
           </el-card>
         </el-tab-pane>
+
+        <!-- lazy: the threshold loads when the tab is first opened -->
+        <el-tab-pane label="Attendance" name="attendance" lazy>
+          <LateThresholdCard />
+        </el-tab-pane>
       </el-tabs>
     </el-card>
   </div>
@@ -117,6 +127,7 @@ import {
   uploadThemeAsset,
 } from '../services/theme.js'
 import PageHeader from '../components/ui/PageHeader.vue'
+import LateThresholdCard from '../components/settings/LateThresholdCard.vue'
 
 const activeTab = ref('theme')
 const loading = ref(false)
