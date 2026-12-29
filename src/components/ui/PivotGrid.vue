@@ -250,6 +250,12 @@ thead .pivot-sticky {
   cursor: pointer;
 }
 
+.pivot-sort:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: 2px;
+  border-radius: var(--el-border-radius-small);
+}
+
 .pivot-sort-icon {
   font-size: 10px; /* the UI kit's sort arrow */
   color: var(--el-text-color-placeholder);

@@ -20,8 +20,8 @@ const findAll = (pattern, allowed = []) =>
       .map((text) => `${path}: ${text.trim()}`),
   )
 
-test('no "please" in product copy, except the one long-form auth error', () => {
-  assert.deepEqual(findAll(/\bplease\b/i, ['Incorrect username or password. Please try again.']), [])
+test('no "please" in product copy', () => {
+  assert.deepEqual(findAll(/\bplease\b/i), [])
 })
 
 test('no em dashes in product copy (D4)', () => {

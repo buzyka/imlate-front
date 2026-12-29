@@ -205,7 +205,7 @@ Pre: on the Attendance Report
 
 Expected:
 - **Step 1:** the date field changes to the whole month, then to today. `Unapplied changes` shows; the matrix does not reload yet.
-- **Step 2:** the segmented control switches to `Custom`.
+- **Step 2:** the calendars start the week on Monday (`Mon` in the first column), the same as the `Week` preset. The segmented control switches to `Custom`.
 - **Step 3:** the matrix reloads on page 1 with one column per day of the new range, and the Range chip and title follow.
 - `Reset` goes back to this week and `Week`. Removing the Range chip does the same.
 

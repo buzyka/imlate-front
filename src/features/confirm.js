@@ -12,6 +12,8 @@ export async function confirmDelete(message, { title = 'Confirm' } = {}) {
       confirmButtonText: 'Delete',
       cancelButtonText: 'Cancel',
       confirmButtonType: 'danger',
+      // Focus the dialog, not Delete, so an Enter meant for the page does not delete
+      autofocus: false,
     })
     return true
   } catch {

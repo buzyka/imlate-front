@@ -7,13 +7,24 @@ import Users from './Users.vue'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
 
-vi.mock('../services/api.js', () => ({ default: { get: vi.fn(), delete: vi.fn() } }))
+vi.mock('../services/api.js', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 vi.mock('../services/form-groups.js', () => ({ loadFormGroups: vi.fn().mockResolvedValue([]) }))
 vi.mock('../features/confirm.js', () => ({ confirmDelete: vi.fn() }))
 
 const visitors = [
   { id: 1, name: 'Ada', surname: 'Lovelace', is_student: true, grade: 9, form_group: '9 B', keys: ['A1'], image: '' },
   { id: 2, name: 'Grace', surname: 'Hopper', is_student: false, grade: 0, form_group: '', keys: [], image: '' },
+  {
+    id: 3,
+    name: 'Alan',
+    surname: 'Turing',
+    is_student: true,
+    grade: 10,
+    form_group: '10 A',
+    keys: [],
+    image: '',
+    imported_from_isams: true,
+  },
 ]
 const mounted = []
 
@@ -56,6 +67,59 @@ test('Visitors: clicking a row loads it into the edit panel, Reset clears it', a
 
   assert.match(wrapper.text(), /Create Visitor/)
   assert.deepEqual(formInputs(wrapper).slice(0, 2), ['', ''])
+})
+
+test('Visitors: the Edit button opens the row in the edit panel and focuses its first field', async () => {
+  const wrapper = await mountUsers()
+
+  await wrapper.find('[aria-label="Edit Grace Hopper"]').trigger('click')
+  await flushPromises()
+
+  assert.match(wrapper.text(), /Edit Visitor/)
+  assert.deepEqual(formInputs(wrapper).slice(0, 2), ['Grace', 'Hopper'])
+  // the row is marked current, as after a row click
+  assert.ok(wrapper.findAll('.el-table__body tr')[1].classes().includes('current-row'))
+  assert.equal(document.activeElement, wrapper.find('.el-form .el-input__inner').element)
+})
+
+test('Visitors: Edit on an imported visitor focuses RFID Add, and the Enter that pressed Edit adds nothing', async () => {
+  const wrapper = await mountUsers()
+  // a key typed for Ada and never added
+  await wrapper.find('[aria-label="Edit Ada Lovelace"]').trigger('click')
+  await flushPromises()
+  await wrapper
+    .findAll('.el-form-item')
+    .find((item) => item.text().includes('RFID Add'))
+    .find('input')
+    .setValue('K-42')
+
+  await wrapper.find('[aria-label="Edit Alan Turing"]').trigger('click')
+  await flushPromises()
+
+  const active = document.activeElement
+  assert.equal(active.closest('.el-form-item').querySelector('.el-form-item__label').textContent, 'RFID Add')
+  assert.equal(active.value, '', 'the key typed for Ada is not carried over')
+  // the keyup of the same Enter arrives in the newly focused field
+  active.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }))
+  await flushPromises()
+  assert.equal(api.post.mock.calls.length, 0)
+  assert.equal(api.put.mock.calls.length, 0)
+})
+
+test('Visitors: Enter in RFID Add adds the key', async () => {
+  api.post.mockResolvedValue({})
+  const wrapper = await mountUsers()
+  await wrapper.find('[aria-label="Edit Ada Lovelace"]').trigger('click')
+  await flushPromises()
+  const input = wrapper
+    .findAll('.el-form-item')
+    .find((item) => item.text().includes('RFID Add'))
+    .find('input')
+  await input.setValue('K-42')
+
+  await input.trigger('keydown', { key: 'Enter' })
+  await flushPromises()
+  assert.deepEqual(api.post.mock.calls[0], ['/visitors/1/key', { key: 'K-42' }])
 })
 
 test('Visitors: delete asks for confirmation and deletes only when confirmed', async () => {

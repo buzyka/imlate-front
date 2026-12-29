@@ -41,7 +41,10 @@ async function mountApp(path, { signedIn = true } = {}) {
   if (signedIn) useAuthStore().$patch({ token: 'token', user: { username: 'admin' } })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['/', '/login', '/users', '/reports'].map((p) => ({ path: p, component: Screen })),
+    routes: ['/', '/login', '/users', '/admin-users', '/reports', '/settings'].map((p) => ({
+      path: p,
+      component: Screen,
+    })),
   })
   await router.push(path)
   await router.isReady()
@@ -69,13 +72,54 @@ test('signed out, Login has no shell and no wash', async () => {
 
 test('the sidebar lists the screens in order, text only', async () => {
   const wrapper = await mountApp('/users')
-  const items = wrapper.findAll('.app-aside .el-menu-item')
+  const items = wrapper.findAll('.app-aside nav[aria-label="Main"] a')
 
   assert.deepEqual(
     items.map((item) => item.text()),
     ['Visitors', 'Admin Users', 'Reports', 'Settings'],
   )
-  assert.equal(wrapper.find('.app-aside .el-menu-item .el-icon').exists(), false)
+  assert.equal(wrapper.find('.side-nav .el-icon').exists(), false)
+})
+
+test('the sidebar items are real links that mark the current screen', async () => {
+  const wrapper = await mountApp('/reports')
+  const items = wrapper.findAll('.side-nav-item')
+
+  assert.deepEqual(
+    items.map((item) => item.attributes('href')),
+    ['/users', '/admin-users', '/reports', '/settings'],
+  )
+  // links are in the tab order (el-menu items had tabindex -1)
+  assert.ok(items.every((item) => item.attributes('tabindex') === undefined))
+  const active = wrapper.findAll('.side-nav-item.is-active')
+  assert.deepEqual(
+    active.map((item) => item.text()),
+    ['Reports'],
+  )
+  assert.equal(active[0].attributes('aria-current'), 'page')
+
+  await items[0].trigger('click')
+  await flushPromises()
+  assert.equal(wrapper.vm.$router.currentRoute.value.path, '/users')
+  assert.deepEqual(
+    wrapper.findAll('.side-nav-item.is-active').map((item) => item.text()),
+    ['Visitors'],
+  )
+})
+
+test('a new screen opens at the top, a query change keeps the scroll position', async () => {
+  const wrapper = await mountApp('/users')
+  const main = wrapper.get('.app-main').element
+  const router = wrapper.vm.$router
+
+  main.scrollTop = 400
+  await router.push('/users?tab=x')
+  await flushPromises()
+  assert.equal(main.scrollTop, 400)
+
+  await router.push('/reports')
+  await flushPromises()
+  assert.equal(main.scrollTop, 0)
 })
 
 test('the header turns red with the banner while the alarm is on', async () => {

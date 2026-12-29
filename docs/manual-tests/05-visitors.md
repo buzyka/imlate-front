@@ -13,8 +13,8 @@ Pre: signed in
 
 Expected:
 - **Header:** the card is titled `Visitors`, with three search fields: `Search by name or surname`, `Search by name` and `Search by grade`.
-- **Columns:** avatar (or a grey `No image` circle), ID, Name, Surname, RFID Count, Student (`Yes` or `No`), Grade, Form group, Updated (as `25/09/2026, 14:19:56`), then a blue track button and a red delete button per row.
-- **Narrow table:** at 1440px the table scrolls sideways inside its card; the track and delete buttons stay pinned on the right. With no visitors it reads `No data found`.
+- **Columns:** avatar (or a grey `No image` circle), ID, Name, Surname, RFID Count, Student (`Yes` or `No`), Grade, Form group, Updated (as `25/09/2026, 14:19:56`), then a round grey Edit button, a blue track button and a red delete button per row, side by side in one pinned column.
+- **Narrow table:** at 1440px the table scrolls sideways inside its card; the Edit, track and delete buttons stay pinned on the right. With no visitors it reads `No data found`.
 - **Below 900px:** the edit panel moves under the table; clicking a row scrolls down to it.
 - **Right panel:** titled `Create Visitor`, with the form labels right-aligned next to the fields.
 - **Look:** matches the UI kit Visitors screen (`ui_kits/admin/index.html#/users`): two white cards with 16px rounded corners and a soft shadow on a light grey page, the table in a rounded frame with a light slate header, round avatars with no stray dots beside them.
@@ -60,6 +60,21 @@ Expected:
 - **Panel:** titled `Edit Visitor`, with the visitor's image, Name, Surname, the Is Student switch, Grade (shown only for students) and Form group.
 - **Extra sections:** `Choose Image`, `RFID Add`, and the visitor's RFID list if they have any.
 - **Primary button:** reads `Update`.
+
+### VIS-05a The Edit button opens a row with the keyboard
+Data: read-only
+Pre: on Visitors
+1. Press Tab until a row's Edit button (pencil) has the focus ring, then press Enter.
+2. Do the same on an imported visitor's row.
+3. Type a key in `RFID Add` without adding it, then press Enter on another visitor's Edit button.
+4. Scroll far down the table and press Enter on a row's Edit button.
+
+Expected:
+- **Step 1:** the row is highlighted and the panel shows it, as after a click (VIS-05). Focus moves to the panel's first field (Name) with its focus ring. Nothing is saved.
+- **Step 2:** the fields are read-only, so focus moves to `RFID Add`.
+- **Step 3:** `RFID Add` is empty for the new visitor and no key is added.
+- **Step 4:** the page scrolls back so the focused field is visible.
+- **Below 900px:** the panel also scrolls into view.
 
 ### VIS-06 Imported visitors are read-only
 Data: read-only
@@ -206,6 +221,7 @@ Pre: on Visitors
 
 Expected:
 - **Confirm dialog:** titled `Confirm Delete`, reads `Delete visitor "<name> <surname>"?`, with a red Delete button and Cancel.
+- **Focus:** the dialog opens without focus on Delete, so pressing Enter right away does not delete.
 - **After Cancel:** nothing is deleted.
 
 ### VIS-19 Delete a visitor

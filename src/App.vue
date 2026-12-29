@@ -4,12 +4,17 @@
       <router-link to="/" class="menu-logo" aria-label="Go to ImLate admin home">
         <img src="./assets/big-logo.png" alt="ImLate" />
       </router-link>
-      <el-menu router :default-active="route.path">
-        <el-menu-item index="/users">Visitors</el-menu-item>
-        <el-menu-item index="/admin-users">Admin Users</el-menu-item>
-        <el-menu-item index="/reports">Reports</el-menu-item>
-        <el-menu-item index="/settings">Settings</el-menu-item>
-      </el-menu>
+      <nav class="side-nav" aria-label="Main">
+        <router-link
+          v-for="item in NAV_ITEMS"
+          :key="item.to"
+          :to="item.to"
+          class="side-nav-item"
+          active-class="is-active"
+        >
+          {{ item.label }}
+        </router-link>
+      </nav>
       <div class="aside-spacer"></div>
       <el-popover placement="right-end" :width="320" trigger="click" @show="fetchBackendVersion">
         <template #reference>
@@ -63,7 +68,7 @@
         <el-button size="small" text @click="$router.push('/profile')">{{ auth.userName }}</el-button>
         <el-button size="small" @click="logout">Logout</el-button>
       </el-header>
-      <el-main class="app-main" :class="{ 'app-main--wash': hasPageWash }">
+      <el-main ref="mainRef" class="app-main" :class="{ 'app-main--wash': hasPageWash }">
         <router-view />
       </el-main>
     </el-container>
@@ -83,9 +88,26 @@ import api from './services/api.js'
 const auth = useAuthStore()
 const route = useRoute()
 const fireAlarm = useFireAlarmStore()
+// Text only, no icons (the UI kit sidebar). Real links, so Tab and Enter reach them.
+const NAV_ITEMS = [
+  { to: '/users', label: 'Visitors' },
+  { to: '/admin-users', label: 'Admin Users' },
+  { to: '/reports', label: 'Reports' },
+  { to: '/settings', label: 'Settings' },
+]
 const isAuthed = computed(() => !!auth.token)
 // Grey page wash behind every signed-in screen except the Dashboard, which stays white (D1).
 const hasPageWash = computed(() => isAuthed.value && route.path !== '/')
+// .app-main is the scroll container, not the window, so the router's scrollBehavior cannot reset it.
+// Path only: a query change (a report tab, a filter) keeps the position.
+const mainRef = ref(null)
+watch(
+  () => route.path,
+  () => {
+    const el = mainRef.value?.$el
+    if (el) el.scrollTop = 0
+  },
+)
 const logout = async () => {
   fireAlarm.stopPolling()
   await auth.logout()
@@ -209,12 +231,35 @@ async function fetchBackendVersion() {
   height: auto;
   display: block;
 }
-/* the aside draws the divider; el-menu's own right border would double it */
-.app-aside :deep(.el-menu) {
-  border-right: none;
+/* the UI kit SidebarMenu: 56px text rows, primary text and an inset right marker when active */
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  background: var(--el-bg-color);
 }
-/* active item marker from the UI kit sidebar; inset so the item does not change size */
-.app-aside :deep(.el-menu-item.is-active) {
+.side-nav-item {
+  display: flex;
+  align-items: center;
+  height: 56px; /* no token: the kit's row height, the same as Element Plus's menu item */
+  padding: 0 var(--il-space-6);
+  color: var(--el-text-color-primary);
+  font-size: var(--el-font-size-base);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--el-transition-duration) var(--il-ease),
+    color var(--el-transition-duration) var(--il-ease);
+}
+.side-nav-item:hover {
+  background-color: var(--el-color-primary-light-9);
+}
+.side-nav-item:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: -2px;
+}
+/* inset so the item does not change size */
+.side-nav-item.is-active {
+  color: var(--el-color-primary);
   box-shadow: inset -2px 0 0 var(--el-color-primary);
 }
 .aside-spacer {
@@ -233,10 +278,14 @@ async function fetchBackendVersion() {
   background: none;
   border: none;
   border-top: 1px solid var(--il-border-hairline);
-  transition: background var(--il-dur-base);
+  transition: background var(--il-dur-base) var(--il-ease);
 }
 .help-btn:hover {
   background: var(--el-fill-color-light);
+}
+.help-btn:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: -2px;
 }
 .help-panel {
   /* the popover sets line-height 1.4; the UI kit's HelpPanel uses the normal line height */
@@ -281,8 +330,8 @@ async function fetchBackendVersion() {
   font-size: var(--il-fs-help);
   font-weight: var(--el-font-weight-primary);
   transition:
-    border-color var(--il-dur-base),
-    box-shadow var(--il-dur-base);
+    border-color var(--il-dur-base) var(--il-ease),
+    box-shadow var(--il-dur-base) var(--il-ease);
 }
 .help-link-card:hover {
   border-color: var(--el-color-primary);

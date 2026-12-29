@@ -204,6 +204,8 @@ async function resetAsset(slot) {
       type: 'warning',
       confirmButtonText: 'Reset',
       cancelButtonText: 'Cancel',
+      // the same as confirmDelete: focus the dialog, not the destructive button
+      autofocus: false,
     })
   } catch {
     return

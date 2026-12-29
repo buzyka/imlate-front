@@ -101,3 +101,19 @@ test('Admin Users: roles are tagged admin primary, terminal info', async () => {
   assert.ok(tags.find(([text, classes]) => text === 'admin' && classes.includes('el-tag--primary')))
   assert.ok(tags.find(([text, classes]) => text === 'terminal' && classes.includes('el-tag--info')))
 })
+
+test('Admin Users: the Edit button opens the row in the form and focuses its first field', async () => {
+  const wrapper = await mountAdminUsers()
+
+  await wrapper.find('[aria-label="Edit j.doe"]').trigger('click')
+  await flushPromises()
+
+  assert.match(wrapper.text(), /Edit User/)
+  assert.equal(wrapper.find('.el-form .el-input__inner').element.value, 'j.doe')
+  assert.ok(wrapper.findAll('.el-table__body tr')[1].classes().includes('current-row'))
+  // Username is read-only in Edit mode, so focus lands on Name
+  const fields = wrapper.findAll('.el-form .el-input__inner')
+  assert.equal(fields[0].element.disabled, true)
+  assert.equal(document.activeElement, fields[1].element)
+  assert.equal(fields[1].element.value, 'John')
+})

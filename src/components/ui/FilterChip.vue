@@ -57,6 +57,13 @@ defineEmits(['remove'])
   background: none;
   font-size: var(--el-font-size-extra-small);
   color: var(--el-text-color-secondary);
+  border-radius: var(--el-border-radius-small);
   cursor: pointer;
+}
+
+/* the shared focus outline instead of the browser default */
+.filter-chip-remove:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: 1px;
 }
 </style>

@@ -11,14 +11,20 @@ beforeEach(() => {
   vi.mocked(ElMessageBox.confirm).mockReset()
 })
 
-test('opens a warning confirm with a danger Delete button', async () => {
+test('opens a warning confirm with a danger Delete button that does not take focus', async () => {
   vi.mocked(ElMessageBox.confirm).mockResolvedValue('confirm')
 
   assert.equal(await confirmDelete('Delete visitor "Ada Lovelace"?'), true)
   assert.deepEqual(vi.mocked(ElMessageBox.confirm).mock.calls[0], [
     'Delete visitor "Ada Lovelace"?',
     'Confirm',
-    { type: 'warning', confirmButtonText: 'Delete', cancelButtonText: 'Cancel', confirmButtonType: 'danger' },
+    {
+      type: 'warning',
+      confirmButtonText: 'Delete',
+      cancelButtonText: 'Cancel',
+      confirmButtonType: 'danger',
+      autofocus: false,
+    },
   ])
 })
 

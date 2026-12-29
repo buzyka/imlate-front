@@ -19,4 +19,6 @@
 --il-ring-input-focus:0 0 0 2px #a5b4fc;
 --il-ring-success:0 0 0 3px rgba(103,194,58,.15);
 --il-ring-danger:0 0 0 3px rgba(245,108,108,.15);
+/* Keyboard focus on custom buttons and links (:focus-visible); the offset is set per control */
+--il-outline-focus:2px solid var(--el-color-primary);
 }

@@ -13,6 +13,7 @@
       </div>
 
       <el-table
+        ref="tableRef"
         v-loading="loading"
         class="modern-table"
         :data="filtered"
@@ -74,9 +75,18 @@
           </template>
         </el-table-column>
 
-        <!-- the actions stay in view when the table scrolls sideways -->
-        <el-table-column label="" width="56" align="center" fixed="right">
+        <!-- the actions stay in view when the table scrolls sideways. Edit does what a row click does,
+             for keyboard users: a table row cannot take focus. One column for the three buttons:
+             three 24px circles, two 12px gaps and the cell's 12px side paddings, plus slack (120 wraps) -->
+        <el-table-column label="" width="132" align="center" fixed="right">
           <template #default="scope">
+            <el-button
+              size="small"
+              :icon="Edit"
+              circle
+              :aria-label="`Edit ${scope.row.name} ${scope.row.surname}`"
+              @click.stop="editRow(scope.row)"
+            />
             <el-button
               size="small"
               type="primary"
@@ -85,11 +95,6 @@
               :aria-label="`Manual track ${scope.row.name} ${scope.row.surname}`"
               @click.stop="openTrackDialog(scope.row)"
             />
-          </template>
-        </el-table-column>
-
-        <el-table-column label="" width="56" align="center" fixed="right">
-          <template #default="scope">
             <el-button
               size="small"
               type="danger"
@@ -255,7 +260,8 @@
           <el-form-item label="RFID Add">
             <el-row :gutter="8" class="full-width">
               <el-col :span="16">
-                <el-input v-model="newKey" :disabled="addingKey" @keyup.enter="addKey" />
+                <!-- keydown, not keyup: the keyup of an Enter on a row's Edit button lands here once focus moves -->
+                <el-input v-model="newKey" :disabled="addingKey" @keydown.enter="onKeyEnter" />
               </el-col>
               <el-col :span="8">
                 <el-button type="primary" class="full-width" :loading="addingKey" @click="addKey"> Add </el-button>
@@ -302,11 +308,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Delete, Location } from '@element-plus/icons-vue'
+import { Delete, Edit, Location } from '@element-plus/icons-vue'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
+import { focusFirstField } from '../features/focus.js'
 import { loadFormGroups } from '../services/form-groups.js'
 import {
   FORM_GROUP_MAX_LENGTH,
@@ -336,6 +343,7 @@ const keyLoading = ref(false)
 const formBusy = computed(() => uploading.value || addingKey.value || keyLoading.value)
 const formRef = ref(null)
 const formCardRef = ref(null)
+const tableRef = ref(null)
 const fileInputRef = ref(null)
 const selectedFile = ref(null)
 const imagePreview = ref(null)
@@ -475,6 +483,8 @@ async function refresh() {
 /* ROW SELECT → EDIT */
 function selectRow(row) {
   if (!row) return
+  // a key typed for one visitor must never be added to another
+  if (row.id !== form.value.id) newKey.value = ''
   clearFileSelection()
   formGroupError.value = ''
   isImported.value = !!row.imported_from_isams
@@ -489,9 +499,27 @@ function selectRow(row) {
     image: row.image || '',
   }
   // Below 900px the form sits under the whole table: bring it into view
-  if (window.matchMedia('(max-width: 900px)').matches) {
+  if (isNarrow()) {
     formCardRef.value?.$el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+}
+
+const isNarrow = () => window.matchMedia('(max-width: 900px)').matches
+
+// The keyboard path to the edit panel. setCurrentRow emits current-change, which runs selectRow
+// for a new row; the guard covers the row that is still highlighted after Reset emptied the form.
+// Then focus moves into the panel: with a scroll on wide screens, where the panel can be above
+// the view; without one below 900px, where selectRow already scrolls the panel smoothly.
+async function editRow(row) {
+  tableRef.value?.setCurrentRow(row)
+  if (form.value.id !== row.id) selectRow(row)
+  await nextTick()
+  focusFirstField(formCardRef.value?.$el, { preventScroll: isNarrow() })
+}
+
+function onKeyEnter(event) {
+  // Enter that confirms an IME composition is not a submit
+  if (!event.isComposing) addKey()
 }
 
 /* KEY ADD / REMOVE (via API) */
@@ -831,6 +859,10 @@ function reset() {
 }
 .track-action-card:hover {
   transform: var(--il-lift-nudge);
+}
+.track-action-card:focus-visible {
+  outline: var(--il-outline-focus);
+  outline-offset: 2px;
 }
 .track-action-card.is-success.is-active {
   border-color: var(--el-color-success);

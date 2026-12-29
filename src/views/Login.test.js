@@ -78,3 +78,11 @@ test('Login sits on the plain page, without the .page frame', async () => {
   assert.equal(wrapper.find('.page').exists(), false)
   assert.ok(wrapper.find('.login-page .login-card').exists())
 })
+
+test('Username has focus and its focus ring on first load', async () => {
+  const { wrapper } = await mountLogin()
+  const { username } = inputs(wrapper)
+
+  assert.equal(document.activeElement, username.element)
+  assert.ok(username.element.closest('.el-input__wrapper').classList.contains('is-focus'))
+})
