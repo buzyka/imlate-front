@@ -1,5 +1,6 @@
 // Helpers for the Reports results toolbar: search within the returned rows, CSV download and
 // loading every page for the printed (PDF) report.
+import { countOf } from './plural.js'
 
 // Search narrows the rows already on screen; it is not a filter and never reaches the server.
 export function searchRows(rows, query) {
@@ -12,7 +13,7 @@ export function searchRows(rows, query) {
 }
 
 // "1 row", "2057 rows"
-export const rowCount = (count) => `${count} ${count === 1 ? 'row' : 'rows'}`
+export const rowCount = (count) => countOf(count, 'row')
 
 // The export takes the report body without paging (the backend returns every row).
 export function toExportBody(body) {

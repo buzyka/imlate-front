@@ -15,7 +15,7 @@
         label="Avg hours / day"
         :value="formatHours(summary.avg_hours_per_day)"
         type="primary"
-        :hint="`${elapsedDays} of ${workingDays} working days elapsed`"
+        :hint="`${elapsedDays} of ${countOf(workingDays, 'working day')} elapsed`"
       />
       <KpiStat label="Late arrivals" :value="summary.late_arrivals" type="warning" :hint="`After ${lateAfter}`" />
       <KpiStat label="Absences" :value="summary.absences" type="info" hint="Working days with no check-in" />
@@ -39,7 +39,7 @@
       <GridLegend :items="legendItems" />
       <span class="legend-spacer" />
       <span v-if="elapsedDays < workingDays" class="legend-note">
-        Totals cover {{ elapsedDays }} of {{ workingDays }} working days. The rest have not occurred yet.
+        Totals cover {{ elapsedDays }} of {{ countOf(workingDays, 'working day') }}. The rest have not occurred yet.
       </span>
       <span v-if="range.capped" class="legend-note legend-note--warning">Showing the first 45 days of the range</span>
     </div>
@@ -98,7 +98,9 @@
   </el-card>
 
   <div class="reports-pagination">
-    <span v-if="!isFirstLoad" class="pagination-info">{{ total }} visitors × {{ columns.length }} days</span>
+    <span v-if="!isFirstLoad" class="pagination-info"
+      >{{ countOf(total, 'visitor') }} × {{ countOf(columns.length, 'day') }}</span
+    >
     <el-pagination
       background
       layout="prev, pager, next"
@@ -158,6 +160,7 @@ import {
   totalHours,
 } from '../../features/attendance-grid.js'
 import { rowCount, searchRows, toExportBody } from '../../features/reports-export.js'
+import { countOf } from '../../features/plural.js'
 import { useReportExport } from '../../composables/useReportExport.js'
 import api from '../../services/api.js'
 import { DEFAULT_LATE_AFTER, fetchLateAfter } from '../../services/attendance-settings.js'

@@ -1,31 +1,20 @@
+import { formatIsoDay, formatScanTime } from './format.js'
+
 const VALID_SIGN_STATUSES = new Set(['signed_in', 'signed_out', 'not_signed'])
-
-function formatReportsDate(date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-
-  return `${year}-${month}-${day}`
-}
 
 // The Fire list covers today only. The backend's `to` is inclusive, so from and to are the same day:
 // one row per visitor, and status_counts cover exactly today.
 export function getReportsDateRange(now = new Date()) {
-  const today = formatReportsDate(now)
+  const today = formatIsoDay(now)
   return { from: today, to: today }
 }
 
 // People in the building first, then signed out, then not signed (backend priority sort).
 export const DEFAULT_REPORTS_ORDER = { field: 'sign_status', direction: 'asc' }
 
-// Last activity: the last scan as YYYY-MM-DD HH:MM in the browser's timezone, or the day only when
-// the visitor has no scans. last_scan_at comes in UTC.
+// Last activity: the last scan time, or the day only when the visitor has no scans.
 export function formatLastActivity(row) {
-  if (!row.last_scan_at) return row.visit_date || ''
-  const date = new Date(row.last_scan_at)
-  if (Number.isNaN(date.getTime())) return row.visit_date || ''
-  const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
-  return `${formatReportsDate(date)} ${time}`
+  return formatScanTime(row.last_scan_at) || row.visit_date || ''
 }
 
 function toList(value) {

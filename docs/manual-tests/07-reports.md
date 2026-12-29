@@ -172,11 +172,33 @@ Expected:
 ### REP-15 Console
 Data: read-only
 Pre: on Reports
-1. Use every filter, Apply, a chip remove, Reset, a sort, a page, the search, CSV and PDF, on both tabs.
+1. Use every filter, Apply, a chip remove, Reset, a sort, a page, the search, CSV and PDF, on both tabs, and open a visitor's activity on the Fire list (REP-16).
 
 Expected:
 - No errors in the console.
 - Known warning: `ElOption` with a `null` value. Report it only if new warnings appear.
+
+### REP-16 Visitor activity
+Data: read-only
+Pre: on the Fire list; one visitor scanned at a terminal today, and one with a manual track from Visitors → Track Visit (with a reason)
+1. Click anywhere in the row of the visitor scanned at a terminal (not on the name).
+2. Close, then press Tab until the name of the visitor with the manual track has focus, and press Enter.
+3. Open a visitor who is `Not signed`.
+4. In DevTools → Network, block the `tracks` request URL and open any visitor.
+
+Expected:
+- **Fire list:** the pointer is a hand over every row. Names look like the other cells, turn blue on hover and show a full blue focus ring around the name from the keyboard. A screen reader reads each name as `Show activity for <Name> <Surname>`. The light blue row highlight moves to the visitor that was opened, by row or by name. Selecting text in a row with the mouse does not open the dialog.
+- **Dialog (steps 1 and 2):** `Visitor Activity`, 560px wide, with:
+  - the photo (or the round `No image` placeholder), `Name Surname`, `Form group · Student: Yes/No` and the status tag as in the row;
+  - `TODAY · YYYY-MM-DD`, the day of the Fire list;
+  - a `Time` / `Source` table, oldest first, times as in `Last activity` (`2026-12-28 08:02`). The last time matches the row's `Last activity`;
+  - a terminal track shows the terminal name (the terminal user's name in Admin Users, or `Unknown terminal` for old scans);
+  - a manual track shows a grey `Manual` tag, `by <admin name>`, and the reason on the next line (`No reason given` when none was saved);
+  - no `Sign in` or `Sign out` anywhere in the dialog;
+  - `Close` and the cross close it, and focus goes back to the name.
+- **Step 3:** the table reads `No activity today`.
+- **Step 4:** an error message `Failed to load visitor activity`; the dialog keeps the visitor and the table reads `Activity could not be loaded`. Closing the dialog before a slow failing request answers shows no message.
+- **Export:** CSV and PDF are the same as before (no new column).
 
 ## Attendance Report
 
@@ -188,7 +210,7 @@ Pre: on Reports
 1. Click the `Attendance Report` tab.
 
 Expected:
-- **Filters:** `All visitors`, `Select grade(s)`, `All form groups` and `Last name`, without `Status`. Below them a row with `Day / Week / Month / Custom` (`Week` selected) and a date range field showing this week, Monday to Sunday.
+- **Filters:** `All visitors`, `Select grade(s)`, `All form groups` and `Last name`, without `Status`. Below them a row with `Day / Week / Month / Custom` (`Week` selected) and a date range field showing this week, Monday to Sunday. A screen reader reads the range as a `Range` group with two fields, `From` and `To`.
 - **Applied row:** a chip `Range: <Monday> to <Sunday>` (with `to`, no dash), plus any filters applied on the Fire list except Status.
 - **Counters:** `AVG HOURS / DAY` (blue number, hint `N of M working days elapsed`), `LATE ARRIVALS` (amber, hint `After 09:00` or the saved time) and `ABSENCES` (grey, hint `Working days with no check-in`).
 - **Title:** `Attendance <from> to <to>`.
@@ -205,7 +227,7 @@ Pre: on the Attendance Report
 3. Click `Apply filters`.
 
 Expected:
-- **Step 1:** the date field changes to the whole month, then to today. `Unapplied changes` shows; the matrix does not reload yet.
+- **Step 1:** the date field changes to the whole month, then to today. `Unapplied changes` shows; the matrix does not reload yet. After `Apply filters` on `Day`, the counts read in the singular where they are one: `N visitors × 1 day` below the grid, `0 of 1 working day elapsed` (or `1 of 1 working day elapsed`) under `AVG HOURS / DAY`; a single visitor reads `1 visitor`.
 - **Step 2:** the calendars start the week on Monday (`Mon` in the first column), the same as the `Week` preset. The segmented control switches to `Custom`.
 - **Step 3:** the matrix reloads on page 1 with one column per day of the new range, and the Range chip and title follow.
 - `Reset` goes back to this week and `Week`. Removing the Range chip does the same.

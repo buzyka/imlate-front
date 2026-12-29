@@ -89,6 +89,7 @@ Pre: a user selected, `Change Password` clicked
 
 Expected:
 - **Title:** `Change Password for <username>`.
+- **Fields:** `New Password` and `Confirm Password` have wider labels (160px) than the form above (120px), so their inputs start about 40px further right. This is the UI kit's layout, not a finding.
 - **Buttons:** `Save Password` and `Cancel` on one line with a 12px gap, starting at the same left edge as `Update` and `Reset` above.
 - **Step 2 messages:** `At least 8 characters`, `Must contain an uppercase letter`, `Must contain a lowercase letter` and `Must contain a digit`.
 - **Step 3:** `Passwords do not match`.

@@ -145,6 +145,16 @@ test('days that have not occurred yet are empty, and the legend row says how man
   assert.deepEqual(footer, ['—', '—', '—', '—', '—'], 'never 0 for a day that has not occurred')
 })
 
+test('one visitor on one day: the counts read in the singular', async () => {
+  api.post.mockResolvedValue(matrix([ROWS[1]], 1))
+  const wrapper = await mountReport({ applied: filters({ range: { from: '2099-01-05', to: '2099-01-05' } }) })
+
+  assert.match(wrapper.find('.pagination-info').text(), /^1 visitor × 1 day$/)
+  assert.match(wrapper.find('.kpi-row').text(), /0 of 1 working day elapsed/)
+  assert.match(wrapper.find('.legend-row').text(), /Totals cover 0 of 1 working day\. The rest/)
+  assert.equal(wrapper.find('.table-toolbar-count').text(), '1 row')
+})
+
 test('a range over 45 days asks for the first 45 and says so', async () => {
   const wrapper = await mountReport({ applied: filters({ range: { from: '2026-01-01', to: '2026-03-31' } }) })
 

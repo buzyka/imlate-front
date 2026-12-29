@@ -60,3 +60,12 @@ test('inputs and selects keep the 1px Element Plus border at rest; only hover an
     for (const s of selectors.split(',\n')) assert.match(s, /:not\([^)]*\.el-form-item\.is-error \*\)/, s.trim())
   }
 })
+
+test('keyboard focus on Element Plus buttons and the dialog close button is the app ring (SHELL-08)', () => {
+  assert.match(
+    rule('.el-button:focus-visible,\n.el-button.is-text:not(.is-disabled):focus-visible'),
+    /outline: var\(--il-outline-focus\)/,
+  )
+  assert.match(rule('.el-dialog__headerbtn:focus-visible'), /outline: var\(--il-outline-focus\)/)
+  assert.match(rule('.el-message-box__headerbtn:focus-visible'), /outline: var\(--il-outline-focus\)/)
+})
