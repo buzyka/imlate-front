@@ -13,6 +13,7 @@ import {
   getErrorTypeMeta,
   getPeriodRange,
   hasDefaultFilters,
+  syncLogLocation,
   lastRangeDay,
   parseLogQuery,
   toLogQuery,
@@ -170,6 +171,31 @@ test('default filters: only the period may differ', () => {
   assert.ok(!hasDefaultFilters({ ...defaultLogState(NOW), sources: ['manual'] }))
   assert.ok(!hasDefaultFilters({ ...defaultLogState(NOW), errorTypes: ['connection'] }))
   assert.ok(!hasDefaultFilters({ ...defaultLogState(NOW), visitorId: 3 }))
+})
+
+test('the link from a failed manual track selects the visitor and the entry', () => {
+  assert.deepEqual(syncLogLocation({ visitorId: 4180, logId: 123 }), {
+    path: '/reports/isams-sync-log',
+    query: { visitor: '4180', log: '123' },
+  })
+  assert.deepEqual(syncLogLocation(), { path: '/reports/isams-sync-log', query: {} })
+  // a type outside the default filter (unknown to this app) would hide the entry: all types
+  assert.deepEqual(syncLogLocation({ visitorId: 1, logId: 2, errorType: 'connection' }).query, {
+    visitor: '1',
+    log: '2',
+  })
+  assert.deepEqual(syncLogLocation({ visitorId: 1, logId: 2, errorType: 'quota' }).query, {
+    visitor: '1',
+    type: 'all',
+    log: '2',
+  })
+  // the day of the track, so the link still finds the entry after midnight; read back as that day
+  const location = syncLogLocation({ visitorId: 1, logId: 2, day: '2026-12-30' })
+  assert.deepEqual(location.query, { period: 'custom', from: '2026-12-30', to: '2026-12-30', visitor: '1', log: '2' })
+  const state = parseLogQuery(location.query, NOW)
+  assert.equal(state.from, '2026-12-30')
+  assert.equal(state.to, '2026-12-30')
+  assert.deepEqual(toLogQuery(state), location.query, 'the log keeps the link as it is')
 })
 
 test('times keep the school wall clock of the RFC 3339 value', () => {

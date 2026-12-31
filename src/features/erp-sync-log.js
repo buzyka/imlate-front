@@ -200,6 +200,18 @@ export function buildLogRequestBody(state) {
   }
 }
 
+// The link a failed manual track points to: the visitor's entries of the track's day, that entry selected. A type
+// this app does not know is not in the default type filter (and cannot be filtered on): all types then.
+export function syncLogLocation({ visitorId, logId, errorType, day } = {}) {
+  const query = {}
+  // the day of the track, not Today: a link clicked after midnight still finds the entry
+  if (day) Object.assign(query, { period: 'custom', from: day, to: day })
+  if (visitorId) query.visitor = String(visitorId)
+  if (errorType && !DEFAULT_ERROR_TYPES.includes(errorType)) query.type = 'all'
+  if (logId) query.log = String(logId)
+  return { path: '/reports/isams-sync-log', query }
+}
+
 // ===== CELL TEXTS =====
 
 // The backend sends RFC 3339 in the school's timezone (2026-12-31T08:17:03+01:00). The wall-clock part

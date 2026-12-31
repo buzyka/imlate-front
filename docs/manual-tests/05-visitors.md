@@ -214,8 +214,10 @@ Pre: a `QA` visitor
 1. Open the track dialog, keep Sign In, type a reason and click `Sign In Visitor`.
 
 Expected:
-- **Message:** `Visitor was signed in successfully`. The dialog closes.
+- **While it sends:** the submit button shows a spinner; Cancel, the tiles and the Reason are disabled, the cross is hidden and Esc does nothing. A second click sends nothing (one scan only).
+- **Message:** `Visitor was signed in successfully`. The dialog closes and the list reloads.
 - **Reports:** today shows the visitor as Signed in.
+- With iSAMS integration on, the message depends on what iSAMS made of it: see VIS-17a.
 
 ### VIS-17 Sign a visitor out manually
 Data: writes
@@ -225,6 +227,21 @@ Pre: VIS-16 done
 Expected:
 - **Message:** `Visitor was signed out successfully`.
 - **Reports:** shows the visitor as Signed out.
+
+### VIS-17a The track is saved but iSAMS did not record it
+Data: writes
+Pre: a `QA` student with an iSAMS ID who is in today's iSAMS schedule (otherwise `Not in schedule` or no registration period comes back); on a local setup, the backend pointed at an unreachable `ISAMS_BASE_URL` (or a stubbed `track/visit` response with `erp_sync`)
+1. Sign the student in manually (VIS-16).
+2. Click `View in iSAMS sync log` in the message.
+3. Repeat on a weekend or holiday (no registration period), or with a stubbed `no_registration_period` answer.
+4. Make the request fail (block `track/visit` in DevTools) and send again.
+
+Expected:
+- **Step 1:** the dialog closes and the list reloads. Instead of the green message, a yellow warning with the backend's text (`Track saved, but it may not have been recorded in iSAMS: ...`, or `Track saved, but it may not have been recorded in iSAMS. Check the iSAMS sync log.` when the backend sends none) and the link `View in iSAMS sync log`. It has a cross and stays until it is closed.
+- **Step 2:** the warning closes and Reports → iSAMS Sync Log opens for that visitor and the day of the track (`Custom`, from and to that day), with the entry's details open (SYNC-06). A warning left open past midnight still opens that day.
+- **Step 3:** a blue information message with the backend's text, no link, no warning.
+- **Step 4:** a red error, the dialog stays open with the reason kept, and the visitor can be sent again. No scan was recorded.
+- An older backend that sends no `erp_sync` gives the green message as before.
 
 ## Delete
 

@@ -125,6 +125,8 @@
       title="Track Visit"
       width="560px"
       :close-on-click-modal="false"
+      :close-on-press-escape="!trackSaving"
+      :show-close="!trackSaving"
     >
       <template v-if="trackRow">
         <div class="dialog-shell">
@@ -153,6 +155,7 @@
                 class="track-action-card"
                 :class="[`is-${option.intent}`, { 'is-active': trackAction === option.key }]"
                 :aria-pressed="trackAction === option.key"
+                :disabled="trackSaving"
                 @click="trackAction = option.key"
               >
                 <strong>{{ option.badge }}</strong>
@@ -174,6 +177,7 @@
               type="textarea"
               :rows="4"
               resize="none"
+              :disabled="trackSaving"
               :placeholder="trackReasonPlaceholder"
             />
           </div>
@@ -181,7 +185,8 @@
       </template>
 
       <template #footer>
-        <el-button @click="trackDialogVisible = false">Cancel</el-button>
+        <!-- while the request runs nothing can close or send the dialog again: a second send would be a second scan -->
+        <el-button :disabled="trackSaving" @click="trackDialogVisible = false">Cancel</el-button>
         <el-button
           :type="trackDialogCopy.intent"
           :loading="trackSaving"
@@ -314,13 +319,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, computed, onMounted, nextTick, watch, h } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElLink, ElMessage } from 'element-plus'
 import { Delete, Edit, Location } from '@element-plus/icons-vue'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
 import { focusFirstField } from '../features/focus.js'
-import { formatDateTime } from '../features/format.js'
+import { formatDateTime, formatIsoDay } from '../features/format.js'
 import { visitorImageSrc } from '../features/visitor-image.js'
 import { VISITORS_PAGE_SIZE, filterByFormGroups, lastPage, pageRows, sortRows } from '../features/visitors-table.js'
 import { loadFormGroups } from '../services/form-groups.js'
@@ -337,9 +343,13 @@ import {
   getManualTrackActionMeta,
   getManualTrackDialogCopy,
   getManualTrackSubmitLabel,
+  getErpSyncNotice,
 } from '../features/manual-tracking.js'
+import { syncLogLocation } from '../features/erp-sync-log.js'
 
 /* STATE */
+const router = useRouter()
+
 const visitors = ref([])
 const q = ref('')
 const qName = ref('')
@@ -687,20 +697,61 @@ function openTrackDialog(row) {
   trackDialogVisible.value = true
 }
 
+// A 200 means the scan is saved. Whether iSAMS got it comes in erp_sync: a failed sync is a warning that
+// stays until it is closed, with a link to the visitor's entry in the iSAMS sync log.
+function showTrackResult(actionMeta, visitorId, erpSync) {
+  const notice = getErpSyncNotice(erpSync)
+  if (!notice) {
+    ElMessage.success(`Visitor was ${actionMeta.successLabel} successfully`)
+    return
+  }
+  if (notice.type === 'info') {
+    ElMessage.info(notice.message)
+    return
+  }
+  // the day the track was saved: the link opens that day, also when it is clicked after midnight
+  const day = formatIsoDay(new Date())
+  const location = syncLogLocation({ visitorId, logId: notice.logId, errorType: notice.errorType, day })
+  const openLog = (event) => {
+    event.preventDefault()
+    warning.close()
+    router.push(location)
+  }
+  const warning = ElMessage({
+    type: 'warning',
+    duration: 0,
+    showClose: true,
+    message: h('span', [
+      `${notice.message} `,
+      h(
+        ElLink,
+        { type: 'primary', href: router.resolve(location).href, onClick: openLog },
+        () => 'View in iSAMS sync log',
+      ),
+    ]),
+  })
+}
+
 async function submitTrack() {
-  if (!trackReason.value.trim() || !trackRow.value) return
+  // A second click while the first request runs, or on the button of the closing dialog after a fast
+  // answer, would record a second scan.
+  if (trackSaving.value || !trackDialogVisible.value || !trackReason.value.trim() || !trackRow.value) return
 
   trackSaving.value = true
   try {
     const actionMeta = getManualTrackActionMeta(trackAction.value)
-    await api.post('/track/visit', {
-      visitor_id: trackRow.value.id,
+    const visitorId = trackRow.value.id
+    const { data } = await api.post('/track/visit', {
+      visitor_id: visitorId,
       signed_in: actionMeta.signedIn,
       description: trackReason.value.trim(),
     })
-    ElMessage.success(`Visitor was ${actionMeta.successLabel} successfully`)
     trackDialogVisible.value = false
+    showTrackResult(actionMeta, visitorId, data?.erp_sync)
+    // the scan is saved even when iSAMS failed: reload, so the list shows it
+    refresh()
   } catch (err) {
+    // not saved: the dialog stays open and can be sent again
     ElMessage.error(err.response?.data?.error || 'Failed to track visit')
   } finally {
     trackSaving.value = false
