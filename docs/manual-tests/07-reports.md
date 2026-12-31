@@ -1,6 +1,6 @@
 # Reports
 
-Route `/reports` (menu: Reports). A filter card with the report tabs, the filters and the Applied row, then three counters, then the report. The **Fire list** shows today's status per visitor, 20 rows per page, people in the building first. The **Attendance Report** (cases ATT-01 to ATT-10 below) shows a visitor × day matrix for a date range. Filters apply only when you click `Apply filters`. Every visitor has a row from the start of the day, so the list is never empty while visitors exist.
+Route `/reports` (menu: Reports). A filter card with the report tabs, the filters and the Applied row, then three counters, then the report. The **Fire list** shows today's status per visitor, 20 rows per page, people in the building first. The **Attendance Report** (cases ATT-01 to ATT-10 below) shows a visitor × day matrix for a date range. The **iSAMS Sync Log** (cases SYNC-01 to SYNC-08 below) has its own route, `/reports/isams-sync-log`. Filters apply only when you click `Apply filters`. Every visitor has a row from the start of the day, so the list is never empty while visitors exist.
 
 ### REP-01 Reports loads (smoke)
 Data: read-only
@@ -11,7 +11,7 @@ Expected:
 - **First load:** skeleton placeholders shaped like the filter row, the three counters and the table. Later reloads (Apply, a page, a sort) keep the table and show a loading overlay on it.
 - **Filter card:**
   - titled `Reports` (large page title), with the subtitle `Switch report type, then filter and export visitor activity.`;
-  - two tabs, `Fire List` (selected) and `Attendance Report`;
+  - three tabs, `Fire List` (selected), `Attendance Report` and `iSAMS Sync Log`;
   - five filters: `All visitors` (visitor type), `Status`, `Select grade(s)` (disabled), `All form groups` and `Last name` (with a search icon). On the Attendance Report there is no `Status` filter, and a range row is added (ATT-02);
   - the Applied row below a thin line: `APPLIED`, then `No filters applied. Showing all visitors.`, then `Reset` and `Apply filters` (disabled).
 - **Counters:** three cards `SIGNED IN` (green number), `SIGNED OUT` (amber) and `NOT SIGNED` (grey), with the hints `Currently in the building`, `Left today` and `No event recorded`. Below 900px they stack.
@@ -196,7 +196,7 @@ Expected:
   - a manual track shows a grey `Manual` tag, `by <admin name>`, and the reason on the next line (`No reason given` when none was saved);
   - no `Sign in` or `Sign out` anywhere in the dialog;
   - `Close` and the cross close it, and focus goes back to the name.
-- **Step 3:** the table reads `No activity today`.
+- **Step 3:** the table reads `No activity today`. Opened from the iSAMS sync log for an earlier day (SYNC-06), the label is only the date, an empty day reads `No activity on this day`, and there is no status tag.
 - **Step 4:** an error message `Failed to load visitor activity`; the dialog keeps the visitor and the table reads `Activity could not be loaded`. Closing the dialog before a slow failing request answers shows no message.
 - **Export:** CSV and PDF are the same as before (no new column).
 
@@ -307,11 +307,16 @@ Data: read-only
 Pre: `Visitor type` = Students applied on the Attendance Report
 1. Switch to `Fire List`.
 2. Switch back.
+3. Switch to `iSAMS Sync Log`, then back to `Attendance Report`.
+4. Switch to `iSAMS Sync Log`, open `Visitors` in the sidebar, then `Reports`.
 
 Expected:
 - **Step 1:** the Fire list reloads on page 1 with only students, in the default order (a header sort chosen before is cleared). The Range chip is not shown; a Status applied earlier shows again.
 - A filter edited on one tab and not applied waits for that tab: `Apply filters` on the other tab does not apply it.
-- **Step 2:** the matrix reloads with the same range.
+- **Step 2:** the matrix reloads with the same range, and the URL ends in `/reports?report=attendance`. A reload keeps the Attendance Report open; `Fire List` takes `?report=attendance` off again.
+- **Step 3:** the filters applied before (and the ones edited but not applied) are still there, as with a switch between the other two tabs.
+- **Step 4:** Reports starts with the default filters.
+- Switching tabs with the arrow keys keeps the focus on the selected tab, also on the iSAMS Sync Log page.
 
 ### ATT-10 Report fails to load
 Data: read-only
@@ -320,3 +325,109 @@ Pre: on the Attendance Report
 
 Expected:
 - An error message `Failed to load the report`. The loading overlay goes away. The matrix, the pager and the chips stay as they were; the filter that failed shows as `Unapplied changes`.
+
+## iSAMS Sync Log
+
+Route `/reports/isams-sync-log` (the third Reports tab; the sidebar keeps `Reports` marked). Every scan that could not be recorded in iSAMS is logged by the backend (B14); the scan itself is saved. Filters apply at once and live in the URL. Unlike the other tabs there is no `Apply filters`.
+
+To see entries without writing to a live iSAMS, point the backend at an unreachable `ISAMS_BASE_URL` on a local setup, or stub the `reports/erp-sync-errors` response in DevTools (Overrides).
+
+### SYNC-01 The log loads (smoke)
+Data: read-only
+Pre: signed in
+1. Open Reports, then the `iSAMS Sync Log` tab.
+
+Expected:
+- The URL is `/reports/isams-sync-log`; `Reports` stays marked in the sidebar.
+- **Filter card:** the same `Reports` header and tabs (`iSAMS Sync Log` selected), then:
+  - `Period` with `Today` (selected), `Yesterday`, `Last 7 days`, `This month`, `Custom`, and a `From` to `To` range picker (future days disabled);
+  - labelled fields `Visitor` (placeholder `Surname`), `Error type` (eight types selected: all but `No registration period`, shown as one tag and `+ 7`) and `Source` (`All sources`), and `Reset filters` (disabled) on the right.
+- **Counters:** one pill per error type that has entries, with the count, coloured like its tag. With no entries there are none.
+- **Table card:** `iSAMS sync log` and the count (`3 errors`), then Time (newest first), Visitor (name, and the grade and form group below in grey), Scan (`Sign in 08:17`), Source (`Kiosk (terminal-1)`, `Manual (admin)`), Error (tag) and Message (one line, the full text in a tooltip), and a round document button per row.
+- **Tags:** red `iSAMS unavailable`, `iSAMS authentication failed`, `Periods not loaded`, `Status not loaded`; orange `Rejected by iSAMS`, `Partially sent`, `Not in schedule`, `Internal error`; grey `No registration period`, and any unknown type as it comes.
+- A deleted visitor reads `Deleted visitor #<id>` in grey, not as a link.
+- Below the table (not below the details panel), only when there are entries: `Total N`, `50/page` (50, 100, 200) and the pager.
+- **Empty:** `No iSAMS sync errors for the selected period.` With `Today` and the default filters it has a green check; with any other period or filter a filter icon and `Try widening the filters.`
+
+### SYNC-02 Period
+Data: read-only
+1. Click each preset in turn.
+2. Pick a custom range in the picker.
+3. Reload the page.
+
+Expected:
+- Each preset fills the picker (`Last 7 days` = the last seven days up to today, `This month` = from the 1st) and reloads from page 1. The URL shows `?period=last7` and so on; `Today` has no parameter.
+- **Step 2:** `Custom` is selected and the URL has `period=custom&from=…&to=…`.
+- **Step 3:** the same period and filters come back.
+- The picker opens on last month and this month.
+- An edited link is rewritten to what is applied: an unreadable value or an impossible date (`2026-02-30`) is dropped from the URL.
+- In the picker, after the first day is clicked, days more than 92 days away from it are disabled. A link with a longer range is cut to 92 days from its start.
+
+### SYNC-03 Visitor
+Data: read-only
+1. Type `sm` in `Visitor` and wait.
+2. Type one more letter, then pick a suggestion with the arrow keys and Enter.
+3. Clear the field with its cross.
+
+Expected:
+- **Step 1:** after a short pause (300 ms) the log is searched by surname on the server, across every page, and the URL has `surname=sm`. Suggestions (`Surname, Name`, and below it the form group and the ID, `Y4-B · ID 551`) appear from two letters on, so two visitors with the same name can be told apart. One letter shows no suggestions and does not search (the URL and the list stay as they were). A trailing space is kept while typing, so `van der` can be typed.
+- **Step 2:** only that visitor's entries; the URL has `visitor=<id>` and the field keeps `Surname, Name` after a reload.
+- Editing a picked visitor's text searches its surname part again.
+- **Step 3:** the visitor filter is gone.
+
+### SYNC-04 Error type, source and counters
+Data: read-only
+1. Add `No registration period` in `Error type`.
+2. Click a counter pill.
+3. Choose `Manual` in `Source`.
+4. Click `Reset filters`.
+
+Expected:
+- **Step 1:** its entries are listed too; the URL has `type=…`. Removing every type means all types (`type=all`), not none.
+- **Step 2:** only that type stays selected, the pill looks pressed (darker border), the counters keep counting every type. A second click on the pressed pill goes back to the default types.
+- **Step 3:** only manual tracks (`source=manual`).
+- **Step 4:** back to `Today` with the default types and no visitor or source; the URL is plain `/reports/isams-sync-log`. The focus moves to `Visitor`.
+- Every change goes back to page 1 and closes the details panel.
+
+### SYNC-05 Sorting and pages
+Data: read-only
+Pre: more than 50 entries in the period (for the pager)
+1. Sort by Visitor, then Error, then clear the sort.
+2. Go to page 2, then choose `100/page`.
+
+Expected:
+- Sorting is done by the server over every page (`sort=surname:asc`); clearing goes back to newest first.
+- **Step 2:** `page=2` is in the URL and survives a reload; a new page size starts again at page 1. Opening and closing a row's details keeps the page.
+- A link with a page past the end (`page=9` with 120 entries) shows the last page.
+
+### SYNC-06 Details panel
+Data: read-only
+1. Click a row (not on the name).
+2. Press Esc.
+3. Tab to a row's document button and press Enter, then Esc.
+4. Click a visitor's name.
+
+Expected:
+- **Step 1:** `Entry details` opens on the right (wider than 1400; at 1400 and below it opens under the table and scrolls into view). The row turns light blue and the URL gets `log=<id>`. While it is beside the table, Source and Message are hidden in the table.
+- The panel lists Time, Visitor (with the ID), Group, iSAMS school ID, Scan, Track ID, Source, Error (tag), Period ID, iSAMS status and the whole Message (`-` for what is missing), then `iSAMS response` in a grey monospace block that scrolls, with `Copy` (`Response copied`). Without a response: `No response from iSAMS.` and `Copy` is disabled.
+- **Step 2:** the panel closes. Esc inside a field or an open list does not close it.
+- **Step 3:** the focus moves to the panel's close button, and back to the row's button when it closes.
+- **Step 4:** `Visitor Activity` opens for that visitor and the day of the entry (REP-16), not the details.
+
+### SYNC-07 Widths
+Data: read-only
+1. Look at the log at 1440, 1300, 1200 and 1024, with and without the details panel.
+
+Expected:
+- From 1024 up the table and the page never scroll sideways (below 1024 the table may scroll inside its card).
+- Time, Scan and Source stay on one line; a long source is cut with `…` and shown whole in a tooltip.
+- With the panel beside the table (wider than 1400): Time, Visitor, Scan, Error. Without it, or with the panel under the table: from 1200 all six columns; below 1200 no Source and no Message (the panel shows them).
+
+### SYNC-08 Load errors
+Data: read-only
+1. Block the `reports/erp-sync-errors` request in DevTools and reload.
+2. Unblock it and click `Retry`.
+
+Expected:
+- **Step 1:** the table reads `Failed to load the iSAMS sync log.` with a red icon and `Retry`. No count in the card header and no pager. A 403 reads `You do not have access to the iSAMS sync log.`
+- **Step 2:** the entries load.

@@ -10,6 +10,7 @@
           :key="item.to"
           :to="item.to"
           class="side-nav-item"
+          :class="{ 'is-active': isInSection(item.to) }"
           active-class="is-active"
         >
           {{ item.label }}
@@ -102,6 +103,8 @@ const NAV_ITEMS = [
   { to: '/reports', label: 'Reports' },
   { to: '/settings', label: 'Settings' },
 ]
+// A report with its own route (/reports/isams-sync-log) still marks Reports
+const isInSection = (to) => route.path.startsWith(`${to}/`)
 const isAuthed = computed(() => !!auth.token)
 // Grey page wash behind every signed-in screen except the Dashboard, which stays white (D1).
 const hasPageWash = computed(() => isAuthed.value && route.path !== '/')

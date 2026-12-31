@@ -10,10 +10,7 @@
         />
       </template>
 
-      <el-tabs v-model="report" class="report-tabs">
-        <el-tab-pane label="Fire List" name="fire" />
-        <el-tab-pane label="Attendance Report" name="attendance" />
-      </el-tabs>
+      <ReportTabs v-model="report" />
 
       <!-- FILTERS: they edit the draft; nothing is requested until Apply filters -->
       <div v-if="isFirstLoad" class="filter-skeleton" aria-hidden="true">
@@ -309,8 +306,24 @@
   </div>
 </template>
 
+<script>
+// the Fire list and Attendance filters while the iSAMS Sync Log tab is open (see keepFiltersForSyncLog)
+let keptFilters = null
+
+function setKeptFilters(value) {
+  keptFilters = value
+}
+
+function takeKeptFilters() {
+  const kept = keptFilters
+  keptFilters = null
+  return kept
+}
+</script>
+
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, computed, watch, toRaw } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Filter, Search } from '@element-plus/icons-vue'
 import {
@@ -329,6 +342,7 @@ import api from '../services/api.js'
 import '../assets/styles/reports.css'
 import { loadFormGroups } from '../services/form-groups.js'
 import AttendanceReport from '../components/reports/AttendanceReport.vue'
+import ReportTabs from '../components/reports/ReportTabs.vue'
 import FilterBar from '../components/ui/FilterBar.vue'
 import FilterChip from '../components/ui/FilterChip.vue'
 import FilterItem from '../components/ui/FilterItem.vue'
@@ -342,7 +356,20 @@ import VisitorActivityDialog from '../components/reports/VisitorActivityDialog.v
 // the backend rejects a longer surname filter
 const SURNAME_MAX_LENGTH = 64
 
-const report = ref('fire')
+// The tab is in the URL (?report=attendance), so the iSAMS Sync Log tab, which has its own route,
+// can come back to the Attendance Report, and a reload keeps the tab.
+const route = useRoute()
+const router = useRouter()
+const tabFromQuery = () => (route.query.report === 'attendance' ? 'attendance' : 'fire')
+const report = ref(tabFromQuery())
+let previousTab = report.value
+// the sidebar link or Back changes the query of this same view
+watch(
+  () => route.query.report,
+  () => {
+    report.value = tabFromQuery()
+  },
+)
 
 const grades = Array.from({ length: 12 }, (_, i) => ({ label: `Grade ${i + 1}`, value: i + 1 }))
 
@@ -355,6 +382,33 @@ const { draft, applied, isDirty, chips, apply, reset, remove, settle, rollback }
   report,
   formGroupsFor: (type) => getFormGroupFilterOptions(formGroups.value, type),
 })
+
+// A visit to the iSAMS Sync Log tab (another route, so this view is left) keeps the filters of these two
+// tabs, as a switch between them does: they come back when Reports is opened again from the log.
+// Leaving the log for any other page drops them, so Reports opened later starts fresh.
+const kept = takeKeptFilters()
+if (kept) {
+  draft.value = kept.draft
+  applied.value = kept.applied
+}
+
+function keepFiltersForSyncLog() {
+  setKeptFilters({ draft: structuredClone(toRaw(draft.value)), applied: structuredClone(toRaw(applied.value)) })
+  const stop = router.afterEach((to, from, failure) => {
+    const onLog = from.name === 'isams-sync-log'
+    if (failure) {
+      // the push to the log did not happen: nothing to keep
+      if (!onLog) {
+        setKeptFilters(null)
+        stop()
+      }
+      return
+    }
+    if (!onLog || to.name === 'isams-sync-log') return
+    if (to.path !== '/reports') setKeptFilters(null)
+    stop()
+  })
+}
 
 // ===== RANGE (attendance) =====
 // The preset follows the range: a range that matches Day, Week or Month selects it, any other is Custom.
@@ -484,6 +538,19 @@ const onRemove = (key) => {
 // The table is mounted again without its header sort, so the order goes back to the default with it
 // (the attendance panel starts from its default order too).
 watch(report, (tab) => {
+  if (tab === 'isams') {
+    keepFiltersForSyncLog()
+    // a blocked or failed navigation leaves the tab bar on the report that is still on screen
+    router.push({ name: 'isams-sync-log' }).then(
+      (failure) => {
+        if (failure) report.value = previousTab
+      },
+      () => (report.value = previousTab),
+    )
+    return
+  }
+  previousTab = tab
+  router.replace({ query: tab === 'attendance' ? { report: 'attendance' } : {} })
   if (tab !== 'fire') return
   order.value = DEFAULT_REPORTS_ORDER
   reloadFromFirstPage()
@@ -606,28 +673,10 @@ const tableSkeletonColumns = [50, 120, 120, 110, 160, 90, 120]
   color: var(--el-text-color-secondary);
 }
 
-/* The tab bar starts right under the header line, as in the UI kit */
-.report-tabs {
-  margin-top: calc(-1 * var(--el-card-padding));
-}
-
-.report-tabs :deep(.el-tabs__content) {
-  display: none;
-}
-
 /* Range row (attendance): under the filters */
+/* Range row (reports.css): under the filters here */
 .range-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--il-space-3);
   margin-top: var(--il-space-3);
-}
-
-/* the picker's root does not carry the scoped attribute, hence :deep */
-.range-row :deep(.range-picker) {
-  --el-date-editor-width: 260px; /* the UI kit's range picker width */
-  flex: none;
 }
 
 /* Applied row: the card's footer after a hairline */

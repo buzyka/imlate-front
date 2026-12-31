@@ -41,7 +41,7 @@ async function mountApp(path, { signedIn = true } = {}) {
   if (signedIn) useAuthStore().$patch({ token: 'token', user: { username: 'admin' } })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['/', '/login', '/users', '/admin-users', '/reports', '/settings'].map((p) => ({
+    routes: ['/', '/login', '/users', '/admin-users', '/reports', '/reports/isams-sync-log', '/settings'].map((p) => ({
       path: p,
       component: Screen,
     })),
@@ -104,6 +104,14 @@ test('the sidebar items are real links that mark the current screen', async () =
   assert.deepEqual(
     wrapper.findAll('.side-nav-item.is-active').map((item) => item.text()),
     ['Visitors'],
+  )
+})
+
+test('sidebar: a report with its own route (iSAMS sync log) still marks Reports', async () => {
+  const wrapper = await mountApp('/reports/isams-sync-log')
+  assert.deepEqual(
+    wrapper.findAll('.side-nav-item.is-active').map((item) => item.text()),
+    ['Reports'],
   )
 })
 

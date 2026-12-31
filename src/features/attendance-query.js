@@ -1,16 +1,9 @@
 // Request helpers for the attendance matrix (POST /admin-api/reports/attendance).
+import { addDays, formatIsoDay, parseIsoDay } from './format.js'
 
-const pad = (value) => String(value).padStart(2, '0')
-
-export const toIsoDate = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
-// "2026-08-31" as a local date (new Date("2026-08-31") would be UTC midnight).
-export const parseIsoDate = (value) => {
-  const [year, month, day] = value.split('-').map(Number)
-  return new Date(year, month - 1, day)
-}
-
-const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+// the day helpers live in format.js, shared with the iSAMS sync log
+export const toIsoDate = formatIsoDay
+export const parseIsoDate = parseIsoDay
 
 // Range presets of the segmented control. A week starts on Monday.
 export const RANGE_PRESETS = ['day', 'week', 'month']

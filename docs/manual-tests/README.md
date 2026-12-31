@@ -13,7 +13,7 @@ Step-by-step checks for every feature of ImLate Administration. Use them:
 | [04-dashboard.md](04-dashboard.md) | Dashboard (home) |
 | [05-visitors.md](05-visitors.md) | Visitors: list, search, create, edit, image, RFID, manual track, delete |
 | [06-admin-users.md](06-admin-users.md) | Admin Users: list, search, create, edit, password, delete |
-| [07-reports.md](07-reports.md) | Reports: filters with Apply and chips, Fire list, sorting, pagination |
+| [07-reports.md](07-reports.md) | Reports: filters with Apply and chips, Fire list, sorting, pagination, Attendance Report, iSAMS Sync Log |
 | [08-settings.md](08-settings.md) | Settings: theme assets, animation timings |
 | [09-profile.md](09-profile.md) | Profile: details, change own password |
 
@@ -70,6 +70,7 @@ Note the commit, the backend and the browser you ran on.
 - [ ] REP-01 Reports loads (table or empty state)
 - [ ] REP-03 Filters wait for Apply
 - [ ] ATT-01 Attendance Report shows the week matrix
+- [ ] SYNC-01 iSAMS Sync Log loads (entries or empty state)
 - [ ] REP-04 Grade and form group filters exclude each other
 - [ ] SET-01 Settings shows the four theme assets and timings
 - [ ] PROF-01 Profile shows the signed-in user

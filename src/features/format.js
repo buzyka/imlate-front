@@ -18,6 +18,20 @@ export function formatIsoDay(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+// "2026-08-31" as a local date (new Date("2026-08-31") would be UTC midnight).
+export function parseIsoDay(value) {
+  const [year, month, day] = String(value).split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+// A real calendar day written as YYYY-MM-DD: 2026-02-31 is not one (Date would roll it over to March).
+export function isIsoDay(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && formatIsoDay(parseIsoDay(value)) === value
+}
+
+// The same time of day, `days` later (or earlier), across month ends and DST changes.
+export const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+
 // 2026-12-28 16:39 in the browser's timezone, for scan times (Fire list Last activity, Visitor Activity).
 // Empty for a missing or unreadable value.
 export function formatScanTime(value) {
