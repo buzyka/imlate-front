@@ -13,6 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:ci-speed": "vitest run --coverage --testTimeout=1250",
+    "coverage:compare": "sh scripts/coverage-vs-base.sh",
     "lint": "eslint . && stylelint \"src/**/*.{css,vue}\"",
     "lint:fix": "eslint . --fix && stylelint \"src/**/*.{css,vue}\" --fix",
     "format": "prettier --write .",
