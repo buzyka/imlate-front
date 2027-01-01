@@ -8,6 +8,7 @@ import {
   addDays,
   isIsoDay,
   parseIsoDay,
+  parseTimeOfDay,
 } from './format.js'
 
 test('formatDateTime: day first with seconds, as in the UI kit', () => {
@@ -56,4 +57,14 @@ test('ISO days: parsed as local dates, impossible days rejected, days added acro
   assert.ok(!isIsoDay(undefined))
   assert.equal(formatIsoDay(addDays(new Date(2026, 11, 31), 1)), '2027-01-01')
   assert.equal(formatIsoDay(addDays(new Date(2026, 2, 1), -1)), '2026-02-28')
+})
+
+test('parseTimeOfDay: 00:00 to 23:59 only, never rolled over past midnight', () => {
+  assert.equal(parseTimeOfDay('00:00'), '00:00')
+  assert.equal(parseTimeOfDay('07:35'), '07:35')
+  assert.equal(parseTimeOfDay(' 7:35 '), '07:35', 'one hour digit and padding are fine')
+  assert.equal(parseTimeOfDay('23:59'), '23:59')
+  for (const bad of ['25:99', '24:00', '12:60', '9:5x', 'abc', '', '0735', '7:5', '123:00', null, undefined]) {
+    assert.equal(parseTimeOfDay(bad), null, String(bad))
+  }
 })

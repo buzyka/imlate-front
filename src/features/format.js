@@ -53,3 +53,13 @@ export const decimalInputProps = Object.freeze({
       .replace(/[^\d.]/g, ''),
   inputmode: 'decimal',
 })
+
+// A time of day typed as H:MM or HH:MM, as "07:35"; null when it is not one. Hours 0 to 23 and minutes
+// 0 to 59 only: 25:99 is refused, not rolled over past midnight as a date parser would.
+export function parseTimeOfDay(value) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(value ?? '').trim())
+  if (!match) return null
+  const [hours, minutes] = [Number(match[1]), Number(match[2])]
+  if (hours > 23 || minutes > 59) return null
+  return `${pad(hours)}:${pad(minutes)}`
+}
