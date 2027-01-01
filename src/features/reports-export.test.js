@@ -1,23 +1,6 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import { fetchAllRows, fileNameFromDisposition, rowCount, searchRows, toExportBody } from './reports-export.js'
-
-const rows = [
-  { name: 'Ada', surname: 'Lovelace' },
-  { name: 'Grace', surname: 'Hopper' },
-  { name: 'Alan', surname: 'Turing' },
-]
-
-test('search matches every word in name and surname, in any case and order', () => {
-  assert.deepEqual(searchRows(rows, 'love ADA'), [rows[0]])
-  assert.deepEqual(searchRows(rows, 'a'), rows)
-  assert.deepEqual(searchRows(rows, 'zzz'), [])
-})
-
-test('a blank search keeps every row', () => {
-  assert.equal(searchRows(rows, '   '), rows)
-  assert.equal(searchRows(rows, undefined), rows)
-})
+import { fetchAllRows, fileNameFromDisposition, rowCount, toExportBody } from './reports-export.js'
 
 test('row count is singular for one row', () => {
   assert.equal(rowCount(1), '1 row')

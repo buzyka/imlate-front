@@ -69,3 +69,20 @@ export function buildReportsRequestBody({
 
   return { from, to, page, limit, filters, order }
 }
+
+// The backend rejects a longer surname filter.
+export const SURNAME_MAX_LENGTH = 64
+
+// The surname search from the URL (?search=): a plain string the backend accepts, or ''.
+export function parseSearch(value) {
+  return typeof value === 'string' ? value.trim().slice(0, SURNAME_MAX_LENGTH) : ''
+}
+
+// The Reports URL query: the tab and the surname search, so a reload keeps both.
+export function reportsUrlQuery(report, surname) {
+  const query = {}
+  if (report === 'attendance') query.report = 'attendance'
+  const search = parseSearch(surname)
+  if (search) query.search = search
+  return query
+}

@@ -51,3 +51,15 @@ test('each button shows its own loading state', () => {
   assert.deepEqual(loading({ csvLoading: true }), [true, false])
   assert.deepEqual(loading({ pdfLoading: true }), [false, true])
 })
+
+test('the search keeps to its maximum length and asks to apply at once on Enter and on clear', async () => {
+  const wrapper = mountToolbar({ modelValue: 'ada', maxlength: 64 })
+  const input = wrapper.find('input')
+  assert.equal(input.attributes('maxlength'), '64')
+
+  await input.trigger('keyup', { key: 'Enter' })
+  assert.equal(wrapper.emitted('search').length, 1)
+
+  wrapper.findComponent({ name: 'ElInput' }).vm.$emit('clear')
+  assert.equal(wrapper.emitted('search').length, 2)
+})

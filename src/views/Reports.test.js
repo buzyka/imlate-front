@@ -38,6 +38,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   mounted.splice(0).forEach((wrapper) => wrapper.unmount())
   vi.clearAllMocks()
   document.body.innerHTML = ''
@@ -108,8 +109,7 @@ test('Reports: editing a filter requests nothing; Apply requests once with the a
 
   wrapper.vm.page = 3
   wrapper.vm.draft.status = 'signed_in'
-  await wrapper.find('input[aria-label="Last name"]').setValue('  love ')
-  await new Promise((resolve) => setTimeout(resolve, 350)) // longer than the old 300ms auto-apply
+  await flushPromises()
 
   assert.equal(api.post.mock.calls.length, 1, 'no request until Apply')
   assert.match(wrapper.find('.applied-row').text(), /Unapplied changes/)
@@ -118,11 +118,11 @@ test('Reports: editing a filter requests nothing; Apply requests once with the a
   await flushPromises()
 
   assert.equal(api.post.mock.calls.length, 2)
-  assert.deepEqual(lastBody().filters, { sign_status: ['signed_in'], surname: 'love' })
+  assert.deepEqual(lastBody().filters, { sign_status: ['signed_in'] })
   assert.equal(lastBody().page, 1)
   assert.deepEqual(
     wrapper.findAll('.filter-chip').map((chip) => chip.text()),
-    ['Status:Signed in', 'Last name:love'],
+    ['Status:Signed in'],
   )
   assert.doesNotMatch(wrapper.find('.applied-row').text(), /Unapplied changes/)
 })
@@ -312,16 +312,16 @@ test('Reports: the Attendance tab requests this week, without the status filter'
   await openAttendance(wrapper)
 
   const [, body] = lastCall('/reports/attendance')
-  assert.deepEqual(body.filters, { surname: 'love' }, 'Last name applies to both reports; Status does not')
+  assert.deepEqual(body.filters, { surname: 'love' }, 'the search applies to both reports; Status does not')
   assert.equal(body.from, wrapper.vm.applied.range.from)
   assert.ok(wrapper.find('.range-row').exists())
   assert.equal(filterLabels(wrapper).includes('Status'), false)
-  assert.ok(filterLabels(wrapper).includes('Last name'))
+  assert.equal(wrapper.find('.table-toolbar input').element.value, 'love', 'the same search on this tab')
   assert.deepEqual(
     wrapper.findAll('.filter-chip').map((chip) => chip.find('.filter-chip-label').text()),
-    ['Last name:', 'Range:'],
+    ['Surname:', 'Range:'],
   )
-  assert.deepEqual(wrapper.vm.$route.query, { report: 'attendance' }, 'the tab is kept in the URL')
+  assert.deepEqual(wrapper.vm.$route.query, { report: 'attendance', search: 'love' }, 'tab and search in the URL')
 })
 
 test('Reports: ?report=attendance opens the Attendance tab, the Fire list tab clears it', async () => {
@@ -411,6 +411,20 @@ test('Reports: a blocked or failed move to the iSAMS Sync Log keeps the tab and 
   mounted.splice(mounted.indexOf(wrapper), 1)
   const again = await mountReports()
   assert.equal(again.vm.applied.surname, '')
+})
+
+test('Reports: while Reports is left, its tab and search do not touch the next page or reload', async () => {
+  const wrapper = await mountReports('/reports?report=attendance&search=bag')
+  const calls = api.post.mock.calls.length
+
+  // the view is still mounted while the route already points at the next page
+  await wrapper.vm.$router.push('/reports/isams-sync-log?period=week')
+  await flushPromises()
+
+  assert.equal(wrapper.vm.$route.fullPath, '/reports/isams-sync-log?period=week')
+  assert.equal(wrapper.vm.report, 'attendance')
+  assert.equal(wrapper.vm.applied.surname, 'bag')
+  assert.equal(api.post.mock.calls.length, calls)
 })
 
 test('Reports: the iSAMS Sync Log tab goes to its own route', async () => {
@@ -513,27 +527,174 @@ test('Reports: back on the Fire list, the report reloads from page 1 with the ap
 const toolbarButton = (wrapper, text) => wrapper.findAll('.table-toolbar button').find((b) => b.text() === text)
 const searchInput = (wrapper) => wrapper.find('.table-toolbar input')
 
-test('Reports: the toolbar counts the whole report; the search narrows this page only', async () => {
+// the search applies 300 ms after typing stops; fake timers skip the wait
+async function typeSearch(wrapper, text) {
+  await searchInput(wrapper).setValue(text)
+  await flushPromises()
+}
+
+test('Reports: the search asks the server after typing stops, from page 1, and counts what it returns', async () => {
   const wrapper = await mountReports()
   assert.equal(wrapper.find('.table-toolbar-count').text(), '2057 rows')
+  assert.equal(searchInput(wrapper).attributes('placeholder'), 'Search by surname')
+  assert.equal(searchInput(wrapper).attributes('maxlength'), '64')
+  wrapper.vm.handlePageChange(3)
+  await flushPromises()
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const calls = api.post.mock.calls.length
 
-  await searchInput(wrapper).setValue('surname 3')
+  api.post.mockResolvedValue({ data: { data: [visits[2]], total: 3, status_counts: { signed_out: 3 } } })
+  await typeSearch(wrapper, 'b')
+  await typeSearch(wrapper, ' bag ')
+  vi.advanceTimersByTime(299)
+  assert.equal(api.post.mock.calls.length, calls, 'nothing while typing')
+  vi.advanceTimersByTime(1)
   await flushPromises()
 
-  const rows = wrapper.findAll('.el-table__body tr')
-  assert.equal(rows.length, 1)
-  assert.equal(rows[0].find('td').text(), '3', 'the # keeps its place in the report')
-  assert.equal(wrapper.find('.table-toolbar-count').text(), '1 of 4 rows on this page')
-  assert.equal(api.post.mock.calls.length, 1, 'the search never reaches the server')
+  assert.equal(api.post.mock.calls.length, calls + 1, 'one request for the last text')
+  assert.deepEqual(lastBody().filters, { surname: 'bag' })
+  assert.equal(lastBody().page, 1)
+  assert.equal(wrapper.find('.table-toolbar-count').text(), '3 rows')
+  assert.deepEqual(kpiValues(wrapper), [0, 3, 0])
+  assert.deepEqual(
+    wrapper.findAll('.filter-chip').map((chip) => chip.text()),
+    ['Surname:bag'],
+  )
+  assert.deepEqual(wrapper.vm.$route.query, { search: 'bag' })
+  assert.equal(wrapper.find('.applied-row').text().includes('Unapplied changes'), false)
 
-  await searchInput(wrapper).setValue('nobody')
+  // Enter applies at once; the same search again asks nothing
+  await searchInput(wrapper).setValue('lov')
+  await searchInput(wrapper).trigger('keyup', { key: 'Enter' })
+  await flushPromises()
+  assert.deepEqual(lastBody().filters, { surname: 'lov' })
+  const afterEnter = api.post.mock.calls.length
+  vi.advanceTimersByTime(300)
+  await flushPromises()
+  assert.equal(api.post.mock.calls.length, afterEnter)
+})
+
+test('Reports: clearing the search asks again at once without it; Reset clears the field and the URL', async () => {
+  const wrapper = await mountReports('/reports?search=bag')
+  assert.deepEqual(lastBody().filters, { surname: 'bag' }, 'a reload keeps the search')
+  assert.equal(searchInput(wrapper).element.value, 'bag')
+
+  api.post.mockResolvedValue({ data: { data: [], total: 0, status_counts: {} } })
+  await typeSearch(wrapper, 'nobody')
+  await searchInput(wrapper).trigger('keyup', { key: 'Enter' })
   await flushPromises()
   assert.match(wrapper.find('.table-empty').text(), /Try clearing the search\./)
 
+  api.post.mockResolvedValue(response())
+  await wrapper.find('.table-toolbar .el-input__clear').trigger('click')
+  await flushPromises()
+  assert.deepEqual(lastBody().filters, {})
+  assert.equal(wrapper.find('.table-toolbar-count').text(), '2057 rows')
+  assert.deepEqual(wrapper.vm.$route.query, {})
+
+  await typeSearch(wrapper, 'bag')
+  await searchInput(wrapper).trigger('keyup', { key: 'Enter' })
+  await flushPromises()
   await button(wrapper, 'Reset').trigger('click')
   await flushPromises()
-  assert.equal(wrapper.vm.query, '')
-  assert.equal(wrapper.findAll('.el-table__body tr').length, visits.length)
+  assert.equal(searchInput(wrapper).element.value, '')
+  assert.deepEqual(lastBody().filters, {})
+  assert.deepEqual(wrapper.vm.$route.query, {})
+})
+
+test('Reports: a failed search puts the last search back, with nothing left as unapplied', async () => {
+  const error = vi.spyOn(ElMessage, 'error').mockImplementation(() => {})
+  const wrapper = await mountReports('/reports?search=bag')
+  api.post.mockRejectedValue(new Error('offline'))
+
+  await typeSearch(wrapper, 'baggins')
+  await searchInput(wrapper).trigger('keyup', { key: 'Enter' })
+  await flushPromises()
+
+  assert.deepEqual(error.mock.calls, [['Failed to load the report']])
+  assert.equal(searchInput(wrapper).element.value, 'bag', 'the field matches the rows on screen')
+  assert.equal(wrapper.find('.applied-row').text().includes('Unapplied changes'), false)
+  assert.deepEqual(wrapper.vm.$route.query, { search: 'bag' })
+  error.mockRestore()
+})
+
+test('Reports: a reload with a search keeps it when the first load fails', async () => {
+  const error = vi.spyOn(ElMessage, 'error').mockImplementation(() => {})
+  api.post.mockRejectedValue(new Error('offline'))
+  const wrapper = await mountReports('/reports?search=bag')
+
+  assert.equal(searchInput(wrapper).element.value, 'bag')
+  assert.deepEqual(wrapper.vm.$route.query, { search: 'bag' })
+  error.mockRestore()
+})
+
+test('Reports: Reset drops a search still being typed; Apply takes it along in one request', async () => {
+  const wrapper = await mountReports()
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+  await typeSearch(wrapper, 'bag')
+  await button(wrapper, 'Reset').trigger('click')
+  vi.advanceTimersByTime(300)
+  await flushPromises()
+  assert.equal(searchInput(wrapper).element.value, '')
+  assert.deepEqual(lastBody().filters, {})
+  assert.equal(wrapper.findAll('.filter-chip').length, 0)
+
+  wrapper.vm.draft.status = 'signed_in'
+  await typeSearch(wrapper, 'bag')
+  const calls = api.post.mock.calls.length
+  await button(wrapper, 'Apply filters').trigger('click')
+  vi.advanceTimersByTime(300)
+  await flushPromises()
+  assert.equal(api.post.mock.calls.length, calls + 1)
+  assert.deepEqual(lastBody().filters, { sign_status: ['signed_in'], surname: 'bag' })
+})
+
+test('Reports: the sidebar link from the Attendance tab with a search opens a plain Fire list in one request', async () => {
+  const wrapper = await mountReports('/reports?report=attendance&search=bag')
+  const replace = vi.spyOn(wrapper.vm.$router, 'replace')
+  const calls = api.post.mock.calls.length
+
+  await wrapper.vm.$router.push('/reports')
+  await flushPromises()
+
+  assert.equal(wrapper.vm.report, 'fire')
+  assert.equal(searchInput(wrapper).element.value, '')
+  assert.deepEqual(wrapper.vm.$route.query, {})
+  assert.deepEqual(
+    api.post.mock.calls.slice(calls).map(([url, body]) => [url, body.filters]),
+    [['/reports/visits', {}]],
+  )
+  assert.equal(replace.mock.calls.length, 0, 'the URL is already right')
+})
+
+test('Reports: a link followed while the search is still being written to the URL wins', async () => {
+  const wrapper = await mountReports()
+  const router = wrapper.vm.$router
+
+  await searchInput(wrapper).setValue('bag')
+  await searchInput(wrapper).trigger('keyup', { key: 'Enter' }) // starts writing ?search=bag
+  await router.push('/reports?search=lov')
+  await flushPromises()
+
+  assert.deepEqual(wrapper.vm.$route.query, { search: 'lov' })
+  assert.equal(searchInput(wrapper).element.value, 'lov')
+  assert.deepEqual(lastBody().filters, { surname: 'lov' })
+})
+
+test('Reports: Back or the sidebar link changes the search in the URL; the results follow', async () => {
+  const wrapper = await mountReports('/reports?search=%20%20bag%20')
+  assert.deepEqual(wrapper.vm.$route.query, { search: 'bag' }, 'the URL is tidied')
+
+  await wrapper.vm.$router.push('/reports?search=lov')
+  await flushPromises()
+  assert.equal(searchInput(wrapper).element.value, 'lov')
+  assert.deepEqual(lastBody().filters, { surname: 'lov' })
+
+  await wrapper.vm.$router.push('/reports')
+  await flushPromises()
+  assert.equal(searchInput(wrapper).element.value, '')
+  assert.deepEqual(lastBody().filters, {})
 })
 
 test('Reports: CSV posts the applied filters and sort without paging and downloads the file', async () => {
@@ -548,23 +709,25 @@ test('Reports: CSV posts the applied filters and sort without paging and downloa
   await flushPromises()
 
   const blob = new Blob(['#,Name'])
+  await searchInput(wrapper).setValue('ada')
+  await searchInput(wrapper).trigger('keyup', { key: 'Enter' })
+  await flushPromises()
   api.post.mockResolvedValue({
     data: blob,
     headers: { 'content-disposition': 'attachment; filename="fire-report-x.csv"' },
   })
-  await searchInput(wrapper).setValue('ada')
   await toolbarButton(wrapper, 'CSV').trigger('click')
   await flushPromises()
 
   const [url, body, config] = api.post.mock.calls.at(-1)
   assert.equal(url, '/reports/visits/export')
-  assert.deepEqual(body.filters, { sign_status: ['signed_in'] })
+  assert.deepEqual(body.filters, { sign_status: ['signed_in'], surname: 'ada' }, 'the search is exported too')
   assert.deepEqual(body.order, { field: 'sign_status', direction: 'asc' })
   assert.equal('page' in body || 'limit' in body, false)
   assert.equal(config.responseType, 'blob')
   assert.equal(createObjectURL.mock.calls[0][0], blob)
   assert.equal(click.mock.instances[0].download, 'fire-report-x.csv')
-  assert.deepEqual(success.mock.calls.at(-1), ['Export started: CSV. The search is not part of the export.'])
+  assert.deepEqual(success.mock.calls.at(-1), ['Export started: CSV'])
 
   click.mockRestore()
   success.mockRestore()
@@ -598,9 +761,9 @@ test('Reports: a failed export shows an error message', async () => {
   error.mockRestore()
 })
 
-test('Reports: PDF loads every page, prints them all, then removes the print table', async () => {
+test('Reports: PDF loads every page of the search, prints them all, then removes the print table', async () => {
   const success = vi.spyOn(ElMessage, 'success').mockImplementation(() => {})
-  const wrapper = await mountReports()
+  const wrapper = await mountReports('/reports?search=bag')
   const all = Array.from({ length: 1500 }, (_, i) => visit(i + 1, 'not_signed'))
   api.post.mockImplementation(async (url, body) => ({
     data: { data: all.slice((body.page - 1) * body.limit, body.page * body.limit), total: all.length },
@@ -618,13 +781,13 @@ test('Reports: PDF loads every page, prints them all, then removes the print tab
   await toolbarButton(wrapper, 'PDF').trigger('click')
   await flushPromises()
 
-  const pages = api.post.mock.calls.slice(1).map(([url, body]) => [url, body.page, body.limit])
+  const pages = api.post.mock.calls.slice(1).map(([url, body]) => [url, body.page, body.limit, body.filters])
   assert.deepEqual(pages, [
-    ['/reports/visits', 1, 1000],
-    ['/reports/visits', 2, 1000],
+    ['/reports/visits', 1, 1000, { surname: 'bag' }],
+    ['/reports/visits', 2, 1000, { surname: 'bag' }],
   ])
   assert.equal(printed.rows, 1500)
-  assert.match(printed.meta, /All visitors · 1500 rows$/)
+  assert.match(printed.meta, /Surname: bag · 1500 rows$/)
   assert.deepEqual(success.mock.calls.at(-1), ['Export started: PDF'])
   assert.ok(document.querySelector('.print-report'), 'the print table stays until the dialog closes')
 

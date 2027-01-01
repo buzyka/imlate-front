@@ -44,7 +44,7 @@ test('editing the draft makes it dirty; apply commits it and describes it with c
     { key: 'type', label: 'Visitor type', value: 'Students' },
     { key: 'status', label: 'Status', value: 'Signed in' },
     { key: 'grades', label: 'Grades', value: '9, 11' },
-    { key: 'surname', label: 'Last name', value: 'love' },
+    { key: 'surname', label: 'Surname', value: 'love' },
   ])
 
   draft.value.grades.push(12)
@@ -233,4 +233,38 @@ test('apply commits only the filters of this tab; a pending edit of the other ta
   apply()
   assert.equal(applied.value.status, 'signed_out')
   assert.deepEqual(applied.value.range, { from: '2026-12-01', to: '2026-12-31' })
+})
+
+test('setSurname applies the search at once, keeps other pending edits and never leaves it unapplied', async () => {
+  const { draft, applied, isDirty, chips, setSurname, remove } = setup()
+  draft.value.status = 'signed_in'
+  await nextTick()
+  const before = applied.value
+
+  setSurname('love')
+
+  assert.notEqual(applied.value, before, 'a new applied object, so watchers reload')
+  assert.equal(applied.value.surname, 'love')
+  assert.equal(applied.value.status, null, 'the pending status stays in the draft')
+  assert.equal(draft.value.surname, 'love')
+  assert.equal(draft.value.status, 'signed_in')
+  assert.deepEqual(chips.value, [{ key: 'surname', label: 'Surname', value: 'love' }])
+  assert.equal(isDirty.value, true, 'only the status is pending')
+
+  remove('surname')
+  assert.equal(applied.value.surname, '')
+  assert.equal(draft.value.surname, '')
+})
+
+test('rollback puts the surname search back in the draft too: it has no draft control to retry from', () => {
+  const { draft, applied, isDirty, setSurname, settle, rollback } = setup()
+  setSurname('bag')
+  settle()
+  setSurname('baggins')
+
+  rollback()
+
+  assert.equal(applied.value.surname, 'bag')
+  assert.equal(draft.value.surname, 'bag')
+  assert.equal(isDirty.value, false)
 })

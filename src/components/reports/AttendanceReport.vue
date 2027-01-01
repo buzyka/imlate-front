@@ -29,11 +29,14 @@
   <el-card class="card table-card" shadow="never">
     <TableToolbar
       v-model="query"
+      :maxlength="SURNAME_MAX_LENGTH"
+      placeholder="Search by surname"
       :count="countText"
       :csv-loading="csvExporting"
       :pdf-loading="pdfExporting"
       @export-csv="onExportCsv"
       @export-pdf="onExportPdf"
+      @search="emit('search')"
     />
     <div v-if="!isFirstLoad" class="legend-row">
       <GridLegend :items="legendItems" />
@@ -60,7 +63,7 @@
         v-else
         v-loading="loading"
         aria-label="Attendance matrix"
-        :rows="shownRows"
+        :rows="rows"
         row-key="visitor_id"
         :fixed="FIXED_COLUMNS"
         :columns="columns"
@@ -83,9 +86,9 @@
         </template>
         <template #total="{ row }">{{ formatHours(row.total_hours) }}</template>
         <template #footer-cell="{ column }">
-          <span :class="{ 'cell-muted': !column.elapsed }">{{ presentOnDay(shownRows, column, footerPerDay) }}</span>
+          <span :class="{ 'cell-muted': !column.elapsed }">{{ presentOnDay(rows, column, perDay) }}</span>
         </template>
-        <template #footer-total>{{ totalHours(shownRows) }}</template>
+        <template #footer-total>{{ totalHours(rows) }}</template>
         <template #empty>
           <div class="table-empty">
             <el-icon class="table-empty-icon"><Filter /></el-icon>
@@ -159,7 +162,8 @@ import {
   presentOnDay,
   totalHours,
 } from '../../features/attendance-grid.js'
-import { rowCount, searchRows, toExportBody } from '../../features/reports-export.js'
+import { rowCount, toExportBody } from '../../features/reports-export.js'
+import { SURNAME_MAX_LENGTH } from '../../features/reports-query.js'
 import { countOf } from '../../features/plural.js'
 import { useReportExport } from '../../composables/useReportExport.js'
 import api from '../../services/api.js'
@@ -176,10 +180,11 @@ const props = defineProps({
   // applied filter chips, for the empty hint and the printed header
   chips: { type: Array, required: true },
 })
-// search within results, shared with the Fire list (Reports clears it on Reset)
+// the surname search as typed, shared with the Fire list. Reports applies it (applied.surname) after
+// typing stops, or at once on `search` (Enter, clear); the matrix reloads when the applied filters change.
 const query = defineModel('query', { type: String, default: '' })
 // after each load: Reports keeps the chips on the filters the matrix on screen was loaded with
-const emit = defineEmits(['loaded', 'failed'])
+const emit = defineEmits(['loaded', 'failed', 'search'])
 
 const FIXED_COLUMNS = [
   { key: 'index', label: '#', width: 52, align: 'center' },
@@ -303,13 +308,11 @@ const onSortChange = ({ direction }) => {
 }
 
 // ===== CELLS =====
-const shownRows = computed(() => searchRows(rows.value, query.value))
-
-// every cell of the shown rows, worked out once per render
+// every cell of the rows on screen, worked out once per render
 const cells = computed(
   () =>
     new Map(
-      shownRows.value.map((row) => {
+      rows.value.map((row) => {
         const days = daysByDate(row)
         const byColumn = new Map(
           columns.value.map((column) => [column.key, getAttendanceCell(days.get(column.key), column, row.surname)]),
@@ -328,21 +331,12 @@ const cellAttrs = (row, column) => {
 const rowNumber = (row) => (page.value - 1) * limit.value + rows.value.indexOf(row) + 1
 
 // ===== TOOLBAR =====
-const isSearching = computed(() => query.value.trim() !== '')
+// the count, the footer and the KPIs all come from the server, so they cover the search too
+const countText = computed(() => (isFirstLoad.value ? '' : rowCount(total.value)))
 
-// the footer counts the whole report, or only the matching rows while a search narrows the page
-const footerPerDay = computed(() => (isSearching.value ? null : perDay.value))
-
-const countText = computed(() => {
-  if (isFirstLoad.value) return ''
-  return isSearching.value
-    ? `${shownRows.value.length} of ${rowCount(rows.value.length)} on this page`
-    : rowCount(total.value)
-})
-
-// the range always has a chip here, so it does not count as narrowing the report
+// the range always has a chip here, so it does not count as narrowing the report (the search does)
 const emptyHint = computed(() =>
-  isSearching.value || props.chips.some((chip) => chip.key !== 'range')
+  props.chips.some((chip) => chip.key !== 'range')
     ? 'Try widening the filters or clearing the search.'
     : 'No visitor activity in this period.',
 )
@@ -350,7 +344,6 @@ const emptyHint = computed(() =>
 // ===== EXPORT: the whole matrix with the applied filters and sort =====
 const { csvExporting, pdfExporting, printReport, onExportCsv, onExportPdf } = useReportExport({
   isEmpty: () => !total.value,
-  isSearching,
   csv: () => {
     const body = toExportBody(buildBody())
     return { url: '/reports/attendance/export', body, fileName: `attendance-report-${body.from}.csv` }

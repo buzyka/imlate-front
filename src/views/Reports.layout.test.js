@@ -17,16 +17,15 @@ test('reports requests the report over POST, not the deprecated GET', () => {
   assert.doesNotMatch(reportsViewSource, /api\.get\(`?\/reports\/visits/)
 })
 
-test('form group filter sits after the grade filter, then the last name', () => {
+test('form group filter sits after the grade filter; the surname search is in the results toolbar only', () => {
   const filters = reportsViewSource.match(/<FilterBar[\s\S]*?<\/FilterBar>/)[0]
   const gradeAt = filters.indexOf('v-model="draft.grades"')
   const formGroupAt = filters.indexOf('v-model="draft.formGroups"')
-  const surnameAt = filters.indexOf('v-model="draft.surname"')
 
   assert.ok(gradeAt > -1, 'grade filter is rendered')
   assert.ok(formGroupAt > gradeAt, 'form group filter comes after the grade filter')
-  assert.ok(surnameAt > formGroupAt, 'last name comes after the form group filter')
   assert.match(filters, /placeholder="All form groups"/)
+  assert.doesNotMatch(filters, /draft\.surname/, 'one surname field: the toolbar search')
 })
 
 test('the applied row and the range row sit in the filter card, under the report tabs', () => {

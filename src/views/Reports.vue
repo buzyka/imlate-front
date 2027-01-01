@@ -77,18 +77,6 @@
             <span v-if="isFormGroupDisabled" class="filter-hint">Clear the grade filter to filter by form group</span>
           </div>
         </FilterItem>
-
-        <FilterItem>
-          <el-input
-            v-model="draft.surname"
-            placeholder="Last name"
-            aria-label="Last name"
-            :prefix-icon="Search"
-            :maxlength="SURNAME_MAX_LENGTH"
-            clearable
-            @keyup.enter="onApply"
-          />
-        </FilterItem>
       </FilterBar>
 
       <!-- RANGE (attendance only): a preset fills the picker; editing the picker switches to Custom -->
@@ -136,11 +124,12 @@
 
     <AttendanceReport
       v-if="report === 'attendance'"
-      v-model:query="query"
+      v-model:query="searchText"
       :applied="applied"
       :chips="chips"
       @loaded="settle"
       @failed="rollback"
+      @search="applySearch"
     />
 
     <template v-else>
@@ -167,12 +156,15 @@
       <!-- TABLE CARD: toolbar on top, the table 4px inside the card border -->
       <el-card class="card table-card" shadow="never">
         <TableToolbar
-          v-model="query"
+          v-model="searchText"
+          :maxlength="SURNAME_MAX_LENGTH"
+          placeholder="Search by surname"
           :count="countText"
           :csv-loading="csvExporting"
           :pdf-loading="pdfExporting"
           @export-csv="onExportCsv"
           @export-pdf="onExportPdf"
+          @search="applySearch"
         />
         <div class="table-wrap">
           <!-- skeleton shaped like the table on first load; refetches keep the table under a loading overlay -->
@@ -192,7 +184,7 @@
           <el-table
             v-else
             v-loading="loading"
-            :data="shownVisits"
+            :data="visits"
             :row-class-name="rowClassName"
             border
             highlight-current-row
@@ -322,19 +314,22 @@ function takeKeptFilters() {
 </script>
 
 <script setup>
-import { ref, onMounted, computed, watch, toRaw } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, watch, toRaw } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Filter, Search } from '@element-plus/icons-vue'
+import { Filter } from '@element-plus/icons-vue'
 import {
   DEFAULT_REPORTS_ORDER,
+  SURNAME_MAX_LENGTH,
   buildReportsRequestBody,
   formatLastActivity,
   getReportsDateRange,
+  parseSearch,
+  reportsUrlQuery,
 } from '../features/reports-query.js'
 import { formatFormGroup, getFormGroupFilterOptions } from '../features/form-groups.js'
 import { getStatusRowClass, getStatusText } from '../features/visit-status.js'
-import { rowCount, searchRows, toExportBody } from '../features/reports-export.js'
+import { rowCount, toExportBody } from '../features/reports-export.js'
 import { getRangePreset, matchRangePreset } from '../features/attendance-query.js'
 import { useReportExport } from '../composables/useReportExport.js'
 import { useReportFilters } from '../composables/useReportFilters.js'
@@ -353,23 +348,16 @@ import StatusTag from '../components/ui/StatusTag.vue'
 import TableToolbar from '../components/ui/TableToolbar.vue'
 import VisitorActivityDialog from '../components/reports/VisitorActivityDialog.vue'
 
-// the backend rejects a longer surname filter
-const SURNAME_MAX_LENGTH = 64
-
-// The tab is in the URL (?report=attendance), so the iSAMS Sync Log tab, which has its own route,
-// can come back to the Attendance Report, and a reload keeps the tab.
+// The tab (?report=attendance) and the surname search (?search=) are in the URL, so the iSAMS Sync Log
+// tab, which has its own route, can come back to the Attendance Report, and a reload keeps both.
 const route = useRoute()
 const router = useRouter()
+// this view's own path: while Reports is being left, the route already points at the next page
+const reportsPath = route.path
+const onReports = () => route.path === reportsPath
 const tabFromQuery = () => (route.query.report === 'attendance' ? 'attendance' : 'fire')
 const report = ref(tabFromQuery())
 let previousTab = report.value
-// the sidebar link or Back changes the query of this same view
-watch(
-  () => route.query.report,
-  () => {
-    report.value = tabFromQuery()
-  },
-)
 
 const grades = Array.from({ length: 12 }, (_, i) => ({ label: `Grade ${i + 1}`, value: i + 1 }))
 
@@ -378,7 +366,7 @@ const grades = Array.from({ length: 12 }, (_, i) => ({ label: `Grade ${i + 1}`, 
 const formGroups = ref([])
 
 // ===== FILTERS: draft (controls) and applied (request, chips) =====
-const { draft, applied, isDirty, chips, apply, reset, remove, settle, rollback } = useReportFilters({
+const { draft, applied, isDirty, chips, apply, reset, remove, setSurname, settle, rollback } = useReportFilters({
   report,
   formGroupsFor: (type) => getFormGroupFilterOptions(formGroups.value, type),
 })
@@ -390,24 +378,32 @@ const kept = takeKeptFilters()
 if (kept) {
   draft.value = kept.draft
   applied.value = kept.applied
+} else {
+  setSurname(parseSearch(route.query.search))
 }
+// what was restored counts as loaded: a failed first load must not drop the search from the URL
+settle()
 
+// Returns a function that drops what was kept, for a move to the log that failed with an error
+// (a guard that throws runs no afterEach hook).
 function keepFiltersForSyncLog() {
   setKeptFilters({ draft: structuredClone(toRaw(draft.value)), applied: structuredClone(toRaw(applied.value)) })
+  const drop = () => {
+    setKeptFilters(null)
+    stop()
+  }
   const stop = router.afterEach((to, from, failure) => {
     const onLog = from.name === 'isams-sync-log'
     if (failure) {
       // the push to the log did not happen: nothing to keep
-      if (!onLog) {
-        setKeptFilters(null)
-        stop()
-      }
+      if (!onLog) drop()
       return
     }
     if (!onLog || to.name === 'isams-sync-log') return
-    if (to.path !== '/reports') setKeptFilters(null)
+    if (to.path !== reportsPath) setKeptFilters(null)
     stop()
   })
+  return drop
 }
 
 // ===== RANGE (attendance) =====
@@ -503,10 +499,90 @@ const reloadFromFirstPage = () => {
   loadVisits()
 }
 
-// ===== SEARCH WITHIN RESULTS: narrows the rows on this page only, never sent to the server =====
-const query = ref('')
-const isSearching = computed(() => query.value.trim() !== '')
-const shownVisits = computed(() => searchRows(visits.value, query.value))
+// ===== SEARCH BY SURNAME: a server filter (applied.surname) that applies as it is typed =====
+// One field for both tabs, in the results toolbar. It applies 300 ms after typing stops, or at once on
+// Enter and on clear; each change starts again from page 1. It is in the URL and has a chip, so Reset
+// and removing the chip clear it.
+const SEARCH_DELAY = 300
+const searchText = ref(applied.value.surname)
+let searchTimer = null
+
+const cancelSearch = () => {
+  clearTimeout(searchTimer)
+  searchTimer = null
+}
+
+function applySearch() {
+  cancelSearch()
+  const surname = parseSearch(searchText.value)
+  if (surname === applied.value.surname) return
+  setSurname(surname)
+  reloadFire()
+}
+
+watch(searchText, (text) => {
+  cancelSearch()
+  if (parseSearch(text) !== applied.value.surname) searchTimer = setTimeout(applySearch, SEARCH_DELAY)
+})
+
+onBeforeUnmount(cancelSearch)
+
+// The field follows the applied search when something else changes it: Reset, the chip, a failed load
+// going back, the URL. Its own padding is kept while the value is the same.
+watch(
+  () => applied.value.surname,
+  (surname) => {
+    if (parseSearch(searchText.value) !== surname) {
+      cancelSearch()
+      searchText.value = surname
+    }
+    syncUrl()
+  },
+)
+
+// Writes the tab and the search into the URL when they differ from it (also a padded or overlong search).
+// The write lands later: while one is on its way, a URL change is our own echo (possibly of a search
+// that has failed and been put back since), not the user's Back or a link.
+let urlWrites = 0
+let lastWritten = null
+const isUrl = (query) => query.report === route.query.report && query.search === route.query.search
+
+function syncUrl() {
+  if (report.value === 'isams' || !onReports()) return
+  const query = reportsUrlQuery(report.value, applied.value.surname)
+  if (isUrl(query)) return
+  urlWrites += 1
+  lastWritten = query
+  router
+    .replace({ query })
+    .catch(() => {})
+    .finally(() => {
+      urlWrites -= 1
+      if (urlWrites) return
+      // our last write landed: put right what changed meanwhile (a failed search put back).
+      // Anything else is the user's own move (a link, Back) that came in during the write.
+      if (isUrl(lastWritten)) syncUrl()
+      else followUrl()
+    })
+}
+syncUrl()
+
+// Back, Forward and the sidebar link change the query of this same view: the tab and the search follow.
+// The search is taken first, so the tab switch does not write the old one back into the URL.
+function followUrl() {
+  if (urlWrites || !onReports()) return
+  const surname = parseSearch(route.query.search)
+  const searchChanged = surname !== applied.value.surname
+  if (searchChanged) {
+    cancelSearch()
+    setSurname(surname)
+  }
+  const tab = tabFromQuery()
+  // the tab switch loads the report it opens
+  if (tab !== report.value) report.value = tab
+  else if (searchChanged) reloadFire()
+}
+watch(() => [route.query.report, route.query.search], followUrl)
 
 // ===== FILTER ACTIONS =====
 // The attendance panel reloads by itself when the applied filters change; the Fire list is loaded here.
@@ -516,13 +592,18 @@ const reloadFire = () => {
 
 const onApply = () => {
   if (!isDirty.value) return
+  // a search still waiting for typing to stop goes with this request, not in a second one
+  cancelSearch()
+  const surname = parseSearch(searchText.value)
+  if (surname !== applied.value.surname) setSurname(surname)
   apply()
   reloadFire()
 }
 
 const onReset = () => {
+  cancelSearch()
+  searchText.value = ''
   reset()
-  query.value = ''
   pickedCustom.value = false
   reloadFire()
 }
@@ -539,18 +620,21 @@ const onRemove = (key) => {
 // (the attendance panel starts from its default order too).
 watch(report, (tab) => {
   if (tab === 'isams') {
-    keepFiltersForSyncLog()
+    const drop = keepFiltersForSyncLog()
     // a blocked or failed navigation leaves the tab bar on the report that is still on screen
     router.push({ name: 'isams-sync-log' }).then(
       (failure) => {
         if (failure) report.value = previousTab
       },
-      () => (report.value = previousTab),
+      () => {
+        drop()
+        report.value = previousTab
+      },
     )
     return
   }
   previousTab = tab
-  router.replace({ query: tab === 'attendance' ? { report: 'attendance' } : {} })
+  syncUrl()
   if (tab !== 'fire') return
   order.value = DEFAULT_REPORTS_ORDER
   reloadFromFirstPage()
@@ -575,26 +659,20 @@ onMounted(async () => {
 })
 
 // no count until the first page arrives (the toolbar stays, so the card does not jump)
-const countText = computed(() => {
-  if (isFirstLoad.value) return ''
-  return isSearching.value
-    ? `${shownVisits.value.length} of ${rowCount(visits.value.length)} on this page`
-    : rowCount(total.value)
-})
+const countText = computed(() => (isFirstLoad.value ? '' : rowCount(total.value)))
 
-// the # column keeps the row's place in the report while the search hides others
+// the # column keeps the row's place in the whole report
 const rowNumber = (row) => (page.value - 1) * limit.value + visits.value.indexOf(row) + 1
 
 const emptyHint = computed(() => {
-  if (isSearching.value)
-    return chips.value.length ? 'Try widening the filters or clearing the search.' : 'Try clearing the search.'
+  if (applied.value.surname)
+    return chips.value.length > 1 ? 'Try widening the filters or clearing the search.' : 'Try clearing the search.'
   return chips.value.length ? 'Try widening the filters.' : 'No visitor activity in this period.'
 })
 
 // ===== EXPORT: the whole report with the applied filters and sort =====
 const { csvExporting, pdfExporting, printReport, onExportCsv, onExportPdf } = useReportExport({
   isEmpty: () => !total.value,
-  isSearching,
   csv: () => {
     const body = toExportBody(buildBody())
     return { url: '/reports/visits/export', body, fileName: `fire-report-${body.from}.csv` }

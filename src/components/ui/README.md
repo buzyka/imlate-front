@@ -24,13 +24,13 @@ Related helpers in `src/features/`:
 - `visit-status.js`: `getStatusType`, `getStatusText`, `getStatusRowClass`, the fixed status mapping (unknown values fall back to not signed).
 - `attendance-query.js`: range presets (`getRangePreset`, `matchRangePreset`), `formatRange`, `capRange` (45 days), `buildAttendanceRequestBody`.
 - `attendance-grid.js`: `buildDayColumns`, `getAttendanceCell` (state, text, title per cell), `presentOnDay`, `totalHours`.
-- `reports-export.js`: `searchRows` (search within results), `rowCount`, `toExportBody`, `fileNameFromDisposition`, `downloadBlob`, `fetchAllRows` (every page, for the printed report).
+- `reports-export.js`: `rowCount`, `toExportBody`, `fileNameFromDisposition`, `downloadBlob`, `fetchAllRows` (every page, for the printed report).
 - `confirm.js`: `confirmDelete(message, { title })`, the delete confirmation. Resolves to `true` or `false`.
 
 Differences from the React references:
 - `PageHeader` is sized as a card header by default (`--il-fs-card-header`, `--il-text-slate`, subtitle `--il-fs-meta`), like the app's existing headers. `size="page"` gives the reference's 22px page title (`--il-fs-h2`, subtitle `--il-fs-help`), used on Settings.
 - `KpiStat` takes `type` instead of `intent`. The default colour is `--el-text-color-primary`, not brand navy (navy belongs to the Dashboard).
 - `PivotGrid` sorting is controlled by the parent (the server sorts), and cell content comes from slots instead of render functions.
-- `TableToolbar` takes the count as ready-made text (`2057 rows`, `3 of 20 rows on this page`) instead of `count` + `countLabel`.
+- `TableToolbar` takes the count as ready-made text (`2057 rows`) instead of `count` + `countLabel`. It emits `search` on Enter and on clear, so the parent can apply the search at once.
 - Printed reports: a `.print-report` section teleported to `<body>` is the only thing printed (rules in `global.css`).
 - `confirmDelete` uses `ElMessageBox.confirm` with a `danger` Delete button instead of a custom `ConfirmDialog`.

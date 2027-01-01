@@ -1,7 +1,13 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
 
-import { buildReportsRequestBody, formatLastActivity, getReportsDateRange } from './reports-query.js'
+import {
+  buildReportsRequestBody,
+  formatLastActivity,
+  getReportsDateRange,
+  parseSearch,
+  reportsUrlQuery,
+} from './reports-query.js'
 
 test('the range is today only: from and to are the same local day', () => {
   assert.deepEqual(getReportsDateRange(new Date(2026, 3, 15, 10, 30, 0)), { from: '2026-04-15', to: '2026-04-15' })
@@ -218,4 +224,19 @@ test('last activity is the last scan time, or the day when there were no scans',
   assert.equal(formatLastActivity({ visit_date: '2026-12-26', last_scan_at: lastScan }), '2026-12-26 12:45')
   assert.equal(formatLastActivity({ visit_date: '2026-12-26', last_scan_at: null }), '2026-12-26')
   assert.equal(formatLastActivity({ visit_date: '2026-12-26', last_scan_at: 'not a date' }), '2026-12-26')
+})
+
+test('the search from the URL is a trimmed string of at most 64 characters', () => {
+  assert.equal(parseSearch('  Baggins '), 'Baggins')
+  assert.equal(parseSearch('x'.repeat(70)), 'x'.repeat(64))
+  assert.equal(parseSearch(['a', 'b']), '', 'a repeated parameter is ignored')
+  assert.equal(parseSearch(undefined), '')
+  assert.equal(parseSearch(null), '')
+})
+
+test('the Reports URL keeps the attendance tab and a search, nothing else', () => {
+  assert.deepEqual(reportsUrlQuery('fire', ''), {})
+  assert.deepEqual(reportsUrlQuery('fire', ' bag '), { search: 'bag' })
+  assert.deepEqual(reportsUrlQuery('attendance', '   '), { report: 'attendance' })
+  assert.deepEqual(reportsUrlQuery('attendance', 'lov'), { report: 'attendance', search: 'lov' })
 })
