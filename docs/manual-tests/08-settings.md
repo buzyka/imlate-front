@@ -86,8 +86,9 @@ Pre: on Settings
 1. Click the `Attendance` tab.
 
 Expected:
-- A card `Late arrival` with the text `The first sign-in of the day after this time counts as late in the attendance report.`, a `Late after` time field (`09:00` unless changed) and a `Save time` button.
-- **If loading fails:** an error message `Failed to load the late arrival time`; the field shows `09:00`.
+- A card `Late arrival` with the text `The first sign-in of the day after this time counts as late in the attendance report.`, a `Late after` field (`09:00` unless changed, placeholder `HH:MM`) with a clock button (`Choose time`) inside it, and a `Save time` button.
+- **Save time** is disabled until the time is changed to another valid one.
+- **If loading fails:** an error message `Failed to load the late arrival time`; the field shows `09:00`, and `Save time` can save it.
 
 ### SET-08 Save the late arrival time
 Data: writes
@@ -99,3 +100,22 @@ Expected:
 - **Step 1:** the message `Late arrival time saved`. After a reload of the page the field still shows `09:15`.
 - **Step 2:** the `Late arrivals` hint reads `After 09:15`, the legend reads `after 09:15`, and only first sign-ins after 09:15 are amber.
 - Set the time back to what it was afterwards.
+
+### SET-09 A wrong late arrival time is refused
+Data: read-only (nothing is sent)
+Pre: on Settings → Attendance
+1. Type `25:99` in `Late after`, press Enter, then leave the field.
+2. Type `24:00`, then `12:60`, then `9:5x`, leaving the field each time.
+3. Clear the field and leave it.
+4. Click the clock button, scroll the hours, then click `Cancel`.
+5. Click the clock button again, pick a time with the mouse and click `OK`.
+
+Expected:
+- **Step 1:** the field keeps `25:99` with a red border and the error `Enter a time between 00:00 and 23:59` under it. It never turns into another time (such as `02:39`). `Save time` stays disabled and no request is sent.
+- **Step 2:** the same error each time.
+- **Step 3:** the error `Late after is required`; `Save time` stays disabled.
+- **Step 4:** the panel opens under the field on the saved time (or the typed one, if it is valid). After `Cancel` the field still shows what was typed.
+- **Step 5:** the field takes the picked time, the error goes away, and `Save time` is enabled.
+- A time typed with one hour digit (`7:35`) is accepted and shown as `07:35`. `00:00` and `23:59` are accepted.
+- **Panel on an invalid time:** with `25:99` typed, the clock button opens the panel on the saved time; `OK` without scrolling puts that time in the field.
+- **Server refusal** (needs a backend that refuses the time, or a request intercepted to answer 400): its message is shown under the field (not as a pop-up message) and `Save time` stays disabled until the time is edited.
