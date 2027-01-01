@@ -29,12 +29,11 @@ test('form group filter sits after the grade filter, then the last name', () => 
   assert.match(filters, /placeholder="All form groups"/)
 })
 
-test('the applied row and the range row sit in the filter card, with both report tabs', () => {
+test('the applied row and the range row sit in the filter card, under the report tabs', () => {
   const filterCard = reportsViewSource.match(/<!-- FILTER CARD -->[\s\S]*?<\/el-card>/)[0]
-  assert.match(filterCard, /<el-tabs v-model="report"/)
+  assert.match(filterCard, /<ReportTabs v-model="report" \/>/)
   assert.match(filterCard, /<div class="applied-row">/)
   assert.match(filterCard, /<div v-if="report === 'attendance'" class="range-row">/)
-  assert.match(filterCard, /<el-tab-pane label="Attendance Report" name="attendance" \/>/)
 })
 
 test('results table shows a form group column after surname, sorted by the server', () => {

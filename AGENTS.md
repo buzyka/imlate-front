@@ -8,6 +8,8 @@ ImLate Administration: the admin panel of an RFID visitor-tracking system. Vue 3
 
 - `npm run dev`: dev server. The backend URL comes from `.env.development`; override it locally in `.env.development.local` (git-ignored).
 - `npm run check`: everything CI runs (ESLint, Stylelint, Prettier, tests with coverage, knip, build). It must pass before every commit.
+- `npm run test:ci-speed`: the tests with coverage and a 1.25 s timeout. The CI runner is about 4x slower than a laptop, so a test that passes here stays under the 5 s CI limit.
+- `npm run coverage:compare`: line coverage of the working tree against `origin/main`, with the CI gate (a drop of more than 0.1 points fails).
 - Design system (reference, React): `Design System/`. Tokens: `Design System/tokens/` is the source of truth, copied to `src/assets/styles/tokens/` (see `README.md` → *Design tokens*).
 - Manual test cases: `docs/manual-tests/`, one file per feature area plus a smoke checklist.
 - Redesign backlog: `issues/` (local only, not in git). `issues/README.md` holds the plan, phases, decisions and definition of done.
@@ -19,6 +21,14 @@ ImLate Administration: the admin panel of an RFID visitor-tracking system. Vue 3
 - **One commit per task.** Conventional message, short: `feat: <what>` / `refactor: <what>` / `test: <what>`, with the task number in the body (`Task 02`). Fixes found later in the phase go into that task's commit (`git commit --fixup` + `git rebase --autosquash`), so the history stays one commit per task.
 - **The user commits, not the agent.** When a task is reviewed and fixed, the agent stages exactly the task's files (`git add <paths>`) and gives the user a short commit message. The agent does not run `git commit`, `git push` or open PRs unless the user explicitly asks. Wait for the commit before staging the next task, so each commit holds one task.
 - Never stage `.env.development.local`, `issues/`, screenshots or coverage output.
+
+### Tests and coverage, every time
+Before staging anything (a task, a fixup, a review fix) and before saying a branch is ready to push:
+1. `npm run check`.
+2. `npm run test:ci-speed`. A timeout here means CI will time out: split the test (one mount of a view per test where possible; every mount stays alive until the test ends and makes the next one slower). Do not raise the timeout instead.
+3. `npm run coverage:compare`. Line coverage must not drop by more than 0.1 points against `origin/main`; also look at the per-file table and cover the new branches in files whose coverage dropped.
+4. Report the three results to the user with the staged files (tests passed, slowest test, coverage delta).
+After the user pushes, check CI (`gh pr checks <n>` or `gh run list --branch <branch>`); if a job fails, read its log (`gh run view <id> --log-failed`) and fix it as above.
 
 ### Review per commit
 After a task is implemented and `npm run check` passes, and **before** it is committed:
@@ -34,7 +44,7 @@ When the user has committed the last task of a phase, start **several independen
 Give each one only the phase's task texts, the decisions, and the branch. Fix sensible findings, stage each fix with a `fixup! <task commit subject>` message for the user (or a clear note which task commit it belongs to), rerun `npm run check`, then report the phase to the user with the PR title and description.
 
 ### Definition of done (every task)
-- `npm run check` passes on Node 24.
+- `npm run check` passes on Node 24, and so do `npm run test:ci-speed` and `npm run coverage:compare` (see *Tests and coverage, every time*).
 - Literals replaced by tokens in the touched files (`var(--il-*)` / `var(--el-*)`); new hex colours only in `src/assets/styles/tokens/`.
 - New components, composables and features come with tests (component tests use `// @vitest-environment happy-dom`, see `src/components/FireAlarmControl.test.js`). CI fails the PR if line coverage drops by more than 0.1 points.
 - Screenshots before and after at 1440×900 against the local backend, compared with the UI kit. For a task that must not change the look, also compare the computed styles of every element before and after.

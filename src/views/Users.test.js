@@ -3,9 +3,11 @@ import { afterEach, beforeEach, test, vi } from 'vitest'
 import assert from 'node:assert/strict'
 import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus from 'element-plus'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import Users from './Users.vue'
 import api from '../services/api.js'
 import { confirmDelete } from '../features/confirm.js'
+import { formatIsoDay } from '../features/format.js'
 
 vi.mock('../services/api.js', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
 vi.mock('../services/form-groups.js', () => ({ loadFormGroups: vi.fn().mockResolvedValue([]) }))
@@ -39,8 +41,23 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+// the warning after a failed iSAMS sync links to the sync log
+async function usersRouter() {
+  const router = createRouter({
+    history: createMemoryHistory('/admin/'),
+    routes: [
+      { path: '/users', component: Users },
+      { path: '/reports/isams-sync-log', component: { template: '<div />' } },
+    ],
+  })
+  await router.push('/users')
+  await router.isReady()
+  return router
+}
+
 async function mountUsers() {
-  const wrapper = mount(Users, { attachTo: document.body, global: { plugins: [ElementPlus] } })
+  const router = await usersRouter()
+  const wrapper = mount(Users, { attachTo: document.body, global: { plugins: [ElementPlus, router] } })
   mounted.push(wrapper)
   await flushPromises()
   return wrapper
@@ -313,4 +330,155 @@ test('Visitors: a shorter list after a reload keeps the page on the last one tha
 
   assert.equal(pager(wrapper).props('currentPage'), 2)
   assert.deepEqual(bodyIds(wrapper).slice(0, 1), [21])
+})
+
+// ===== MANUAL TRACK: one scan per send, and what iSAMS made of it =====
+const trackDialog = () => document.querySelector('.manual-track-dialog')
+const dialogButton = (text) => [...trackDialog().querySelectorAll('button')].find((b) => b.textContent.trim() === text)
+
+async function openTrack(wrapper) {
+  await wrapper.find('[aria-label="Manual track Ada Lovelace"]').trigger('click')
+  await flushPromises()
+  const textarea = trackDialog().querySelector('textarea')
+  textarea.value = 'Forgot the card'
+  textarea.dispatchEvent(new Event('input'))
+  await flushPromises()
+}
+
+async function sendTrack() {
+  dialogButton('Sign In Visitor').click()
+  await flushPromises()
+}
+
+const isDialogOpen = () => trackDialog() && getComputedStyle(trackDialog().closest('.el-overlay')).display !== 'none'
+const messages = (type) => [...document.querySelectorAll(`.el-message--${type}`)]
+
+afterEach(() => {
+  document.querySelectorAll('.el-message').forEach((el) => el.remove())
+})
+
+test('Visitors track: while the request runs nothing can send or close the dialog again', async () => {
+  let respond
+  api.post.mockImplementation(() => new Promise((resolve) => (respond = resolve)))
+  const wrapper = await mountUsers()
+  await openTrack(wrapper)
+
+  await sendTrack()
+  dialogButton('Sign In Visitor').click()
+  await flushPromises()
+  assert.equal(api.post.mock.calls.length, 1, 'a double click sends one scan')
+  assert.deepEqual(api.post.mock.calls[0], [
+    '/track/visit',
+    { visitor_id: 1, signed_in: true, description: 'Forgot the card' },
+  ])
+
+  assert.ok(dialogButton('Cancel').disabled)
+  assert.ok(trackDialog().querySelector('textarea').disabled)
+  assert.ok([...trackDialog().querySelectorAll('.track-action-card')].every((tile) => tile.disabled))
+  assert.equal(trackDialog().querySelector('.el-dialog__headerbtn'), null, 'no cross')
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }))
+  await flushPromises()
+  assert.ok(isDialogOpen(), 'Esc waits for the answer')
+
+  respond({ data: { track_type: 'sign-in' } })
+  await flushPromises()
+  assert.ok(!isDialogOpen())
+
+  // a fast answer: the click right after it lands on the closing dialog and sends nothing
+  dialogButton('Sign In Visitor').click()
+  await flushPromises()
+  assert.equal(api.post.mock.calls.length, 1)
+})
+
+test('Visitors track: a 200 without erp_sync (older backend) is a normal success, and the list reloads', async () => {
+  api.post.mockResolvedValue({ data: { track_type: 'sign-in' } })
+  const wrapper = await mountUsers()
+  const loads = api.get.mock.calls.length
+  await openTrack(wrapper)
+  await sendTrack()
+
+  assert.ok(!isDialogOpen())
+  assert.match(messages('success')[0].textContent, /Visitor was signed in successfully/)
+  assert.equal(api.get.mock.calls.length, loads + 1)
+})
+
+test('Visitors track: a failed iSAMS sync closes the dialog with a warning that links to the log entry', async () => {
+  api.post.mockResolvedValue({
+    data: {
+      erp_sync: {
+        status: 'failed',
+        error_type: 'connection',
+        message: 'Track saved, but it may not have been recorded in iSAMS: connection to iSAMS failed.',
+        log_id: 123,
+      },
+    },
+  })
+  const wrapper = await mountUsers()
+  const loads = api.get.mock.calls.length
+  await openTrack(wrapper)
+  await sendTrack()
+
+  assert.ok(!isDialogOpen())
+  assert.equal(messages('success').length, 0)
+  const [warning] = messages('warning')
+  assert.match(warning.textContent, /connection to iSAMS failed\./)
+  assert.ok(warning.querySelector('.el-message__closeBtn'))
+  assert.equal(api.get.mock.calls.length, loads + 1, 'the scan is saved: the list reloads')
+
+  const link = warning.querySelector('a')
+  assert.equal(link.textContent.trim(), 'View in iSAMS sync log')
+  const today = formatIsoDay(new Date())
+  const query = `period=custom&from=${today}&to=${today}&visitor=1&log=123`
+  assert.equal(link.getAttribute('href'), `/admin/reports/isams-sync-log?${query}`, 'the day of the track, not Today')
+  link.click()
+  await flushPromises()
+  assert.equal(wrapper.vm.$router.currentRoute.value.fullPath, `/reports/isams-sync-log?${query}`)
+})
+
+test('Visitors track: no registration period is information, not a warning', async () => {
+  api.post.mockResolvedValue({
+    data: {
+      erp_sync: { status: 'failed', error_type: 'no_registration_period', message: 'No period now.', log_id: 7 },
+    },
+  })
+  const wrapper = await mountUsers()
+  await openTrack(wrapper)
+  await sendTrack()
+
+  assert.ok(!isDialogOpen())
+  assert.match(messages('info')[0].textContent, /No period now\./)
+  assert.equal(messages('warning').length, 0)
+})
+
+test('Visitors track: a failed request keeps the dialog open and allows a retry', async () => {
+  api.post.mockRejectedValueOnce({ response: { status: 500, data: { error: 'failed to save track' } } })
+  const wrapper = await mountUsers()
+  await openTrack(wrapper)
+  await sendTrack()
+
+  assert.ok(isDialogOpen())
+  assert.match(messages('error')[0].textContent, /failed to save track/)
+  assert.ok(!dialogButton('Cancel').disabled)
+
+  api.post.mockResolvedValueOnce({ data: { erp_sync: { status: 'ok' } } })
+  await sendTrack()
+  assert.equal(api.post.mock.calls.length, 2)
+  assert.ok(!isDialogOpen())
+})
+
+test('Visitors track: the iSAMS warning does not go away by itself', async () => {
+  api.post.mockResolvedValue({ data: { erp_sync: { status: 'failed', error_type: 'connection', log_id: 1 } } })
+  const wrapper = await mountUsers()
+  await openTrack(wrapper)
+  vi.useFakeTimers()
+  try {
+    await sendTrack()
+    vi.advanceTimersByTime(15000)
+    await flushPromises()
+    const [warning] = messages('warning')
+    assert.ok(warning && getComputedStyle(warning).display !== 'none')
+    assert.match(warning.textContent, /Check the iSAMS sync log\./, 'the fallback text when the backend sends none')
+  } finally {
+    vi.useRealTimers()
+  }
 })

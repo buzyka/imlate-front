@@ -3,6 +3,7 @@ import { afterEach, beforeEach, test, vi } from 'vitest'
 import assert from 'node:assert/strict'
 import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus, { ElMessage } from 'element-plus'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import Reports from './Reports.vue'
 import api from '../services/api.js'
 
@@ -42,8 +43,24 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-async function mountReports() {
-  const wrapper = mount(Reports, { attachTo: document.body, global: { plugins: [ElementPlus] } })
+// Reports keeps its tab in the URL and links to the iSAMS sync log route
+async function reportsRouter(path = '/reports') {
+  const router = createRouter({
+    history: createMemoryHistory('/admin/'),
+    routes: [
+      { path: '/reports', component: Reports },
+      { path: '/reports/isams-sync-log', name: 'isams-sync-log', component: { template: '<div />' } },
+      { path: '/users', component: { template: '<div />' } },
+    ],
+  })
+  await router.push(path)
+  await router.isReady()
+  return router
+}
+
+async function mountReports(path) {
+  const router = await reportsRouter(path)
+  const wrapper = mount(Reports, { attachTo: document.body, global: { plugins: [ElementPlus, router] } })
   mounted.push(wrapper)
   await flushPromises()
   return wrapper
@@ -164,7 +181,8 @@ test('Reports: skeletons on first load, then the table stays under an overlay wh
     pending.shift()(response())
     await flushPromises()
   }
-  const wrapper = mount(Reports, { attachTo: document.body, global: { plugins: [ElementPlus] } })
+  const router = await reportsRouter()
+  const wrapper = mount(Reports, { attachTo: document.body, global: { plugins: [ElementPlus, router] } })
   mounted.push(wrapper)
   await flushPromises()
 
@@ -283,7 +301,7 @@ test('Reports: the Attendance tab requests this week, without the status filter'
   const wrapper = await mountReports()
   assert.deepEqual(
     wrapper.findAll('.el-tabs__item').map((tab) => tab.text()),
-    ['Fire List', 'Attendance Report'],
+    ['Fire List', 'Attendance Report', 'iSAMS Sync Log'],
   )
   wrapper.vm.draft.status = 'signed_in'
   wrapper.vm.draft.surname = 'love'
@@ -303,6 +321,103 @@ test('Reports: the Attendance tab requests this week, without the status filter'
     wrapper.findAll('.filter-chip').map((chip) => chip.find('.filter-chip-label').text()),
     ['Last name:', 'Range:'],
   )
+  assert.deepEqual(wrapper.vm.$route.query, { report: 'attendance' }, 'the tab is kept in the URL')
+})
+
+test('Reports: ?report=attendance opens the Attendance tab, the Fire list tab clears it', async () => {
+  const wrapper = await mountReports('/reports?report=attendance')
+  assert.ok(wrapper.find('.range-row').exists())
+  assert.ok(lastCall('/reports/attendance'))
+
+  wrapper.vm.report = 'fire'
+  await flushPromises()
+  assert.deepEqual(wrapper.vm.$route.query, {})
+  assert.ok(!wrapper.find('.range-row').exists())
+
+  // the sidebar link or Back changes the query of the same view: the tab follows
+  await wrapper.vm.$router.push('/reports?report=attendance')
+  await flushPromises()
+  assert.equal(wrapper.vm.report, 'attendance')
+  await wrapper.vm.$router.push('/reports')
+  await flushPromises()
+  assert.equal(wrapper.vm.report, 'fire')
+})
+
+// Applies a surname, opens the iSAMS Sync Log tab and leaves Reports, as the router view does.
+// The app shell stays mounted in the real app: without it the router goes back to its start route.
+async function leaveForSyncLog() {
+  const wrapper = await mountReports()
+  wrapper.vm.draft.surname = 'love'
+  await flushPromises()
+  await button(wrapper, 'Apply filters').trigger('click')
+  await flushPromises()
+
+  const router = wrapper.vm.$router
+  mounted.push(mount({ template: '<div />' }, { global: { plugins: [router] } }))
+  wrapper.vm.report = 'isams'
+  await flushPromises()
+  wrapper.unmount()
+  mounted.splice(mounted.indexOf(wrapper), 1)
+  return router
+}
+
+async function mountOn(router) {
+  const wrapper = mount(Reports, { attachTo: document.body, global: { plugins: [ElementPlus, router] } })
+  mounted.push(wrapper)
+  await flushPromises()
+  return wrapper
+}
+
+test('Reports: filters applied here come back after a visit to the iSAMS Sync Log tab', async () => {
+  const router = await leaveForSyncLog()
+  await router.push('/reports')
+  const back = await mountOn(router)
+  assert.equal(back.vm.applied.surname, 'love')
+  assert.equal(lastCall('/reports/visits')[1].filters.surname, 'love')
+})
+
+test('Reports: after the iSAMS Sync Log and another page, Reports starts fresh', async () => {
+  const router = await leaveForSyncLog()
+  await router.push('/users')
+  await router.push('/reports')
+  const later = await mountOn(router)
+  assert.equal(later.vm.applied.surname, '')
+})
+
+test('Reports: a blocked or failed move to the iSAMS Sync Log keeps the tab and keeps nothing', async () => {
+  const wrapper = await mountReports()
+  wrapper.vm.draft.surname = 'love'
+  await flushPromises()
+  await button(wrapper, 'Apply filters').trigger('click')
+  await flushPromises()
+  const router = wrapper.vm.$router
+  let guard = () => false
+  router.beforeEach((to) => (to.name === 'isams-sync-log' ? guard() : true))
+
+  wrapper.vm.report = 'isams'
+  await flushPromises()
+  assert.equal(wrapper.vm.$route.path, '/reports', 'blocked')
+  assert.equal(wrapper.vm.report, 'fire', 'the tab bar shows the report still on screen')
+
+  guard = () => {
+    throw new Error('chunk failed')
+  }
+  wrapper.vm.report = 'isams'
+  await flushPromises()
+  assert.equal(wrapper.vm.report, 'fire', 'failed')
+
+  // nothing was kept: a later Reports starts fresh
+  wrapper.unmount()
+  mounted.splice(mounted.indexOf(wrapper), 1)
+  const again = await mountReports()
+  assert.equal(again.vm.applied.surname, '')
+})
+
+test('Reports: the iSAMS Sync Log tab goes to its own route', async () => {
+  const wrapper = await mountReports()
+  wrapper.vm.report = 'isams'
+  await flushPromises()
+  assert.equal(wrapper.vm.$route.path, '/reports/isams-sync-log')
 })
 
 test('Reports: a range preset fills the picker; editing the picker switches to Custom', async () => {

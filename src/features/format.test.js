@@ -1,6 +1,14 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import { decimalInputProps, formatDateTime, formatIsoDay, formatScanTime } from './format.js'
+import {
+  decimalInputProps,
+  formatDateTime,
+  formatIsoDay,
+  formatScanTime,
+  addDays,
+  isIsoDay,
+  parseIsoDay,
+} from './format.js'
 
 test('formatDateTime: day first with seconds, as in the UI kit', () => {
   assert.equal(formatDateTime(new Date(2026, 8, 25, 14, 19, 56)), '25/09/2026, 14:19:56')
@@ -34,4 +42,18 @@ test('formatScanTime: YYYY-MM-DD HH:MM in local time, empty when missing or unre
   assert.equal(formatScanTime(null), '')
   assert.equal(formatScanTime(''), '')
   assert.equal(formatScanTime('not a date'), '')
+})
+
+test('ISO days: parsed as local dates, impossible days rejected, days added across month ends', () => {
+  const date = parseIsoDay('2026-08-31')
+  assert.deepEqual([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()], [2026, 7, 31, 0])
+  assert.ok(isIsoDay('2026-02-28'))
+  assert.ok(isIsoDay('2028-02-29'))
+  assert.ok(!isIsoDay('2026-02-29'))
+  assert.ok(!isIsoDay('2026-02-31'))
+  assert.ok(!isIsoDay('2026-13-01'))
+  assert.ok(!isIsoDay('26-1-1'))
+  assert.ok(!isIsoDay(undefined))
+  assert.equal(formatIsoDay(addDays(new Date(2026, 11, 31), 1)), '2027-01-01')
+  assert.equal(formatIsoDay(addDays(new Date(2026, 2, 1), -1)), '2026-02-28')
 })

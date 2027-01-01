@@ -6,6 +6,7 @@ import Users from '../views/Users.vue'
 import Profile from '../views/Profile.vue'
 import AdminUsers from '../views/AdminUsers.vue'
 import Reports from '../views/Reports.vue'
+import IsamsSyncLog from '../views/IsamsSyncLog.vue'
 import Settings from '../views/Settings.vue'
 
 const routes = [
@@ -16,6 +17,8 @@ const routes = [
   { path: '/settings', name: 'settings', component: Settings, meta: { requiresAuth: true } },
   { path: '/profile', name: 'profile', component: Profile, meta: { requiresAuth: true } },
   { path: '/reports', component: Reports, meta: { requiresAuth: true } },
+  // a Reports tab with its own route: the filters live in its query, so a link opens the same entries
+  { path: '/reports/isams-sync-log', name: 'isams-sync-log', component: IsamsSyncLog, meta: { requiresAuth: true } },
 ]
 
 const router = createRouter({

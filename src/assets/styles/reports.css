@@ -1,6 +1,24 @@
-/* Shared by the two Reports panels (Fire list in views/Reports.vue, components/reports/AttendanceReport.vue).
-   Scoped to .reports-page, the Reports root; the print rules sit under .print-report, which is
-   teleported to <body>. */
+/* Shared by the Reports panels (Fire list in views/Reports.vue, components/reports/AttendanceReport.vue)
+   and the iSAMS sync log (views/IsamsSyncLog.vue). Scoped to .reports-page, the root of both views; the
+   print rules sit under .print-report, which is teleported to <body>. */
+
+/* Range row: preset buttons and the range picker (attendance range, sync log period) */
+.reports-page .range-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--il-space-3);
+}
+
+.reports-page .range-row .range-picker {
+  --el-date-editor-width: 260px; /* the UI kit's range picker width */
+  flex: none;
+}
+
+/* the iSAMS sync log message tooltip (teleported to <body>): a long message wraps */
+.sync-message-tooltip {
+  max-width: 480px;
+}
 
 /* KPI row: three counters for the whole report */
 .reports-page .kpi-row {

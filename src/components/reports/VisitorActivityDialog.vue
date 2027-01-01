@@ -15,15 +15,15 @@
         <div class="dialog-hero-copy">
           <div class="dialog-name">{{ visitor.name }} {{ visitor.surname }}</div>
           <div class="activity-meta">{{ visitorMeta(visitor) }}</div>
-          <!-- wrapped, or the grid stretches the tag to the full width -->
-          <div>
+          <!-- wrapped, or the grid stretches the tag to the full width. The iSAMS sync log has no status. -->
+          <div v-if="visitor.sign_status">
             <StatusTag :status="visitor.sign_status" soft />
           </div>
         </div>
       </div>
 
       <div class="dialog-section">
-        <div class="dialog-section-label">Today · {{ date }}</div>
+        <div class="dialog-section-label">{{ isToday ? `Today · ${date}` : date }}</div>
         <el-skeleton v-if="loading" animated class="activity-skeleton" aria-hidden="true">
           <template #template>
             <div v-for="i in 3" :key="i" class="activity-skeleton-row">
@@ -47,7 +47,9 @@
             </template>
           </el-table-column>
           <template #empty>
-            <span class="activity-empty">{{ failed ? 'Activity could not be loaded' : 'No activity today' }}</span>
+            <span class="activity-empty">{{
+              failed ? 'Activity could not be loaded' : isToday ? 'No activity today' : 'No activity on this day'
+            }}</span>
           </template>
         </el-table>
       </div>
@@ -60,21 +62,25 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import StatusTag from '../ui/StatusTag.vue'
 import { toActivityRow, visitorMeta } from '../../features/visitor-activity.js'
 import { visitorImageSrc } from '../../features/visitor-image.js'
 import { getVisitorTracks } from '../../services/visitor-activity.js'
+import { formatIsoDay } from '../../features/format.js'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   // a Fire list row: visitor_id, name, surname, form_group, is_student, sign_status, image
+  // (the iSAMS sync log passes its visitor without sign_status and image)
   visitor: { type: Object, default: null },
-  // the day the Fire list shows (YYYY-MM-DD)
+  // the day to show (YYYY-MM-DD): today on the Fire list, the entry's day in the iSAMS sync log
   date: { type: String, required: true },
 })
 const emit = defineEmits(['update:modelValue'])
+
+const isToday = computed(() => props.date === formatIsoDay(new Date()))
 
 const rows = ref([])
 const loading = ref(false)

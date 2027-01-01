@@ -5,6 +5,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus, { ElMessage } from 'element-plus'
 import VisitorActivityDialog from './VisitorActivityDialog.vue'
 import { getVisitorTracks } from '../../services/visitor-activity.js'
+import { formatIsoDay } from '../../features/format.js'
 
 vi.mock('../../services/visitor-activity.js', () => ({ getVisitorTracks: vi.fn() }))
 
@@ -24,6 +25,7 @@ const tracks = [
   { id: 3, created_at: at(17, 5), source: { type: 'terminal', name: null } },
   { id: 4, created_at: at(17, 30), source: { type: 'manual', name: null, reason: null } },
 ]
+const TODAY = formatIsoDay(new Date())
 const mounted = []
 
 afterEach(() => {
@@ -36,7 +38,7 @@ afterEach(() => {
 async function mountDialog(props = {}) {
   const wrapper = mount(VisitorActivityDialog, {
     attachTo: document.body,
-    props: { modelValue: true, visitor: visitor(), date: '2026-12-28', ...props },
+    props: { modelValue: true, visitor: visitor(), date: TODAY, ...props },
     global: { plugins: [ElementPlus] },
   })
   mounted.push(wrapper)
@@ -51,12 +53,12 @@ test('Visitor Activity: shows the visitor and asks for their tracks of the Fire 
   getVisitorTracks.mockResolvedValue(tracks)
   const wrapper = await mountDialog()
 
-  assert.deepEqual(getVisitorTracks.mock.calls, [[7, '2026-12-28']])
+  assert.deepEqual(getVisitorTracks.mock.calls, [[7, TODAY]])
   assert.equal(wrapper.find('.el-dialog__title').text(), 'Visitor Activity')
   assert.equal(wrapper.find('.dialog-name').text(), 'Ada Lovelace')
   assert.equal(wrapper.find('.activity-meta').text(), '6 A · Student: Yes')
   assert.equal(wrapper.find('.dialog-hero .el-tag').text(), 'Signed out')
-  assert.equal(wrapper.find('.dialog-section-label').text(), 'Today · 2026-12-28')
+  assert.equal(wrapper.find('.dialog-section-label').text(), `Today · ${TODAY}`)
 })
 
 test('Visitor Activity: terminal tracks show the terminal, manual ones are marked with who and why', async () => {
@@ -90,6 +92,16 @@ test('Visitor Activity: a day without tracks says so', async () => {
   const wrapper = await mountDialog()
 
   assert.equal(wrapper.find('.activity-empty').text(), 'No activity today')
+})
+
+test('Visitor Activity: another day, from the iSAMS sync log: no "today", and no status tag without a status', async () => {
+  getVisitorTracks.mockResolvedValue([])
+  const wrapper = await mountDialog({ date: '2026-12-01', visitor: { ...visitor(), sign_status: undefined } })
+
+  assert.deepEqual(getVisitorTracks.mock.calls, [[7, '2026-12-01']])
+  assert.equal(wrapper.find('.dialog-section-label').text(), '2026-12-01')
+  assert.equal(wrapper.find('.activity-empty').text(), 'No activity on this day')
+  assert.ok(!wrapper.find('.dialog-hero .el-tag').exists())
 })
 
 test('Visitor Activity: a failed request shows the error and keeps the visitor', async () => {
