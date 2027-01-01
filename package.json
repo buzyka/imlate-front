@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "dayjs": "^1.11.23",
     "element-plus": "^2.14.10",
     "pinia": "^4.1.1",
@@ -38,15 +38,15 @@
     "@vue/test-utils": "^2.6.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-vue": "^10.13.0",
-    "globals": "^17.15.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
     "happy-dom": "^21.0.4",
-    "knip": "^6.57.0",
+    "knip": "^6.59.0",
     "postcss-html": "^1.8.1",
     "prettier": "^3.10.3",
     "stylelint": "^17.16.0",
     "stylelint-config-recommended-vue": "^1.6.1",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "overrides": {
