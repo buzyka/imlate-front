@@ -44,7 +44,7 @@
     "knip": "^6.59.0",
     "postcss-html": "^1.8.1",
     "prettier": "^3.10.3",
-    "stylelint": "^17.16.0",
+    "stylelint": "^18.3.0",
     "stylelint-config-recommended-vue": "^1.6.1",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
