@@ -12,12 +12,12 @@ Expected:
 - **Filter card:**
   - titled `Reports` (large page title), with the subtitle `Switch report type, then filter and export visitor activity.`;
   - three tabs, `Fire List` (selected), `Attendance Report` and `iSAMS Sync Log`;
-  - five filters: `All visitors` (visitor type), `Status`, `Select grade(s)` (disabled), `All form groups` and `Last name` (with a search icon). On the Attendance Report there is no `Status` filter, and a range row is added (ATT-02);
+  - four filters: `All visitors` (visitor type), `Status`, `Select grade(s)` (disabled) and `All form groups`. The surname search is in the results toolbar (REP-05). On the Attendance Report there is no `Status` filter, and a range row is added (ATT-02);
   - the Applied row below a thin line: `APPLIED`, then `No filters applied. Showing all visitors.`, then `Reset` and `Apply filters` (disabled).
 - **Counters:** three cards `SIGNED IN` (green number), `SIGNED OUT` (amber) and `NOT SIGNED` (grey), with the hints `Currently in the building`, `Left today` and `No event recorded`. Below 900px they stack.
 - **Fire list:**
-  - the `Fire list` title, then the table card: a toolbar on top (`Search within results` field with a search icon, the row count such as `2057 rows`, and small `CSV` and `PDF` buttons on the right), then a table with the columns #, Name, Surname, Form group, Last activity, Student and Status;
-  - with no rows, the table reads `No data found` with a filter icon and `No visitor activity in this period.` (or `Try widening the filters.` when filters are applied, `Try clearing the search.` or `Try widening the filters or clearing the search.` while a search is typed).
+  - the `Fire list` title, then the table card: a toolbar on top (`Search by surname` field with a search icon, the row count such as `2057 rows`, and small `CSV` and `PDF` buttons on the right), then a table with the columns #, Name, Surname, Form group, Last activity, Student and Status;
+  - with no rows, the table reads `No data found` with a filter icon and `No visitor activity in this period.` (or `Try widening the filters.` when filters are applied, `Try clearing the search.` when only a search is applied, `Try widening the filters or clearing the search.` when both are).
 - **Pager:** below the table on the right.
 
 ### REP-02 Rows, order and counters
@@ -62,26 +62,32 @@ Expected:
 - **Layout:** the other filters stay on the same line as before; the tag and hint only add height under their own control.
 - The mode tags describe the controls (draft); the chips only change after Apply (`Grade: 9`, `Grades: 9, 11`, `Form group: 6 A`).
 
-### REP-05 Last name
+### REP-05 Search by surname
 Data: read-only
-Pre: on Reports
-1. Type part of a surname (for example `ngu`) and press Enter.
-2. Type `NGU` and apply.
+Pre: on Reports, page 2 of today's report; a visitor whose surname is not on page 1 (for example `Baggins`)
+1. Type `Baggins` in `Search by surname` and wait.
+2. Type `LOV` instead.
+3. Clear the field with its X.
+4. Type `bag`, press Enter, then reload the page (F5).
 
 Expected:
-- **Step 1:** Enter applies like the button. Only visitors whose surname contains the text, in any case (`Nguyen`, `Smith-Nguyen`). Chip `Last name: ngu`.
-- **Step 2:** the same rows.
-- The field stops at 64 characters.
+- **Step 1:** about 300 ms after the last letter one request is sent with the surname filter. The table goes back to page 1 and shows every Baggins of today, from any page. The count (`3 rows`), the pager and the `Signed in / Signed out / Not signed` counters are for the found rows only. The Applied row shows the chip `Surname: Baggins`, with no `Unapplied changes`. The URL gets `?search=Baggins`.
+- **Step 2:** the case does not matter: `Lovelace` and `Glover` are found (the surname contains the text).
+- **Step 3:** the table reloads at once with every visitor, and the count and counters are back to the totals. The chip and `?search=` go away.
+- **Step 4:** Enter searches without the pause. After F5 the field still reads `bag`, and the same rows and count come back.
+- The search is on the surname only. The field stops at 64 characters. A screen reader reads it as `Search by surname`.
+- Picking filters and clicking `Apply filters` while the search is still waiting sends one request with both.
+- The same search is shown and applied on the Attendance Report tab (ATT-07).
 
 ### REP-06 Chips, remove and Reset
 Data: read-only
-Pre: Status and Last name applied, and a form group picked but not applied
+Pre: Status applied, a surname searched, and a form group picked but not applied
 1. Click the X on the `Status` chip.
 2. Click `Reset`.
 
 Expected:
 - **Step 1:** the table reloads at once without the status filter; the Status select is cleared too. The pending form group stays in its select, and `Unapplied changes` is still shown.
-- **Step 2:** every filter and chip is cleared, the table reloads with all visitors, and the Applied row reads `No filters applied. Showing all visitors.`
+- **Step 2:** every filter and chip is cleared, the search field too, the table reloads with all visitors, and the Applied row reads `No filters applied. Showing all visitors.`
 
 ### REP-07 Form groups follow the visitor type
 Data: read-only
@@ -112,29 +118,30 @@ Expected:
 - **Third click:** the sort is cleared and the order returns to people in the building first.
 - Last activity, Student and Status have no sort arrows.
 
-### REP-10 Search within results
+### REP-10 Search, chips and the URL
 Data: read-only
-Pre: on Reports, page 1
-1. Type part of a first name or surname in `Search within results` (for example `ada`).
-2. Type two words, a first name and a surname, in any order.
-3. Click another page.
-4. Click `Reset`.
+Pre: `Baggins` searched (REP-05)
+1. Click the X on the `Surname: Baggins` chip.
+2. Search `bag` again, open `Visitors` in the sidebar, then click the browser's Back button.
+3. Click `Reports` in the sidebar.
+4. Search `bag` and click `Reset` right away, before the table reloads.
 
 Expected:
-- **Step 1:** the table narrows at once to the rows of this page whose name or surname contains the text, in any case. No request is sent. The count reads `N of 20 rows on this page`. The `#` column keeps each row's place in the report (for example 3, 17). No chip appears: the search is not a filter.
-- **Step 2:** only rows that contain both words.
-- **Step 3:** the search stays and narrows the new page.
-- **Step 4:** the search is cleared along with the filters, and the count reads the total again.
+- **Step 1:** the search field is cleared and the table reloads with every visitor.
+- **Step 2:** Back opens Reports with `bag` in the field and its rows (the search is in the URL). Typing does not add history entries, so Back never steps through earlier searches.
+- **Step 3:** the search is cleared and the Fire List shows every visitor. On the Attendance tab the link also goes back to the Fire List.
+- **Step 4:** the field is empty and stays empty; no `Surname` chip appears afterwards.
+- **Failed load:** if the server fails while searching, `Failed to load the report` appears and the field goes back to the search the rows on screen belong to, with no `Unapplied changes`.
 
 ### REP-11 Export CSV
 Data: read-only
 Pre: a filter applied (for example `Status` = Not signed) and a header sort chosen
 1. Click `CSV`.
-2. Type a search, then click `CSV` again.
+2. Search `Baggins`, then click `CSV` again.
 
 Expected:
 - **Step 1:** the button shows a spinner, then the browser downloads `fire-report-<today>.csv` and the message `Export started: CSV` appears. The file holds every row of the report (all pages) with the applied filters and in the table's order, with the columns `#, Name, Surname, Form group, Last activity, Student, Status`. It opens in Excel with names in the right encoding.
-- **Step 2:** the same file (the search is not part of it), and the message reads `Export started: CSV. The search is not part of the export.`
+- **Step 2:** the file holds only the rows found (every Baggins of today), and the message reads `Export started: CSV`.
 - With no rows in the report (for example `Status` = Signed in when nobody is), the message `No rows to export` appears and nothing downloads.
 
 ### REP-12 Export PDF
@@ -210,7 +217,7 @@ Pre: on Reports
 1. Click the `Attendance Report` tab.
 
 Expected:
-- **Filters:** `All visitors`, `Select grade(s)`, `All form groups` and `Last name`, without `Status`. Below them a row with `Day / Week / Month / Custom` (`Week` selected) and a date range field showing this week, Monday to Sunday. A screen reader reads the range as a `Range` group with two fields, `From` and `To`.
+- **Filters:** `All visitors`, `Select grade(s)`, and `All form groups`, without `Status`. Below them a row with `Day / Week / Month / Custom` (`Week` selected) and a date range field showing this week, Monday to Sunday. A screen reader reads the range as a `Range` group with two fields, `From` and `To`.
 - **Applied row:** a chip `Range: <Monday> to <Sunday>` (with `to`, no dash), plus any filters applied on the Fire list except Status.
 - **Counters:** `AVG HOURS / DAY` (blue number, hint `N of M working days elapsed`), `LATE ARRIVALS` (amber, hint `After 09:00` or the saved time) and `ABSENCES` (grey, hint `Working days with no check-in`).
 - **Title:** `Attendance <from> to <to>`.
@@ -255,7 +262,7 @@ Pre: this week (some days still to come) or this month
 
 Expected:
 - **Total hrs:** each row's hours for the range.
-- **Present / day:** how many visitors of the whole report were present that day (the same on every page), `—` for weekends and days that have not occurred yet. While a search is typed, only the matching rows are counted. At the right, the hours of the rows shown.
+- **Present / day:** how many visitors of the whole report were present that day (the same on every page), `—` for weekends and days that have not occurred yet. With a search, the server counts only the visitors found. At the right, the hours of the rows shown.
 - **Counters:** cover every visitor of the report, not the page.
 - **Legend row:** `Totals cover N of M working days. The rest have not occurred yet.` while the range reaches into the future.
 
@@ -282,12 +289,12 @@ Expected:
 Data: read-only
 Pre: more than 20 visitors in the report
 1. Click `Surname & First Name` three times.
-2. Type a name in `Search within results`.
+2. Search a surname in `Search by surname`.
 3. Click page 2.
 
 Expected:
 - **Step 1:** the header already shows an ascending arrow, because the default order is surname A to Z. The clicks give Z to A across all pages, then A to Z, then Z to A again. Each click goes back to page 1.
-- **Step 2:** the page narrows to the matching rows, `N of 20 rows on this page`; `#` keeps each row's place.
+- **Step 2:** after a short pause the matrix reloads from the server with every matching visitor of the range, on any page, from page 1. The count, the pager, the KPIs and `Present / day` cover the found visitors only. The chip `Surname: <text>` appears and the URL gets `search=`. The same search stays when switching back to the Fire List.
 - **Step 3:** the next 20 visitors; the counters stay the same.
 
 ### ATT-08 Export CSV and PDF
@@ -299,7 +306,7 @@ Pre: a filter applied on the Attendance Report
 Expected:
 - **CSV:** `attendance-report-<from>.csv` downloads with `Export started: CSV`. It holds every visitor (all pages) with the applied filters and sort, `#`, `Surname & First Name`, one column per school day and `Total hours`.
 - **PDF:** `Export started: PDF`, then the print dialog in landscape: the title `Attendance <from> to <to>`, the applied filters and the row count, and the matrix of every visitor with the cell values as text.
-- With a search typed, the CSV message adds `The search is not part of the export.`
+- With a search, CSV and PDF hold only the visitors found, and the PDF header lists `Surname: <text>`.
 - With no visitors in the report, both say `No rows to export` and nothing downloads or prints.
 
 ### ATT-09 Switching tabs

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, test, vi } from 'vitest'
 import assert from 'node:assert/strict'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ElMessage } from 'element-plus'
 import { useReportExport } from './useReportExport.js'
@@ -22,7 +22,6 @@ function setup(options = {}) {
       setup() {
         exported = useReportExport({
           isEmpty: () => false,
-          isSearching: ref(false),
           csv: () => ({ url: '/x/export', body: { from: 'a' }, fileName: 'x.csv' }),
           fetchPage: async (page) => ({ data: page === 1 ? [1, 2] : [], total: 2 }),
           toPrint: (rows) => ({ rows }),
@@ -35,7 +34,7 @@ function setup(options = {}) {
   return { wrapper, ...exported }
 }
 
-test('CSV: posts the export and saves the file; a search adds a note; an empty report skips it', async () => {
+test('CSV: posts the export and saves the file; an empty report skips it', async () => {
   const success = vi.spyOn(ElMessage, 'success').mockImplementation(() => {})
   const info = vi.spyOn(ElMessage, 'info').mockImplementation(() => {})
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
@@ -43,10 +42,10 @@ test('CSV: posts the export and saves the file; a search adds a note; an empty r
   URL.revokeObjectURL = vi.fn()
   api.post.mockResolvedValue({ data: new Blob(['#']), headers: {} })
 
-  const { onExportCsv } = setup({ isSearching: ref(true) })
+  const { onExportCsv } = setup()
   await onExportCsv()
   assert.deepEqual(api.post.mock.calls[0], ['/x/export', { from: 'a' }, { responseType: 'blob' }])
-  assert.deepEqual(success.mock.calls, [['Export started: CSV. The search is not part of the export.']])
+  assert.deepEqual(success.mock.calls, [['Export started: CSV']])
 
   const empty = setup({ isEmpty: () => true })
   await empty.onExportCsv()

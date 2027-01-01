@@ -124,13 +124,6 @@ test('the matrix: a cell per day with its state, the row total and the Present /
     ['', 'Present / day', '30', '28', '0', '0', '0', '—', '—', '13.5'],
     'present per day over the whole report, like the KPIs',
   )
-
-  await wrapper.setProps({ query: 'love' })
-  assert.deepEqual(
-    texts(wrapper.findAll('tfoot td.pivot-foot-day')).slice(0, 3),
-    ['1', '1', '0'],
-    'while searching, only the matching rows count',
-  )
 })
 
 test('days that have not occurred yet are empty, and the legend row says how many have', async () => {
@@ -199,15 +192,30 @@ test('new applied filters reload from page 1; pages request their page', async (
   assert.deepEqual(lastBody().filters, { is_student: true, year_group: [9] })
 })
 
-test('the search narrows the page; an empty result explains why', async () => {
-  const wrapper = await mountReport({ query: 'hop' })
+test('the search goes to the server: the rows, the count and the footer are what it returns', async () => {
+  const chips = [
+    { key: 'surname', label: 'Surname', value: 'hop' },
+    { key: 'range', label: 'Range', value: '2026-08-31 to 2026-09-06' },
+  ]
+  api.post.mockResolvedValue(matrix([ROWS[1]], 1))
+  const wrapper = await mountReport({ query: 'hop', applied: filters({ surname: 'hop' }), chips })
 
+  assert.deepEqual(lastBody().filters, { surname: 'hop' })
   assert.equal(wrapper.findAll('tbody tr').length, 1)
-  assert.equal(wrapper.find('tbody td').text(), '2', 'the # keeps its place in the report')
-  assert.equal(wrapper.find('.table-toolbar-count').text(), '1 of 2 rows on this page')
+  assert.equal(wrapper.find('.table-toolbar-count').text(), '1 row')
+  assert.equal(wrapper.find('.table-toolbar input').attributes('maxlength'), '64')
+  assert.deepEqual(texts(wrapper.findAll('tfoot td.pivot-foot-day')).slice(0, 2), ['30', '28'], 'per_day as sent')
+
+  // Enter or clear in the toolbar asks Reports to apply the search at once
+  await wrapper.find('.table-toolbar input').trigger('keyup', { key: 'Enter' })
+  assert.equal(wrapper.emitted('search').length, 1)
 
   api.post.mockResolvedValue(matrix([], 0))
-  await wrapper.setProps({ query: '', applied: filters() })
+  await wrapper.setProps({ applied: filters({ surname: 'nobody' }) })
+  await flushPromises()
+  assert.match(wrapper.find('.table-empty').text(), /Try widening the filters or clearing the search\./)
+
+  await wrapper.setProps({ query: '', applied: filters(), chips: [chips[1]] })
   await flushPromises()
   assert.match(wrapper.find('.table-empty').text(), /No visitor activity in this period\./)
 })

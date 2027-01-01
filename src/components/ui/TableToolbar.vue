@@ -6,7 +6,10 @@
       :placeholder="placeholder"
       :aria-label="placeholder"
       :prefix-icon="Search"
+      :maxlength="maxlength"
       clearable
+      @keyup.enter="$emit('search')"
+      @clear="$emit('search')"
     />
     <span v-if="count" class="table-toolbar-count">{{ count }}</span>
     <span class="table-toolbar-spacer" />
@@ -17,21 +20,23 @@
 </template>
 
 <script setup>
-// Toolbar on top of a results table: search within the shown rows, a row count, CSV and PDF export.
-// Port of Design System/components/data/TableToolbar. The search only narrows what is on screen;
-// the parent decides what it matches.
+// Toolbar on top of a results table: a search, a row count, CSV and PDF export.
+// Port of Design System/components/data/TableToolbar. The parent decides what the search matches and
+// when it applies; `search` asks for it at once (Enter, the clear button) instead of after typing stops.
 import { Document, Download, Search } from '@element-plus/icons-vue'
 
 const query = defineModel({ type: String, default: '' })
 
 defineProps({
+  // also the field's accessible name
   placeholder: { type: String, default: 'Search within results' },
+  maxlength: { type: Number, default: undefined },
   // ready-made text, e.g. "2057 rows"
   count: { type: String, default: '' },
   csvLoading: { type: Boolean, default: false },
   pdfLoading: { type: Boolean, default: false },
 })
-defineEmits(['export-csv', 'export-pdf'])
+defineEmits(['export-csv', 'export-pdf', 'search'])
 </script>
 
 <style scoped>

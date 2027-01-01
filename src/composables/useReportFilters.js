@@ -43,7 +43,7 @@ function chipFor(key, value) {
     case 'range':
       return { label: 'Range', value: formatRange(value) }
     default:
-      return { label: 'Last name', value: value.trim() }
+      return { label: 'Surname', value: value.trim() }
   }
 }
 
@@ -109,6 +109,13 @@ export function useReportFilters({ report, formGroupsFor, defaultRange = () => g
     draft.value = normalize({ ...draft.value, [key]: defaults()[key] })
   }
 
+  // The surname search lives in the results toolbar and applies as it is typed, so it never waits in the
+  // draft as an unapplied change. Reset and removing its chip clear it like any other filter.
+  const setSurname = (value) => {
+    applied.value = { ...clone(applied.value), surname: value }
+    draft.value.surname = value
+  }
+
   // ===== Draft rules =====
   // Element Plus sets a cleared single select to undefined; the request builder expects null.
   watch(
@@ -153,9 +160,12 @@ export function useReportFilters({ report, formGroupsFor, defaultRange = () => g
 
   // After a failed load the chips go back to what the rows on screen were loaded with. The draft keeps
   // the user's edit, so it shows as Unapplied changes and Apply can try again.
+  // The surname has no draft control (it is the toolbar search), so it goes back too.
   const rollback = () => {
-    if (applied.value !== loaded) applied.value = loaded
+    if (applied.value === loaded) return
+    applied.value = loaded
+    draft.value.surname = loaded.surname
   }
 
-  return { draft, applied, isDirty, chips, apply, reset, remove, settle, rollback }
+  return { draft, applied, isDirty, chips, apply, reset, remove, setSurname, settle, rollback }
 }
